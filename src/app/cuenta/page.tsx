@@ -20,7 +20,7 @@ const useAccion = () => {
 };
 
 function Cuenta() {
-  const { yo, recargar, salir } = useSesion();
+  const { yo, recargar, salir, cambiarCuenta } = useSesion();
   const router = useRouter();
   const p = yo!.perfil!;
   const [perfil, setPerfil] = useState({ nombre: p.nombre ?? '', pais: p.pais ?? '', bio: p.bio ?? '' });
@@ -84,12 +84,19 @@ function Cuenta() {
       </Bloque>
 
       <Bloque id="capital" titulo="Capital virtual">
+        {!yo!.principal ? (
+          <div className="space-y-2 text-sm" data-testid="capital-reto">
+            <p>Ahora estás viendo la cartera del reto «{yo!.reto?.nombre}». En los retos todos compiten con el mismo capital, así que no se puede añadir capital ni reiniciar esa cartera.</p>
+            <button type="button" className="boton" onClick={() => cambiarCuenta(null)}>Volver a mi cuenta principal</button>
+          </div>
+        ) : <>
         <p className="text-sm">Valor actual de la cartera: <strong>{eur(yo!.estado.valor)}</strong> · Capital aportado: {eur(yo!.estado.depositos)}. Añadir capital no cuenta como rentabilidad.</p>
         <form className="flex flex-wrap gap-2" onSubmit={sub(() => a5.correr(async () => { await api('cuenta/capital', { method: 'POST', body: { importe: Number(importe) } }); await recargar(); return `${eur(Number(importe))} virtuales añadidos.`; }))}>
           <input type="number" min={1} step="any" className="campo w-40" value={importe} onChange={(e) => setImporte(e.target.value)} required /><button className="boton-oro" disabled={a5.ocupado}>Añadir capital virtual</button>
-          <button type="button" className="boton-peligro" disabled={a5.ocupado} onClick={() => confirm('Se cerrarán posiciones, se cancelarán órdenes y se borrará el historial y saldrás de los retos ya empezados. Tu cuenta vuelve al capital inicial. ¿Continuar?') && a5.correr(async () => { await api('cuenta/reset', { method: 'POST' }); await recargar(); return 'Cuenta reiniciada.'; })}>Reiniciar cuenta</button>
+          <button type="button" className="boton-peligro" disabled={a5.ocupado} onClick={() => confirm('Se cerrarán posiciones, se cancelarán órdenes y se borrará el historial de tu cuenta principal. Saldrás de los retos ya empezados que usan la cuenta principal (las carteras propias de los retos no cambian). Tu cuenta vuelve al capital inicial. ¿Continuar?') && a5.correr(async () => { await api('cuenta/reset', { method: 'POST' }); await recargar(); return 'Cuenta reiniciada.'; })}>Reiniciar cuenta</button>
         </form>
         {a5.msg && <Aviso tipo={a5.msg.t}>{a5.msg.m}</Aviso>}
+      </>}
       </Bloque>
 
       <Bloque titulo="Mis datos (RGPD)">

@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { api } from '@/lib/cliente/api';
-import { eur, num, pct, signo, fecha, ESTADOS_ORDEN } from '@/lib/cliente/formato';
+import { din, num, pct, signo, fecha, ESTADOS_ORDEN } from '@/lib/cliente/formato';
 import { MAPA } from '@/lib/catalogo';
 import { useSesion, type Yo } from './Sesion';
 import { Aviso } from './ui';
@@ -30,8 +30,8 @@ function FilaPosicion({ p, q }: { p: any; q: any }) {
         <td className="text-right num">{num(p.cantidad, ins?.clase === 'accion' ? 0 : 4)}</td>
         <td className="text-right num">{num(p.precio_medio, ins?.decimales ?? 2)}</td>
         <td className="text-right num">{num(r.actual, ins?.decimales ?? 2)}</td>
-        <td className="text-right num">{p.producto === 'contado' ? eur(r.valor) : <span title="Garantía">{eur(p.garantia)}</span>}</td>
-        <td className={`text-right num font-semibold ${signo(r.pnl)}`}>{eur(r.pnl)}<span className="block text-[11px]">{pct(r.pct)}</span></td>
+        <td className="text-right num">{p.producto === 'contado' ? din(r.valor) : <span title="Garantía">{din(p.garantia)}</span>}</td>
+        <td className={`text-right num font-semibold ${signo(r.pnl)}`}>{din(r.pnl)}<span className="block text-[11px]">{pct(r.pct)}</span></td>
         <td className="text-xs num">{p.stop_loss ? `SL ${num(p.stop_loss, ins?.decimales)}` : <span className="text-baja">sin SL</span>}<br />{p.stop_profit ? `SP ${num(p.stop_profit, ins?.decimales)}` : '—'}</td>
         <td className="whitespace-nowrap text-right">
           <button className="boton px-2 py-1 text-xs" onClick={() => setModo(modo === 'stops' ? '' : 'stops')}>Stops</button>{' '}
@@ -50,7 +50,7 @@ function FilaPosicion({ p, q }: { p: any; q: any }) {
             <div className="flex flex-wrap items-end gap-2">
               <label className="etiqueta">Cantidad a cerrar<input className="campo mt-1 w-32" value={cant} onChange={(e) => setCant(e.target.value)} inputMode="decimal" /></label>
               <button className="boton-primario" disabled={ocupado} onClick={() => hacer(() => api('posiciones/cerrar', { method: 'POST', body: { id: p.id, cantidad: Number(cant) === Number(p.cantidad) ? null : Number(cant) } }))} data-testid="confirmar-cierre">Confirmar cierre a mercado</button>
-              <span className="text-xs text-texto-2">Resultado estimado: {eur(r.pnl * (Number(cant) / p.cantidad || 0))} antes de comisión.</span>
+              <span className="text-xs text-texto-2">Resultado estimado: {din(r.pnl * (Number(cant) / p.cantidad || 0))} antes de comisión.</span>
             </div>
           )}
           {error && <div className="mt-2"><Aviso tipo="error">{error}</Aviso></div>}

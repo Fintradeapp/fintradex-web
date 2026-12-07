@@ -1,11 +1,11 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { api } from '@/lib/cliente/api';
-import { eur, num } from '@/lib/cliente/formato';
+import { cambioDe, din, num } from '@/lib/cliente/formato';
 import { useSesion } from './Sesion';
 import { Aviso } from './ui';
 
-export interface InsOrden { simbolo: string; nombre: string; clase: string; divisa: string; decimales: number; margen: number; contado: boolean; cotizacion: { bid: number; ask: number; abierto: boolean; cambio: number } }
+export interface InsOrden { simbolo: string; nombre: string; clase: string; divisa: string; decimales: number; margen: number; contado: boolean; fuente?: string; cotizacion: { bid: number; ask: number; abierto: boolean; cambio: number; cambioUSD?: number; origen?: string; t?: number } }
 const COMISION = 0.001;
 
 export default function PanelOrden({ ins, alTerminar }: { ins: InsOrden; alTerminar?: () => void }) {
@@ -26,7 +26,7 @@ export default function PanelOrden({ ins, alTerminar }: { ins: InsOrden; alTermi
   const [enviando, setEnviando] = useState(false);
 
   const prodEf = ins.contado ? producto : 'cfd';
-  const q = ins.cotizacion;
+  const q = { ...ins.cotizacion, cambio: cambioDe(ins.cotizacion, yo?.divisa) };
   const tenencia = yo?.posiciones.find((p) => p.simbolo === ins.simbolo && p.producto === 'contado')?.cantidad ?? 0;
   const precio = tipo === 'condicional' && Number(precioCond) > 0 ? Number(precioCond) : sentido === 'compra' ? q.ask : q.bid;
   const qn = Number(cantidad.replace(',', '.')) || 0;
@@ -69,7 +69,7 @@ export default function PanelOrden({ ins, alTerminar }: { ins: InsOrden; alTermi
     if (ins.clase === 'accion' && !Number.isInteger(qn)) return 'Las acciones se compran en unidades enteras.';
     if (prodEf === 'contado' && sentido === 'venta' && qn > tenencia) return `No puedes vender más acciones de las que tienes (${num(tenencia, 0)}).`;
     if (tipo === 'condicional' && !(Number(precioCond) > 0)) return 'Indica el precio de la condición.';
-    if (d.necesario > disponible && tipo === 'mercado') return `Capital disponible insuficiente: necesitas ${eur(d.necesario)} y tienes ${eur(disponible)}.`;
+    if (d.necesario > disponible && tipo === 'mercado') return `Capital disponible insuficiente: necesitas ${din(d.necesario)} y tienes ${din(disponible)}.`;
     return null;
   };
 
@@ -129,14 +129,17 @@ export default function PanelOrden({ ins, alTerminar }: { ins: InsOrden; alTermi
       <textarea className="campo" rows={2} value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Opcionalmente, una nota sobre la operación para tus futuras consultas" maxLength={500} aria-label="Nota" />
 
       <dl className="grid grid-cols-2 gap-x-3 gap-y-1 rounded-lg bg-niebla p-2 text-xs" data-testid="desglose">
-        <dt>Importe</dt><dd className="text-right num">{eur(d.importe)}</dd>
-        <dt>Comisión (0,10 %)</dt><dd className="text-right num">{eur(d.comision)}</dd>
-        {prodEf === 'cfd' && <><dt>Garantía necesaria</dt><dd className="text-right num">{eur(d.garantia)}</dd></>}
-        <dt>Riesgo hasta el stop</dt><dd className="text-right num">{d.riesgo == null ? 'sin stop' : `${eur(d.riesgo)} (${num((d.riesgo / (yo?.estado.valor || 1)) * 100)} %)`}</dd>
+        <dt>Importe</dt><dd className="text-right num">{din(d.importe)}</dd>
+        <dt>Comisión (0,10 %)</dt><dd className="text-right num">{din(d.comision)}</dd>
+        {prodEf === 'cfd' && <><dt>Garantía necesaria</dt><dd className="text-right num">{din(d.garantia)}</dd></>}
+        <dt>Riesgo hasta el stop</dt><dd className="text-right num">{d.riesgo == null ? 'sin stop' : `${din(d.riesgo)} (${num((d.riesgo / (yo?.estado.valor || 1)) * 100)} %)`}</dd>
         <dt>Riesgo / beneficio</dt><dd className="text-right num">{d.rb == null ? '—' : `1 : ${num(d.rb)}`}</dd>
-        <dt>Capital disponible</dt><dd className="text-right num">{eur(disponible)}</dd>
+        <dt>Capital disponible</dt><dd className="text-right num">{din(disponible)}</dd>
       </dl>
-      {!q.abierto && tipo === 'mercado' && <Aviso>Mercado cerrado: la orden quedará en cola y se ejecutará a la apertura.</Aviso>}
+      {!q.abierto && tipo === 'mercado' && <Aviso>{ins.fuente === 'bce'
+        ? 'Precio de cierre diario: la orden quedará en cola y se ejecutará con el próximo cambio de referencia que publique el BCE (días hábiles, hacia las 16:00, hora central europea). El importe final puede variar.'
+        : ins.fuente === 'coingecko' ? 'El último precio real no es reciente: la orden quedará en cola hasta el próximo precio de CoinGecko.'
+        : 'Mercado cerrado: la orden quedará en cola y se ejecutará a la apertura.'}</Aviso>}
       {msg && <Aviso tipo={msg.t}>{msg.m}</Aviso>}
       {!confirmar ? (
         <button className={`w-full ${sentido === 'compra' ? 'boton-primario bg-sube hover:bg-sube' : 'boton-peligro'}`} onClick={() => { const e = validar(); if (e) setMsg({ t: 'error', m: e }); else { setMsg(null); setConfirmar(true); } }} data-testid="preparar-orden">

@@ -1,13 +1,14 @@
 // API de FintradeX. Todas las operaciones con dinero virtual se validan aquí y en la base de datos.
-import { INSTRUMENTOS, MAPA } from '@/lib/catalogo';
-import { cotizacion, velas, RANGOS, HORARIO_TEXTO, proximaApertura, type IdRango } from '@/lib/mercado';
+import { INSTRUMENTOS, MAPA, type DivisaCuenta } from '@/lib/catalogo';
+import { RANGOS, HORARIO_TEXTO, proximaApertura, type Cotizacion, type IdRango } from '@/lib/mercado';
 import { rpc, usuarioDeToken, borrarUsuario, ErrorApp, configurado } from '@/lib/servidor/db';
-import { procesarUsuario, procesarTodos, preciosCartera, valorCartera, type Cartera, type Posicion } from '@/lib/servidor/proceso';
+import { procesarUsuario, procesarTodos, preciosCartera, valorCartera, divisaDe, type Cartera, type Posicion } from '@/lib/servidor/proceso';
+import { cambioCuenta, cotizaciones, cotizar, velasDe, ORIGENES } from '@/lib/servidor/precios';
 import { VERSION_LEGAL } from '@/lib/legal';
 import { consultarIA, iaDisponible } from '@/lib/servidor/ia';
 import { resumenIA } from '@/lib/findix';
 
-type Ctx = { req: Request; url: URL; partes: string[]; uid: string | null; email: string | null; meta: Record<string, unknown> };
+type Ctx = { req: Request; url: URL; partes: string[]; uid: string | null; email: string | null; meta: Record<string, unknown>; cuenta: string | null };
 type Manejador = (c: Ctx) => Promise<unknown>;
 
 const json = (d: unknown, estado = 200) => Response.json(d, { status: estado, headers: { 'Cache-Control': 'no-store' } });
@@ -24,7 +25,19 @@ function requiere(c: Ctx): string {
   if (!c.uid) throw new ErrorApp('sesion', 'Tienes que abrir una sesión para hacer esto.', 401);
   return c.uid;
 }
-async function cartera(uid: string, c: Ctx): Promise<Cartera> {
+/**
+ * Cuenta sobre la que se opera: la principal (el id del usuario) o, si el navegador envía la cabecera
+ * X-Cuenta, la cartera de un reto, siempre que sea de este usuario.
+ */
+async function cuentaActiva(c: Ctx, uid: string): Promise<string> {
+  const x = c.cuenta;
+  if (!x || x === uid) return uid;
+  if (!/^[0-9a-f-]{36}$/i.test(x)) throw new ErrorApp('cuenta', 'Cartera no válida.');
+  await rpc('fx_cuenta_de', { p_uid: uid, p_cuenta: x });
+  return x;
+}
+async function cartera(uid: string, c: Ctx, id = uid): Promise<Cartera> {
+  if (id !== uid) return procesarUsuario(id);
   let k = await procesarUsuario(uid);
   if (!k.perfil || !k.cuenta) {
     // primer acceso tras confirmar el email: crear perfil y cuenta con los datos del registro
@@ -35,32 +48,50 @@ async function cartera(uid: string, c: Ctx): Promise<Cartera> {
   }
   return k;
 }
-function cotiz(sim: string) {
-  const ins = MAPA[sim];
-  if (!ins) throw new ErrorApp('instrumento', 'Instrumento desconocido.', 404);
-  return cotizacion(sim);
+function existe(sim: string) {
+  if (!MAPA[sim]) throw new ErrorApp('instrumento', 'Instrumento desconocido.', 404);
+  return MAPA[sim];
+}
+async function cotiz(sim: string): Promise<Cotizacion> {
+  const ins = existe(sim);
+  const q = await cotizar(sim);
+  if (!q) throw new ErrorApp('sin_precio', `El precio real de ${ins.nombre} no está disponible ahora mismo (la fuente no responde). Inténtalo en unos minutos.`, 503);
+  return q;
+}
+/** Mensaje para una orden que queda en cola. */
+function enCola(sim: string, tipo: string) {
+  const f = MAPA[sim].fuente;
+  if (f === 'bce') return 'Orden en cola: se ejecutará con el próximo cambio de referencia que publique el BCE (días hábiles, hacia las 16:00, hora central europea).';
+  if (f === 'coingecko') return 'El último precio real de CoinGecko no es reciente: la orden se ejecutará con el próximo precio que publique.';
+  return tipo === 'mercado' ? 'El mercado está cerrado: la orden se ejecutará a la apertura.' : 'Mercado cerrado: el cierre se ejecutará a la apertura.';
 }
 
 const R: Record<string, Partial<Record<'GET' | 'POST' | 'PATCH' | 'DELETE', Manejador>>> = {
   // ---------- Mercado (público) ----------
   'mercado/instrumentos': {
-    GET: async () => ({
-      origen: 'Precios SIMULADOS por FintradeX. No son cotizaciones reales.',
-      instrumentos: INSTRUMENTOS.map((i) => ({ ...i, base: undefined, vol: undefined, horario: HORARIO_TEXTO[i.sesion], cotizacion: cotizacion(i.simbolo) })),
-    }),
+    GET: async () => {
+      const qs = await cotizaciones(INSTRUMENTOS.map((i) => i.simbolo));
+      return {
+        origen: 'Cada precio indica su procedencia: simulado por FintradeX o real (BCE, cierre diario; CoinGecko, retrasado).',
+        origenes: ORIGENES,
+        instrumentos: INSTRUMENTOS.filter((i) => qs[i.simbolo]).map((i) => ({ ...i, base: undefined, vol: undefined, idFuente: undefined, horario: HORARIO_TEXTO[i.sesion], cotizacion: qs[i.simbolo] })),
+        sin_precio: INSTRUMENTOS.filter((i) => !qs[i.simbolo]).map((i) => i.simbolo),
+      };
+    },
   },
   'mercado/cotizaciones': {
-    GET: async ({ url }) => ({ cotizaciones: (url.searchParams.get('s') ?? '').split(',').filter((s) => MAPA[s]).slice(0, 100).map((s) => cotizacion(s)) }),
+    GET: async ({ url }) => ({ cotizaciones: Object.values(await cotizaciones((url.searchParams.get('s') ?? '').split(',').filter((s) => MAPA[s]).slice(0, 100))) }),
   },
   'mercado/velas': {
     GET: async ({ url }) => {
       const s = url.searchParams.get('s') ?? '';
       const r = (url.searchParams.get('r') ?? '1M') as IdRango;
-      cotiz(s);
+      const q = await cotiz(s);
       if (!RANGOS.some((x) => x.id === r)) throw new ErrorApp('rango', 'Rango no válido.');
       const ins = MAPA[s];
-      const ap = proximaApertura(ins, Date.now());
-      return { simbolo: s, rango: r, velas: velas(s, r), cotizacion: cotizacion(s), horario: HORARIO_TEXTO[ins.sesion], proxima_apertura: ap, origen: 'simulado' };
+      const ap = ins.fuente === 'simulado' ? proximaApertura(ins, Date.now()) : null;
+      const v = await velasDe(s, r).catch(() => { throw new ErrorApp('sin_precio', 'El historial de precios reales no está disponible ahora mismo. Inténtalo en unos minutos.', 503); });
+      return { simbolo: s, rango: r, velas: v.velas, nota: v.nota, cotizacion: q, horario: HORARIO_TEXTO[ins.sesion], proxima_apertura: ap, origen: q.origen, fuente: q.fuente };
     },
   },
   estado: { GET: async () => ({ base_datos: configurado(), legal: VERSION_LEGAL }) },
@@ -76,11 +107,13 @@ const R: Record<string, Partial<Record<'GET' | 'POST' | 'PATCH' | 'DELETE', Mane
   yo: {
     GET: async (c) => {
       const uid = requiere(c);
-      const k = await cartera(uid, c);
-      const precios = preciosCartera(k);
-      const estado = await rpc('fx_estado', { p_uid: uid, p_precios: precios });
-      const simbolos = [...new Set([...k.posiciones.map((p) => p.simbolo), ...k.pendientes.map((o) => o.simbolo), ...k.seguimiento])];
-      return { email: c.email, ...k, estado, cotizaciones: Object.fromEntries(simbolos.map((s) => [s, cotizacion(s)])) };
+      const id = await cuentaActiva(c, uid);
+      const k = await cartera(uid, c, id);
+      const precios = await preciosCartera(k);
+      const estado = await rpc('fx_estado', { p_uid: id, p_precios: precios });
+      const simbolos = [...k.posiciones.map((p) => p.simbolo), ...k.pendientes.map((o) => o.simbolo), ...k.seguimiento];
+      const carteras = id === uid && !k.perfil ? [] : await rpc('fx_carteras', { p_uid: uid });
+      return { email: c.email, ...k, divisa: divisaDe(k), cuenta_activa: id, principal: id === uid, carteras, estado, cotizaciones: await cotizaciones(simbolos) };
     },
   },
 
@@ -105,73 +138,85 @@ const R: Record<string, Partial<Record<'GET' | 'POST' | 'PATCH' | 'DELETE', Mane
       const uid = requiere(c);
       const b = await cuerpo(c.req);
       const sim = String(b.simbolo ?? '');
-      const q = cotiz(sim);
-      const k = await cartera(uid, c);
+      const q = await cotiz(sim);
+      const id = await cuentaActiva(c, uid);
+      const k = await cartera(uid, c, id);
+      const cambio = cambioCuenta(q, divisaDe(k));
       const sentido = b.sentido === 'venta' ? 'venta' : 'compra';
       const precio = sentido === 'compra' ? q.ask : q.bid;
       const tipo = b.tipo === 'condicional' ? 'condicional' : 'mercado';
       const r = await rpc<{ estado: string; motivo: string | null; id: number }>('fx_orden', {
-        p_uid: uid, p_simbolo: sim, p_producto: b.producto === 'cfd' ? 'cfd' : 'contado', p_sentido: sentido,
+        p_uid: id, p_simbolo: sim, p_producto: b.producto === 'cfd' ? 'cfd' : 'contado', p_sentido: sentido,
         p_cantidad: num(b.cantidad, 'la cantidad'), p_tipo: tipo,
         p_condicion: tipo === 'condicional' ? b.condicion : null, p_precio_condicion: num(b.precio_condicion, 'el precio de la condición', tipo !== 'condicional'),
         p_precio_cancelar: num(b.precio_cancelar, 'el precio de cancelación', true), p_fecha_limite: b.fecha_limite || null,
         p_stop_loss: num(b.stop_loss, 'el stop loss', true), p_stop_profit: num(b.stop_profit, 'el stop profit', true), p_nota: b.nota ?? null,
-        p_ejecutar_ya: q.abierto, p_precio: precio, p_cambio: q.cambio, p_precios: preciosCartera(k, [sim]),
+        p_ejecutar_ya: q.abierto, p_precio: precio, p_cambio: cambio, p_precios: await preciosCartera(k, [sim]),
       });
       const mensaje = r.estado === 'ejecutada' ? `Orden ejecutada a ${precio}.`
-        : r.estado === 'pendiente' ? (tipo === 'mercado' ? 'El mercado está cerrado: la orden se ejecutará a la apertura.' : 'Orden condicional en cola: se ejecutará cuando se cumpla la condición.')
+        : r.estado === 'pendiente' ? (tipo === 'mercado' ? enCola(sim, 'mercado') : 'Orden condicional en cola: se ejecutará cuando se cumpla la condición.')
         : r.motivo ?? r.estado;
       return { orden: r, mensaje };
     },
     DELETE: async (c) => {
       const uid = requiere(c);
-      return { orden: await rpc('fx_cancelar', { p_uid: uid, p_orden_id: num(c.url.searchParams.get('id'), 'la orden'), p_estado: 'cancelada_usuario', p_motivo: 'Esta operación fue cancelada por ti.' }) };
+      return { orden: await rpc('fx_cancelar', { p_uid: await cuentaActiva(c, uid), p_orden_id: num(c.url.searchParams.get('id'), 'la orden'), p_estado: 'cancelada_usuario', p_motivo: 'Esta operación fue cancelada por ti.' }) };
     },
   },
   'posiciones/cerrar': {
     POST: async (c) => {
       const uid = requiere(c);
       const b = await cuerpo(c.req);
-      const k = await cartera(uid, c);
+      const id = await cuentaActiva(c, uid);
+      const k = await cartera(uid, c, id);
       const p = k.posiciones.find((x) => x.id === Number(b.id));
       if (!p) throw new ErrorApp('posicion', 'La posición ya no existe.', 404);
-      const q = cotiz(p.simbolo);
+      const q = await cotiz(p.simbolo);
       const r = await rpc<{ estado: string; motivo: string | null }>('fx_cerrar', {
-        p_uid: uid, p_posicion_id: p.id, p_cantidad: num(b.cantidad, 'la cantidad', true),
-        p_precio: q.abierto ? (p.lado === 'largo' ? q.bid : q.ask) : null, p_cambio: q.cambio, p_motivo: 'manual', p_precios: preciosCartera(k),
+        p_uid: id, p_posicion_id: p.id, p_cantidad: num(b.cantidad, 'la cantidad', true),
+        p_precio: q.abierto ? (p.lado === 'largo' ? q.bid : q.ask) : null, p_cambio: cambioCuenta(q, divisaDe(k)), p_motivo: 'manual', p_precios: await preciosCartera(k),
       });
-      return { orden: r, mensaje: r.estado === 'ejecutada' ? 'Posición cerrada.' : r.estado === 'pendiente' ? 'Mercado cerrado: el cierre se ejecutará a la apertura.' : r.motivo };
+      return { orden: r, mensaje: r.estado === 'ejecutada' ? 'Posición cerrada.' : r.estado === 'pendiente' ? enCola(p.simbolo, 'cierre') : r.motivo };
     },
   },
   'posiciones/stops': {
     POST: async (c) => {
       const uid = requiere(c);
       const b = await cuerpo(c.req);
-      const k = await cartera(uid, c);
+      const id = await cuentaActiva(c, uid);
+      const k = await cartera(uid, c, id);
       const p = k.posiciones.find((x) => x.id === Number(b.id));
       if (!p) throw new ErrorApp('posicion', 'La posición ya no existe.', 404);
-      const q = cotiz(p.simbolo);
-      return { posicion: await rpc('fx_stops', { p_uid: uid, p_posicion_id: p.id, p_stop_loss: num(b.stop_loss, 'el stop loss', true), p_stop_profit: num(b.stop_profit, 'el stop profit', true), p_precio: p.lado === 'largo' ? q.bid : q.ask }) };
+      const q = await cotiz(p.simbolo);
+      return { posicion: await rpc('fx_stops', { p_uid: id, p_posicion_id: p.id, p_stop_loss: num(b.stop_loss, 'el stop loss', true), p_stop_profit: num(b.stop_profit, 'el stop profit', true), p_precio: p.lado === 'largo' ? q.bid : q.ask }) };
     },
   },
   historial: {
     GET: async (c) => {
       const uid = requiere(c);
-      await cartera(uid, c);
-      return rpc('fx_historial', { p_uid: uid, p_limite: Math.min(500, Number(c.url.searchParams.get('n') ?? 200)), p_desde: Number(c.url.searchParams.get('desde') ?? 0) });
+      const id = await cuentaActiva(c, uid);
+      await cartera(uid, c, id);
+      return rpc('fx_historial', { p_uid: id, p_limite: Math.min(500, Number(c.url.searchParams.get('n') ?? 200)), p_desde: Number(c.url.searchParams.get('desde') ?? 0) });
     },
   },
-  evolucion: { GET: async (c) => ({ puntos: await rpc('fx_evolucion', { p_uid: requiere(c) }) }) },
+  evolucion: { GET: async (c) => ({ puntos: await rpc('fx_evolucion', { p_uid: await cuentaActiva(c, requiere(c)) }) }) },
 
   // ---------- Cuenta ----------
   'cuenta/capital': {
     POST: async (c) => {
       const uid = requiere(c);
+      if ((await cuentaActiva(c, uid)) !== uid) throw new ErrorApp('reto', 'En la cartera de un reto no se puede añadir capital: todos compiten con el mismo. Vuelve a tu cuenta principal para hacerlo.');
       const b = await cuerpo(c.req);
       return { cuenta: await rpc('fx_anadir_capital', { p_uid: uid, p_importe: num(b.importe, 'el importe') }) };
     },
   },
-  'cuenta/reset': { POST: async (c) => ({ cuenta: await rpc('fx_resetear', { p_uid: requiere(c) }) }) },
+  'cuenta/reset': {
+    POST: async (c) => {
+      const uid = requiere(c);
+      if ((await cuentaActiva(c, uid)) !== uid) throw new ErrorApp('reto', 'La cartera de un reto no se puede resetear. Vuelve a tu cuenta principal para reiniciarla.');
+      return { cuenta: await rpc('fx_resetear', { p_uid: uid }) };
+    },
+  },
   'cuenta/perfil': {
     PATCH: async (c) => {
       const uid = requiere(c);
@@ -203,31 +248,42 @@ const R: Record<string, Partial<Record<'GET' | 'POST' | 'PATCH' | 'DELETE', Mane
       const uid = requiere(c);
       await cartera(uid, c);
       const b = await cuerpo(c.req);
-      return { reto: await rpc('fx_crear_reto', { p_uid: uid, p_nombre: b.nombre, p_inicio: b.inicio, p_fin: b.fin }) };
+      const capital = num(b.capital, 'el capital inicial')!;
+      if (capital < 500 || capital > 100000) throw new ErrorApp('capital', 'El capital inicial del reto debe estar entre 500 y 100.000.');
+      if (b.divisa !== 'EUR' && b.divisa !== 'USD') throw new ErrorApp('divisa', 'Elige la moneda del reto: euros (EUR) o dólares (USD).');
+      return { reto: await rpc('fx_crear_reto', { p_uid: uid, p_nombre: b.nombre, p_inicio: b.inicio, p_fin: b.fin, p_capital: capital, p_divisa: b.divisa }) };
     },
   },
   'retos/:codigo': {
     GET: async (c) => {
-      const d = await rpc<{ reto: { inicio: string; fin: string; creador: string }; creador: string; participantes: (Posicion[] | Record<string, unknown>)[] } | null>('fx_reto', { p_codigo: c.partes[1] });
+      type Part = Record<string, unknown> & { posiciones: Posicion[]; cuenta_id: string | null; divisa: DivisaCuenta; valor_fijado?: boolean };
+      const leer = () => rpc<{ reto: { inicio: string; fin: string; creador: string; capital: number | null; divisa: DivisaCuenta | null; codigo: string }; creador: string; participantes: Part[] } | null>('fx_reto', { p_codigo: c.partes[1] });
+      let d = await leer();
       if (!d) throw new ErrorApp('reto', 'El reto no existe.', 404);
       const ahora = Date.now(), ini = new Date(d.reto.inicio).getTime(), fin = new Date(d.reto.fin).getTime();
       const estado = ahora < ini ? 'no_empezado' : ahora < fin ? 'activo' : 'concluido';
-      const filas = (d.participantes as Record<string, unknown>[]).map((p) => {
+      const propio = d.reto.capital != null;
+      // Reto con cartera propia concluido: se fija el valor final de cada cartera con los precios de la hora de fin
+      if (propio && estado === 'concluido' && d.participantes.some((p) => !p.valor_fijado && p.cuenta_id)) {
+        for (const p of d.participantes) if (!p.valor_fijado && p.cuenta_id) await procesarUsuario(p.cuenta_id).catch((e) => console.error('fijar final', e));
+        d = (await leer())!;
+      }
+      const filas = (await Promise.all(d.participantes.map(async (p) => {
         const base = p.balance_inicial == null ? null : Number(p.balance_inicial);
-        const valor = estado === 'concluido' && p.valor_final != null ? Number(p.valor_final) : valorCartera(Number(p.efectivo), p.posiciones as Posicion[]);
-        const ajuste = (Number(p.comisiones) - Number(p.comisiones_inicio ?? p.comisiones)) - (Number(p.depositos) - Number(p.depositos_inicio ?? p.depositos));
+        const valor = estado === 'concluido' && p.valor_final != null ? Number(p.valor_final) : await valorCartera(Number(p.efectivo), p.posiciones, p.divisa === 'USD' ? 'USD' : 'EUR');
+        const ajuste = propio ? 0 : (Number(p.comisiones) - Number(p.comisiones_inicio ?? p.comisiones)) - (Number(p.depositos) - Number(p.depositos_inicio ?? p.depositos));
         const rent = base ? ((valor + ajuste) / base - 1) * 100 : null;
-        return { usuario: p.usuario, unido: p.unido, rentabilidad: rent === null ? null : Math.round(rent * 100) / 100, yo: p.user_id === c.uid };
-      }).sort((a, b) => (b.rentabilidad ?? -1e9) - (a.rentabilidad ?? -1e9));
-      const participo = (d.participantes as Record<string, unknown>[]).some((p) => p.user_id === c.uid);
-      return { reto: { ...d.reto, creador: d.creador, codigo: participo ? (d.reto as Record<string, unknown>).codigo : undefined }, estado, participo, ranking: filas };
+        return { usuario: p.usuario, unido: p.unido, valor: propio && estado !== 'no_empezado' ? Math.round(valor * 100) / 100 : null, rentabilidad: rent === null ? null : Math.round(rent * 100) / 100, yo: p.user_id === c.uid, cuenta_id: p.user_id === c.uid ? p.cuenta_id : undefined };
+      }))).sort((a, b) => (b.rentabilidad ?? -1e9) - (a.rentabilidad ?? -1e9));
+      const participo = d.participantes.some((p) => p.user_id === c.uid);
+      return { reto: { ...d.reto, creador: d.creador, codigo: participo ? d.reto.codigo : undefined }, estado, participo, ranking: filas };
     },
   },
   'retos/:codigo/unirse': {
     POST: async (c) => {
       const uid = requiere(c);
       const k = await cartera(uid, c);
-      const est = await rpc<{ valor: number }>('fx_estado', { p_uid: uid, p_precios: preciosCartera(k) });
+      const est = await rpc<{ valor: number }>('fx_estado', { p_uid: uid, p_precios: await preciosCartera(k) });
       return { reto: await rpc('fx_unirse_reto', { p_uid: uid, p_codigo: c.partes[1], p_valor: est.valor }) };
     },
   },
@@ -274,14 +330,14 @@ const R: Record<string, Partial<Record<'GET' | 'POST' | 'PATCH' | 'DELETE', Mane
   foros: {
     GET: async (c) => {
       const s = c.url.searchParams.get('s');
-      if (s) cotiz(s);
+      if (s) existe(s);
       return { mensajes: await rpc('fx_mensajes', { p_simbolo: s || null, p_limite: s ? 200 : 60 }) };
     },
     POST: async (c) => {
       const uid = requiere(c);
       await cartera(uid, c);
       const b = await cuerpo(c.req);
-      cotiz(String(b.simbolo ?? ''));
+      existe(String(b.simbolo ?? ''));
       return { mensaje: await rpc('fx_publicar', { p_uid: uid, p_simbolo: b.simbolo, p_texto: b.texto, p_padre: num(b.padre_id, 'el mensaje', true) }) };
     },
   },
@@ -297,7 +353,7 @@ const R: Record<string, Partial<Record<'GET' | 'POST' | 'PATCH' | 'DELETE', Mane
       const uid = requiere(c);
       await cartera(uid, c);
       const b = await cuerpo(c.req);
-      cotiz(String(b.simbolo ?? ''));
+      existe(String(b.simbolo ?? ''));
       await rpc('fx_seguir', { p_uid: uid, p_simbolo: b.simbolo, p_seguir: Boolean(b.seguir) });
       return { ok: true };
     },
@@ -324,7 +380,7 @@ const R: Record<string, Partial<Record<'GET' | 'POST' | 'PATCH' | 'DELETE', Mane
       const b = await cuerpo<{ accion?: string; consentir?: boolean }>(c.req);
       if (b.consentir !== true) throw new ErrorApp('consentimiento', 'Debes aceptar el envío del resumen de tu cuenta virtual a la IA.');
       const k = await cartera(uid, c);
-      const estado = await rpc('fx_estado', { p_uid: uid, p_precios: preciosCartera(k) });
+      const estado = await rpc('fx_estado', { p_uid: uid, p_precios: await preciosCartera(k) });
       const h = await rpc<{ operaciones: any[]; ordenes: any[] }>('fx_historial', { p_uid: uid, p_limite: 500, p_desde: 0 });
       const ev = await rpc<{ valor: number }[]>('fx_evolucion', { p_uid: uid });
       await rpc('fx_consentir', { p_uid: uid, p_tipo: 'ia_avanzada', p_version: VERSION_LEGAL, p_aceptado: true });
@@ -361,7 +417,7 @@ async function atender(req: Request, ctx: { params: Promise<{ ruta: string[] }> 
     if (!m) return json({ error: 'Método no permitido.' }, 405);
     const token = req.headers.get('authorization')?.replace(/^Bearer /, '') ?? null;
     const u = ruta[0] === 'cron' ? null : await usuarioDeToken(token);
-    return json(await m({ req, url: new URL(req.url), partes: r[1], uid: u?.id ?? null, email: u?.email ?? null, meta: u?.meta ?? {} }));
+    return json(await m({ req, url: new URL(req.url), partes: r[1], uid: u?.id ?? null, email: u?.email ?? null, meta: u?.meta ?? {}, cuenta: req.headers.get('x-cuenta') }));
   } catch (e) {
     if (e instanceof ErrorApp) return json({ error: e.message, codigo: e.codigo }, e.estado);
     console.error(e);

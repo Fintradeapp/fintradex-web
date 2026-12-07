@@ -4,7 +4,7 @@ import { ConSesion, Cargando, Titulo } from '@/components/ui';
 import GraficoLinea from '@/components/GraficoLinea';
 import { usarDatos } from '@/lib/cliente/usarDatos';
 import { useSesion } from '@/components/Sesion';
-import { eur, pct } from '@/lib/cliente/formato';
+import { din, pct } from '@/lib/cliente/formato';
 import { drawdown } from '@/lib/estadisticas';
 
 function Evolucion() {
@@ -24,7 +24,7 @@ function Evolucion() {
     <div>
       <Titulo sub="Consulta tu evolución en un gráfico. Se guarda una valoración cada hora mientras usas la app (y con el proceso programado del servidor).">Gráfico de evolución</Titulo>
       <div className="mb-3 grid gap-2 sm:grid-cols-3">
-        <div className="tarjeta"><p className="text-xs text-texto-2">Valoración actual</p><p className="text-xl font-bold num">{eur(yo.estado.valor)}</p></div>
+        <div className="tarjeta"><p className="text-xs text-texto-2">Valoración actual</p><p className="text-xl font-bold num">{din(yo.estado.valor)}</p></div>
         <div className="tarjeta"><p className="text-xs text-texto-2">Rentabilidad</p><p className="text-xl font-bold num">{pct(yo.estado.rentabilidad)}</p></div>
         <div className="tarjeta"><p className="text-xs text-texto-2">Caída máxima (drawdown)</p><p className="text-xl font-bold num">{pct(dd * 100)}</p></div>
       </div>

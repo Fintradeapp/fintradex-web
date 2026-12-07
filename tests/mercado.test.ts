@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { INSTRUMENTOS, MAPA } from '@/lib/catalogo';
+import { INSTRUMENTOS as TODOS, MAPA } from '@/lib/catalogo';
+const INSTRUMENTOS = TODOS.filter((i) => i.fuente === 'simulado');
 import { cotizacion, mercadoAbierto, precioMedio, primerCruce, velas, proximaApertura } from '@/lib/mercado';
 
 const T = Date.UTC(2026, 11, 2, 12, 0); // miércoles 2/12/2026 12:00 UTC

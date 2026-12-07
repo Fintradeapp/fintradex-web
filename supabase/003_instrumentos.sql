@@ -53,7 +53,19 @@ insert into fx.instrumentos (simbolo, nombre, mercado, clase, divisa, decimales,
   ('ETHUSD', 'Ethereum', 'Criptomonedas', 'cripto', 'USD', 2, 0.5, true, 'simulado', true),
   ('SOLUSD', 'Solana', 'Criptomonedas', 'cripto', 'USD', 2, 0.5, true, 'simulado', true),
   ('BNBUSD', 'BNB', 'Criptomonedas', 'cripto', 'USD', 2, 0.5, true, 'simulado', true),
-  ('XRPUSD', 'XRP', 'Criptomonedas', 'cripto', 'USD', 4, 0.5, true, 'simulado', true)
+  ('XRPUSD', 'XRP', 'Criptomonedas', 'cripto', 'USD', 4, 0.5, true, 'simulado', true),
+  ('EURUSD.BCE', 'Euro / Dólar estadounidense · cambio del BCE', 'Divisas (BCE, real)', 'divisa', 'USD', 4, 0.0333, false, 'bce', true),
+  ('EURGBP.BCE', 'Euro / Libra esterlina · cambio del BCE', 'Divisas (BCE, real)', 'divisa', 'GBP', 4, 0.0333, false, 'bce', true),
+  ('EURJPY.BCE', 'Euro / Yen japonés · cambio del BCE', 'Divisas (BCE, real)', 'divisa', 'JPY', 2, 0.0333, false, 'bce', true),
+  ('EURCHF.BCE', 'Euro / Franco suizo · cambio del BCE', 'Divisas (BCE, real)', 'divisa', 'CHF', 4, 0.0333, false, 'bce', true),
+  ('EURAUD.BCE', 'Euro / Dólar australiano · cambio del BCE', 'Divisas (BCE, real)', 'divisa', 'AUD', 4, 0.05, false, 'bce', true),
+  ('EURMXN.BCE', 'Euro / Peso mexicano · cambio del BCE', 'Divisas (BCE, real)', 'divisa', 'MXN', 4, 0.05, false, 'bce', true),
+  ('EURBRL.BCE', 'Euro / Real brasileño · cambio del BCE', 'Divisas (BCE, real)', 'divisa', 'BRL', 4, 0.05, false, 'bce', true),
+  ('BTCUSD.CG', 'Bitcoin · precio real', 'Criptomonedas (real)', 'cripto', 'USD', 2, 0.5, true, 'coingecko', true),
+  ('ETHUSD.CG', 'Ethereum · precio real', 'Criptomonedas (real)', 'cripto', 'USD', 2, 0.5, true, 'coingecko', true),
+  ('SOLUSD.CG', 'Solana · precio real', 'Criptomonedas (real)', 'cripto', 'USD', 2, 0.5, true, 'coingecko', true),
+  ('XRPUSD.CG', 'XRP · precio real', 'Criptomonedas (real)', 'cripto', 'USD', 4, 0.5, true, 'coingecko', true),
+  ('BNBUSD.CG', 'BNB · precio real', 'Criptomonedas (real)', 'cripto', 'USD', 2, 0.5, true, 'coingecko', true)
 on conflict (simbolo) do update set nombre = excluded.nombre, mercado = excluded.mercado, clase = excluded.clase, divisa = excluded.divisa,
-  decimales = excluded.decimales, margen_pct = excluded.margen_pct, permite_contado = excluded.permite_contado, activo = true;
-update fx.instrumentos set activo = false where simbolo not in ('ES35', 'IBX', 'BMS', 'TXA', 'CDU', 'TLC', 'FGU', 'HMA', 'ACT', 'DE40', 'NHL', 'KCH', 'ETS', 'FR40', 'LOE', 'MLV', 'AGA', 'BAR', 'MBR', 'DCH', 'PDB', 'TJE', 'BDO', 'US500', 'PCS', 'RWM', 'HBC', 'CPL', 'BWP', 'SMR', 'GSM', 'CPA', 'MSV', 'BPS', 'AGL', 'EPT', 'OBR', 'CRB', 'EURUSD', 'GBPUSD', 'USDJPY', 'EURGBP', 'AUDUSD', 'USDMXN', 'USDBRL', 'USDARS', 'XAUUSD', 'XAGUSD', 'BRENT', 'BTCUSD', 'ETHUSD', 'SOLUSD', 'BNBUSD', 'XRPUSD');
+  decimales = excluded.decimales, margen_pct = excluded.margen_pct, permite_contado = excluded.permite_contado, fuente = excluded.fuente, activo = true;
+update fx.instrumentos set activo = false where simbolo not in ('ES35', 'IBX', 'BMS', 'TXA', 'CDU', 'TLC', 'FGU', 'HMA', 'ACT', 'DE40', 'NHL', 'KCH', 'ETS', 'FR40', 'LOE', 'MLV', 'AGA', 'BAR', 'MBR', 'DCH', 'PDB', 'TJE', 'BDO', 'US500', 'PCS', 'RWM', 'HBC', 'CPL', 'BWP', 'SMR', 'GSM', 'CPA', 'MSV', 'BPS', 'AGL', 'EPT', 'OBR', 'CRB', 'EURUSD', 'GBPUSD', 'USDJPY', 'EURGBP', 'AUDUSD', 'USDMXN', 'USDBRL', 'USDARS', 'XAUUSD', 'XAGUSD', 'BRENT', 'BTCUSD', 'ETHUSD', 'SOLUSD', 'BNBUSD', 'XRPUSD', 'EURUSD.BCE', 'EURGBP.BCE', 'EURJPY.BCE', 'EURCHF.BCE', 'EURAUD.BCE', 'EURMXN.BCE', 'EURBRL.BCE', 'BTCUSD.CG', 'ETHUSD.CG', 'SOLUSD.CG', 'XRPUSD.CG', 'BNBUSD.CG');

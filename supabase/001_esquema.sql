@@ -56,7 +56,7 @@ create table if not exists fx.instrumentos (
   decimales int not null default 2,
   margen_pct numeric not null,     -- garantía exigida en CFD (límites ESMA para minoristas)
   permite_contado boolean not null default true,
-  fuente text not null default 'simulado' check (fuente in ('simulado','binance','proveedor')),
+  fuente text not null default 'simulado' check (fuente in ('simulado','binance','proveedor','bce','coingecko')),
   activo boolean not null default true
 );
 

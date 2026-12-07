@@ -4,7 +4,7 @@ import { useParams } from 'next/navigation';
 import Grafico from '@/components/Grafico';
 import Foro from '@/components/Foro';
 import BotonSeguir from '@/components/BotonSeguir';
-import { Cargando, Simulado, Aviso } from '@/components/ui';
+import { Cargando, Simulado, Aviso, DetalleOrigen, EtiquetaOrigen } from '@/components/ui';
 import { usarDatos } from '@/lib/cliente/usarDatos';
 import { num, pct, signo } from '@/lib/cliente/formato';
 import { MAPA } from '@/lib/catalogo';
@@ -23,9 +23,9 @@ export default function Valor() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
         <div><p className="text-xs font-semibold uppercase text-texto-2">{clase} · {ins.mercado}</p><h1 className="titulo">{ins.nombre} <span className="text-texto-2">({ins.simbolo})</span></h1></div>
-        {q && <p className="ml-auto text-3xl font-bold num">{num(q.medio, ins.decimales)} <span className="text-base">{ins.divisa}</span> <span className={`text-lg ${signo(q.var24)}`}>{pct(q.var24)}</span></p>}
+        {q && <p className="ml-auto text-3xl font-bold num">{num(q.medio, ins.decimales)} <span className="text-base">{ins.divisa}</span> <span className={`text-lg ${signo(q.var24)}`}>{pct(q.var24)}</span> <EtiquetaOrigen origen={q.origen} t={q.t} /></p>}
       </div>
-      <Simulado />
+      {ins.fuente === 'simulado' ? <Simulado /> : <DetalleOrigen origen={q?.origen ?? (ins.fuente === 'bce' ? 'real_diario' : 'real_retrasado')} t={q?.t} />}
       <div className="flex flex-wrap gap-2"><Link href={`/simulador?s=${ins.simbolo}`} className="boton-primario">Operar con {ins.simbolo}</Link><BotonSeguir simbolo={ins.simbolo} /></div>
       <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
         <section className="tarjeta min-w-0"><Grafico simbolo={ins.simbolo} decimales={ins.decimales} /></section>
@@ -34,8 +34,8 @@ export default function Valor() {
           <dl className="grid grid-cols-2 gap-y-1">
             <dt className="text-texto-2">Compra (ask)</dt><dd className="text-right num">{q ? num(q.ask, ins.decimales) : '—'}</dd>
             <dt className="text-texto-2">Venta (bid)</dt><dd className="text-right num">{q ? num(q.bid, ins.decimales) : '—'}</dd>
-            <dt className="text-texto-2">Máximo 52 sem.</dt><dd className="text-right num">{num(max, ins.decimales)}</dd>
-            <dt className="text-texto-2">Mínimo 52 sem.</dt><dd className="text-right num">{num(min, ins.decimales)}</dd>
+            <dt className="text-texto-2">Máximo 1 año</dt><dd className="text-right num">{num(max, ins.decimales)}</dd>
+            <dt className="text-texto-2">Mínimo 1 año</dt><dd className="text-right num">{num(min, ins.decimales)}</dd>
             <dt className="text-texto-2">Variación 1 año</dt><dd className={`text-right num ${signo(anual)}`}>{pct(anual)}</dd>
             <dt className="text-texto-2">Divisa</dt><dd className="text-right">{ins.divisa}</dd>
             <dt className="text-texto-2">Garantía CFD</dt><dd className="text-right">{num(ins.margen * 100, ins.margen < 0.1 ? 2 : 0)} %</dd>

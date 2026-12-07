@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createChart, createSeriesMarkers, CandlestickSeries, LineSeries, HistogramSeries, LineStyle, type IChartApi, type ISeriesApi, type UTCTimestamp, type IPriceLine, type ISeriesMarkersPluginApi, type Time } from 'lightweight-charts';
 import { api } from '@/lib/cliente/api';
 import { ema, sma, wma, bollinger, rsi, macd, estocastico, atr, CATALOGO, INDICADORES_INICIALES, PALETA, param, etiqueta, type Ind, type V } from '@/lib/indicadores';
-import { Simulado } from './ui';
+import { DetalleOrigen, Simulado } from './ui';
 
 const C = { navy: '#0B1F3A', oro: '#C9A227', verde: '#1E8E5A', rojo: '#C0392B', gris: '#8A97AB' };
 const RANGOS: [string, string][] = [['1D', '1 día'], ['3D', '72 h'], ['1S', '1 semana'], ['1M', '1 mes'], ['3M', '3 meses'], ['6M', '6 meses'], ['1A', '1 año'], ['5A', '5 años']];
@@ -25,7 +25,7 @@ export default function Grafico({ simbolo, decimales, marcas = [], lineas = [], 
   const [panelInd, setPanelInd] = useState(false);
   const [nuevo, setNuevo] = useState('');
   const [velas, setVelas] = useState<V[] | null>(null);
-  const [info, setInfo] = useState<{ horario: string; abierto: boolean } | null>(null);
+  const [info, setInfo] = useState<{ horario: string; abierto: boolean; origen?: string; t?: number; nota?: string } | null>(null);
   const [error, setError] = useState('');
   const caja = useRef<HTMLDivElement>(null);
   const g = useRef<{ chart: IChartApi; velas: ISeriesApi<'Candlestick'>; marcas: ISeriesMarkersPluginApi<Time>; series: { x: Ind; s: ISeriesApi<any>[] }[]; lineas: IPriceLine[]; ajustar: boolean } | null>(null);
@@ -35,7 +35,7 @@ export default function Grafico({ simbolo, decimales, marcas = [], lineas = [], 
   // Descarga de velas
   useEffect(() => {
     let vivo = true; setVelas(null); setError('');
-    const cargar = () => api(`mercado/velas?s=${simbolo}&r=${rango}`).then((d) => { if (vivo) { setVelas(d.velas); setInfo({ horario: d.horario, abierto: d.cotizacion.abierto }); } }).catch((e) => vivo && setError(e.message));
+    const cargar = () => api(`mercado/velas?s=${simbolo}&r=${rango}`).then((d) => { if (vivo) { setVelas(d.velas); setInfo({ horario: d.horario, abierto: d.cotizacion.abierto, origen: d.cotizacion.origen, t: d.cotizacion.t, nota: d.nota }); } }).catch((e) => vivo && setError(e.message));
     cargar();
     const id = refresco ? setInterval(() => document.visibilityState === 'visible' && cargar(), refresco) : null;
     return () => { vivo = false; if (id) clearInterval(id); };
@@ -147,7 +147,9 @@ export default function Grafico({ simbolo, decimales, marcas = [], lineas = [], 
       )}
       {error && <p className="text-sm text-baja">{error}</p>}
       <div ref={caja} style={{ height: ALTO + paneles * ALTO_PANEL + 30 }} className="w-full" data-testid="grafico" />
-      <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-texto-2"><Simulado breve /> Horario: {info?.horario ?? '—'} · {info ? (info.abierto ? 'Mercado abierto' : 'Mercado cerrado: precio del último cierre') : ''}</div>
+      {info?.origen && info.origen !== 'simulado'
+        ? <div className="mt-2 space-y-1"><DetalleOrigen origen={info.origen} t={info.t} />{info.nota && <p className="text-xs text-texto-2">{info.nota}</p>}</div>
+        : <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-texto-2"><Simulado breve /> Horario: {info?.horario ?? '—'} · {info ? (info.abierto ? 'Mercado abierto' : 'Mercado cerrado: precio del último cierre') : ''}</div>}
     </div>
   );
 }

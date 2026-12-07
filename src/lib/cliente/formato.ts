@@ -1,4 +1,14 @@
-export const eur = (n: number | null | undefined, d = 2) => (n == null || !Number.isFinite(Number(n)) ? '—' : Number(n).toLocaleString('es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' } as Intl.NumberFormatOptions));
+export type Divisa = 'EUR' | 'USD';
+export const dinero = (n: number | null | undefined, divisa: Divisa = 'EUR', d = 2) => (n == null || !Number.isFinite(Number(n)) ? '—' : Number(n).toLocaleString('es-ES', { style: 'currency', currency: divisa, minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' } as Intl.NumberFormatOptions));
+/** Importe en euros (cuentas principales de otros inversores, rankings…). */
+export const eur = (n: number | null | undefined, d = 2) => dinero(n, 'EUR', d);
+// Divisa de la cuenta que se está viendo (la principal en EUR o la cartera de un reto en EUR o USD).
+let DIVISA: Divisa = 'EUR';
+export const fijarDivisa = (d: string | undefined) => { DIVISA = d === 'USD' ? 'USD' : 'EUR'; };
+/** Importe en la divisa de la cuenta activa. */
+export const din = (n: number | null | undefined, d = 2) => dinero(n, DIVISA, d);
+/** Cambio de una cotización a la divisa de la cuenta. */
+export const cambioDe = (q: { cambio: number; cambioUSD?: number }, divisa: string | undefined) => (divisa === 'USD' ? q.cambioUSD ?? NaN : q.cambio);
 export const num = (n: number | null | undefined, d = 2) => (n == null || !Number.isFinite(Number(n)) ? '—' : Number(n).toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' } as Intl.NumberFormatOptions));
 export const pct = (n: number | null | undefined, d = 2) => (n == null || !Number.isFinite(Number(n)) ? '—' : `${Number(n) > 0 ? '+' : ''}${num(n, d)} %`);
 export const signo = (n: number | null | undefined) => (n == null ? '' : Number(n) > 0 ? 'sube' : Number(n) < 0 ? 'baja' : '');

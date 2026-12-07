@@ -1,10 +1,14 @@
 // Catálogo de instrumentos de FintradeX.
-// Las empresas e índices son FICTICIOS: sus precios los genera el simulador.
-// Divisas, materias primas y criptomonedas usan nombres reales, pero mientras no haya un
-// proveedor de datos configurado sus precios también son SIMULADOS y se marcan así en pantalla.
+// Las empresas e índices son FICTICIOS: sus precios los genera el simulador («Simulado»).
+// Las divisas, materias primas y criptomonedas con fuente 'simulado' usan nombres reales,
+// pero sus precios también los genera el simulador.
+// Los instrumentos con fuente 'bce' o 'coingecko' usan precios REALES:
+//  - 'bce': cambios de referencia del Banco Central Europeo (un dato al día: «cierre diario»).
+//  - 'coingecko': precio de mercado de CoinGecko, con unos minutos de retraso («retrasado»).
 
 export type Clase = 'accion' | 'indice' | 'divisa' | 'materia' | 'cripto';
-export type Sesion = 'eu' | 'us' | 'mx' | 'br' | 'ar' | 'au' | 'fx' | 'cripto';
+export type Sesion = 'eu' | 'us' | 'mx' | 'br' | 'ar' | 'au' | 'fx' | 'cripto' | 'bce';
+export type Fuente = 'simulado' | 'bce' | 'coingecko';
 
 export interface Instrumento {
   simbolo: string;
@@ -16,6 +20,9 @@ export interface Instrumento {
   margen: number;        // garantía CFD (límites ESMA para clientes minoristas)
   contado: boolean;      // se puede comprar al contado
   sesion: Sesion;
+  fuente: Fuente;
+  /** Identificador en la fuente real: divisa del BCE o id de CoinGecko. */
+  idFuente?: string;
   base: number;          // precio de referencia de la simulación
   vol: number;           // volatilidad anual aproximada
   sector?: string;
@@ -23,15 +30,23 @@ export interface Instrumento {
 }
 
 const acc = (simbolo: string, nombre: string, mercado: string, divisa: string, sesion: Sesion, base: number, vol: number, sector: string, descripcion: string): Instrumento =>
-  ({ simbolo, nombre, mercado, clase: 'accion', divisa, decimales: base < 10 ? 3 : 2, margen: 0.2, contado: true, sesion, base, vol, sector, descripcion });
+  ({ fuente: 'simulado', simbolo, nombre, mercado, clase: 'accion', divisa, decimales: base < 10 ? 3 : 2, margen: 0.2, contado: true, sesion, base, vol, sector, descripcion });
 const ind = (simbolo: string, nombre: string, mercado: string, divisa: string, sesion: Sesion, base: number): Instrumento =>
-  ({ simbolo, nombre, mercado, clase: 'indice', divisa, decimales: 1, margen: 0.05, contado: false, sesion, base, vol: 0.17, sector: 'Índice', descripcion: 'Índice ficticio compuesto por las empresas simuladas de este mercado.' });
+  ({ fuente: 'simulado', simbolo, nombre, mercado, clase: 'indice', divisa, decimales: 1, margen: 0.05, contado: false, sesion, base, vol: 0.17, sector: 'Índice', descripcion: 'Índice ficticio compuesto por las empresas simuladas de este mercado.' });
 const div = (simbolo: string, nombre: string, base: number, vol: number, margen = 0.0333): Instrumento =>
-  ({ simbolo, nombre, mercado: 'Divisas', clase: 'divisa', divisa: simbolo.slice(3), decimales: base > 20 ? 3 : 5, margen, contado: false, sesion: 'fx', base, vol });
+  ({ fuente: 'simulado', simbolo, nombre, mercado: 'Divisas', clase: 'divisa', divisa: simbolo.slice(3), decimales: base > 20 ? 3 : 5, margen, contado: false, sesion: 'fx', base, vol });
 const mat = (simbolo: string, nombre: string, base: number, vol: number, margen: number, dec = 2): Instrumento =>
-  ({ simbolo, nombre, mercado: 'Materias primas', clase: 'materia', divisa: 'USD', decimales: dec, margen, contado: false, sesion: 'fx', base, vol });
+  ({ fuente: 'simulado', simbolo, nombre, mercado: 'Materias primas', clase: 'materia', divisa: 'USD', decimales: dec, margen, contado: false, sesion: 'fx', base, vol });
 const cri = (simbolo: string, nombre: string, base: number, vol: number, dec = 2): Instrumento =>
-  ({ simbolo, nombre, mercado: 'Criptomonedas', clase: 'cripto', divisa: 'USD', decimales: dec, margen: 0.5, contado: true, sesion: 'cripto', base, vol });
+  ({ fuente: 'simulado', simbolo, nombre, mercado: 'Criptomonedas', clase: 'cripto', divisa: 'USD', decimales: dec, margen: 0.5, contado: true, sesion: 'cripto', base, vol });
+// Precio real del BCE: cotiza la divisa extranjera por 1 euro, como publica el BCE.
+const bce = (moneda: string, nombre: string, decimales: number, margen = 0.0333): Instrumento =>
+  ({ fuente: 'bce', idFuente: moneda, simbolo: `EUR${moneda}.BCE`, nombre: `${nombre} · cambio del BCE`, mercado: 'Divisas (BCE, real)', clase: 'divisa', divisa: moneda, decimales, margen, contado: false, sesion: 'bce', base: 1, vol: 0,
+     descripcion: `Cambio de referencia oficial del Banco Central Europeo: ${moneda} por 1 euro. Se publica una vez al día (días hábiles, hacia las 16:00 hora central europea).` });
+// Precio real de CoinGecko, en dólares.
+const cg = (id: string, simbolo: string, nombre: string, decimales: number): Instrumento =>
+  ({ fuente: 'coingecko', idFuente: id, simbolo: `${simbolo}USD.CG`, nombre: `${nombre} · precio real`, mercado: 'Criptomonedas (real)', clase: 'cripto', divisa: 'USD', decimales, margen: 0.5, contado: true, sesion: 'cripto', base: 1, vol: 0,
+     descripcion: `Precio de mercado de ${nombre} en dólares según CoinGecko (media de muchas plataformas), con unos minutos de retraso.` });
 
 export const INSTRUMENTOS: Instrumento[] = [
   // España (ficticias)
@@ -97,8 +112,24 @@ export const INSTRUMENTOS: Instrumento[] = [
   cri('SOLUSD', 'Solana', 190, 0.8),
   cri('BNBUSD', 'BNB', 640, 0.6),
   cri('XRPUSD', 'XRP', 1.25, 0.8, 4),
+  // Divisas con precio REAL (cierre diario del BCE)
+  bce('USD', 'Euro / Dólar estadounidense', 4),
+  bce('GBP', 'Euro / Libra esterlina', 4),
+  bce('JPY', 'Euro / Yen japonés', 2),
+  bce('CHF', 'Euro / Franco suizo', 4),
+  bce('AUD', 'Euro / Dólar australiano', 4, 0.05),
+  bce('MXN', 'Euro / Peso mexicano', 4, 0.05),
+  bce('BRL', 'Euro / Real brasileño', 4, 0.05),
+  // Criptomonedas con precio REAL (CoinGecko, retrasado)
+  cg('bitcoin', 'BTC', 'Bitcoin', 2),
+  cg('ethereum', 'ETH', 'Ethereum', 2),
+  cg('solana', 'SOL', 'Solana', 2),
+  cg('ripple', 'XRP', 'XRP', 4),
+  cg('binancecoin', 'BNB', 'BNB', 2),
 ];
 
 export const MAPA: Record<string, Instrumento> = Object.fromEntries(INSTRUMENTOS.map((i) => [i.simbolo, i]));
 export const MERCADOS = [...new Set(INSTRUMENTOS.map((i) => i.mercado))];
-export const DIVISAS_CUENTA = ['EUR'];
+export const DIVISAS_CUENTA = ['EUR', 'USD'] as const;
+export type DivisaCuenta = (typeof DIVISAS_CUENTA)[number];
+export const esReal = (i: Pick<Instrumento, 'fuente'>) => i.fuente !== 'simulado';

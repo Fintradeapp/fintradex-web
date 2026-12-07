@@ -1,7 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { ConSesion, Cargando, Pestanas, Simulado } from '@/components/ui';
+import { ConSesion, Cargando, Pestanas, Simulado, EtiquetaOrigen } from '@/components/ui';
+import SelectorCartera from '@/components/SelectorCartera';
 import { useSesion } from '@/components/Sesion';
 import ResumenCuenta from '@/components/ResumenCuenta';
 import Buscador from '@/components/Buscador';
@@ -42,7 +43,7 @@ function Panel() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="titulo">Mi Cartera</h1>
+        <h1 className="titulo">{yo.principal ? 'Mi Cartera' : `Cartera del reto «${yo.reto?.nombre ?? ''}»`}</h1>
         <div className="flex flex-wrap gap-2 text-sm">
           <Link href="/simulador/historial" className="boton">Historial</Link>
           <Link href="/simulador/evolucion" className="boton">Evolución</Link>
@@ -52,6 +53,7 @@ function Panel() {
           <button className="boton" onClick={() => setTutorial(true)} aria-label="Ver el tutorial">?</button>
         </div>
       </div>
+      <SelectorCartera />
       <ResumenCuenta yo={yo} />
       <Simulado />
       <div className="grid gap-4 lg:grid-cols-[260px_1fr_320px]">
@@ -63,6 +65,7 @@ function Panel() {
                 <h2 className="text-xl font-bold">{ins.simbolo}</h2><span className="text-sm text-texto-2">{ins.nombre} · {ins.mercado}</span>
                 <span className="ml-auto text-xl font-bold num">{num(ins.cotizacion.medio, ins.decimales)} <span className="text-sm">{ins.divisa}</span></span>
                 <span className={`text-sm num ${signo(ins.cotizacion.var24)}`}>{pct(ins.cotizacion.var24)}</span>
+                <EtiquetaOrigen origen={ins.cotizacion.origen} t={ins.cotizacion.t} />
               </div>
               <div className="mb-2 flex gap-2"><BotonSeguir simbolo={ins.simbolo} /><Link href={`/valor/${ins.simbolo}`} className="boton text-xs">Ficha y foro del valor</Link></div>
               <Grafico simbolo={ins.simbolo} decimales={ins.decimales} lineas={lineas} />

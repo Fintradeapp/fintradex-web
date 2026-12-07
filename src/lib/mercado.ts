@@ -41,7 +41,7 @@ function logPrecio(ins: Instrumento, t: number): number {
 
 // ---------- Horarios de mercado ----------
 interface DefSesion { tz: string; ini: number; fin: number } // minutos locales
-const SESIONES: Record<Exclude<Sesion, 'fx' | 'cripto'>, DefSesion> = {
+const SESIONES: Record<Exclude<Sesion, 'fx' | 'cripto' | 'bce'>, DefSesion> = {
   eu: { tz: 'Europe/Madrid', ini: 9 * 60, fin: 17 * 60 + 30 },
   us: { tz: 'America/New_York', ini: 9 * 60 + 30, fin: 16 * 60 },
   mx: { tz: 'America/Mexico_City', ini: 8 * 60 + 30, fin: 15 * 60 },
@@ -53,6 +53,7 @@ export const HORARIO_TEXTO: Record<Sesion, string> = {
   eu: 'L-V 9:00–17:30 (hora de Madrid)', us: 'L-V 9:30–16:00 (hora de Nueva York)', mx: 'L-V 8:30–15:00 (hora de Ciudad de México)',
   br: 'L-V 10:00–17:00 (hora de São Paulo)', ar: 'L-V 11:00–17:00 (hora de Buenos Aires)', au: 'L-V 10:00–16:00 (hora de Sídney)',
   fx: 'Domingo 22:00 a viernes 22:00 (UTC)', cripto: '24 horas, 7 días',
+  bce: 'Un cambio al día, en días hábiles, hacia las 16:00 (hora central europea). Las órdenes se ejecutan con el siguiente cambio publicado.',
 };
 
 const FORMATOS = new Map<string, Intl.DateTimeFormat>();
@@ -65,7 +66,7 @@ function partes(tMs: number, tz: string) {
   return { y: +p.year, m: +p.month, d: +p.day, min: +p.hour * 60 + +p.minute, s: +p.second, dow };
 }
 // Instante UTC (ms) de una hora local
-function utcDeLocal(y: number, m: number, d: number, minutos: number, tz: string): number {
+export function utcDeLocal(y: number, m: number, d: number, minutos: number, tz: string): number {
   let g = Date.UTC(y, m - 1, d, 0, minutos);
   for (let i = 0; i < 2; i++) {
     const p = partes(g, tz);
@@ -78,7 +79,7 @@ function utcDeLocal(y: number, m: number, d: number, minutos: number, tz: string
 /** Sesión (inicio y fin en ms) que contiene t, o la última que terminó antes de t, o la siguiente. */
 function sesionDia(ses: Sesion, tMs: number, desplazDias: number): { ini: number; fin: number } | null {
   if (ses === 'cripto') return null;
-  if (ses === 'fx') return null;
+  if (ses === 'fx' || ses === 'bce') return null;
   const def = SESIONES[ses];
   const p = partes(tMs + desplazDias * 86400000, def.tz);
   if (p.dow === 0 || p.dow === 6) return null;
@@ -139,7 +140,17 @@ export function precioMedio(sim: string, tMs: number): number {
 }
 const redondear = (x: number, d: number) => Math.round(x * 10 ** d) / 10 ** d;
 
-export interface Cotizacion { simbolo: string; bid: number; ask: number; medio: number; abierto: boolean; t: number; cambio: number; var24: number; origen: 'simulado' }
+export type Origen = 'simulado' | 'real_diario' | 'real_retrasado';
+export interface Cotizacion {
+  simbolo: string; bid: number; ask: number; medio: number; abierto: boolean;
+  /** Instante del precio (ms). En los precios reales, cuándo lo publicó la fuente. */
+  t: number;
+  /** Euros por unidad de la divisa del instrumento. */
+  cambio: number;
+  /** Dólares por unidad de la divisa del instrumento (para cuentas en USD). */
+  cambioUSD: number;
+  var24: number; origen: Origen; fuente: string;
+}
 
 export function bidAsk(sim: string, medio: number) {
   const ins = MAPA[sim], s = SPREAD[ins.clase] / 2, d = ins.decimales;
@@ -167,7 +178,9 @@ export function cotizacion(sim: string, tMs = Date.now()): Cotizacion {
   if (!ins) throw new Error(`Instrumento desconocido: ${sim}`);
   const medio = precioMedio(sim, tMs);
   const ayer = precioMedio(sim, tiempoEfectivo(ins, tMs) - 86400000);
-  return { simbolo: sim, ...bidAsk(sim, medio), medio, abierto: mercadoAbierto(ins, tMs), t: tMs, cambio: cambioEUR(ins.divisa, tMs), var24: (medio / ayer - 1) * 100, origen: 'simulado' };
+  if (ins.fuente !== 'simulado') throw new Error(`${sim} usa precios reales: consulta precios.ts`);
+  const cambio = cambioEUR(ins.divisa, tMs);
+  return { simbolo: sim, ...bidAsk(sim, medio), medio, abierto: mercadoAbierto(ins, tMs), t: tMs, cambio, cambioUSD: cambio / cambioEUR('USD', tMs), var24: (medio / ayer - 1) * 100, origen: 'simulado', fuente: 'Simulador de FintradeX' };
 }
 
 /** Mapa de precios para las funciones de la base de datos. */
@@ -294,4 +307,10 @@ export function primerCruce(sim: string, desde: number, hasta: number, nivel: nu
     }
   }
   return null;
+}
+
+/** Factor que convierte el precio medio en bid (venta) o ask (compra). */
+export function factorLado(sim: string, lado: Lado): number {
+  const s = SPREAD[MAPA[sim].clase] / 2;
+  return lado === 'bid' ? 1 - s : 1 + s;
 }

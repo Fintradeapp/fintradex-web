@@ -12,7 +12,33 @@ export function Aviso({ tipo = 'info', children }: { tipo?: 'info' | 'error' | '
 export function Simulado({ breve = false }: { breve?: boolean }) {
   return breve
     ? <span className="rounded bg-oro-claro px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-oro-oscuro" title="Precio generado por el simulador. No es una cotización real.">Simulado</span>
-    : <Aviso tipo="simulado"><strong>Precios simulados.</strong> Los genera FintradeX con fines educativos: no son cotizaciones reales. Las empresas e índices son ficticios. Dinero virtual.</Aviso>;
+    : <Aviso tipo="simulado"><strong>Precios simulados, salvo los marcados como «Real».</strong> Las empresas e índices son ficticios y sus precios los genera FintradeX con fines educativos. Las divisas del BCE (cierre diario) y las criptomonedas de CoinGecko (retrasadas) usan precios reales. Siempre con dinero virtual.</Aviso>;
+}
+
+const fechaOrigen = (t?: number) => (t ? new Date(t).toLocaleString('es-ES', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' (hora de Madrid)' : '');
+
+/** Procedencia de un precio: «Simulado», «Real · cierre diario» (BCE) o «Real · retrasado» (CoinGecko). */
+export function EtiquetaOrigen({ origen, t, fuente }: { origen?: string; t?: number; fuente?: string }) {
+  if (!origen || origen === 'simulado') return <Simulado breve />;
+  const diario = origen === 'real_diario';
+  const texto = diario ? 'Real · cierre diario' : 'Real · retrasado';
+  const ayuda = diario
+    ? `Cambio de referencia del Banco Central Europeo, publicado una vez al día.${t ? ` Dato del ${fechaOrigen(t)}.` : ''}`
+    : `Precio de mercado con unos minutos de retraso. Datos de CoinGecko.${t ? ` Actualizado: ${fechaOrigen(t)}.` : ''}`;
+  return <span className="whitespace-nowrap rounded bg-marino px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-oro" title={ayuda} data-testid="origen-real">{texto}{fuente ? ` · ${diario ? 'BCE' : 'CoinGecko'}` : ''}</span>;
+}
+
+/** Línea con la procedencia y la hora del dato real. */
+export function DetalleOrigen({ origen, t }: { origen?: string; t?: number }) {
+  if (!origen || origen === 'simulado') return null;
+  return (
+    <p className="text-xs text-texto-2" data-testid="detalle-origen">
+      <EtiquetaOrigen origen={origen} fuente="si" />{' '}
+      {origen === 'real_diario'
+        ? <>Cambio de referencia del <a className="enlace" href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.es.html" target="_blank" rel="noopener noreferrer">Banco Central Europeo</a> del {fechaOrigen(t)}. Se publica una vez al día; las órdenes se ejecutan con el siguiente cambio publicado.</>
+        : <>Datos de <a className="enlace" href="https://www.coingecko.com/" target="_blank" rel="noopener noreferrer">CoinGecko</a>, actualizados el {fechaOrigen(t)}. Pueden llevar varios minutos de retraso.</>}
+    </p>
+  );
 }
 
 export function Cargando({ texto = 'Cargando…' }: { texto?: string }) {

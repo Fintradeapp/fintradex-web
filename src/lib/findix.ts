@@ -1,7 +1,7 @@
 // FindiX AI (modo local): análisis educativo basado en reglas. Explica, revisa y pregunta.
 // NUNCA recomienda comprar o vender ni predice precios.
 import { estadisticas, porGrupo, cerradas, type Op } from './estadisticas';
-import { eur, num } from './cliente/formato';
+import { din, num } from './cliente/formato';
 
 export const AVISO = 'FindiX AI es un asistente educativo: analiza tus operaciones virtuales. No recomienda comprar ni vender ni predice precios.';
 export interface Informe { titulo: string; secciones: { titulo: string; puntos: string[] }[] }
@@ -26,7 +26,7 @@ export function detectar(d: Datos) {
   add(2, 'Garantía usada superior al 50 % del patrimonio', garantia / valor > 0.5 ? 1 : 0, 'Con tanta garantía comprometida, un movimiento moderado puede provocar un cierre forzoso.');
   const s = estadisticas(d.operaciones);
   if (s.gananciaMedia != null && s.perdidaMedia != null && s.gananciaMedia < Math.abs(s.perdidaMedia) && (s.aciertos ?? 0) > 0.5)
-    add(2, 'Ganancias pequeñas y pérdidas grandes', 1, `Tu ganancia media (${eur(s.gananciaMedia)}) es menor que tu pérdida media (${eur(Math.abs(s.perdidaMedia))}): cortas pronto lo que gana y dejas correr lo que pierde.`);
+    add(2, 'Ganancias pequeñas y pérdidas grandes', 1, `Tu ganancia media (${din(s.gananciaMedia)}) es menor que tu pérdida media (${din(Math.abs(s.perdidaMedia))}): cortas pronto lo que gana y dejas correr lo que pierde.`);
   return h.sort((a, b) => b.gravedad - a.gravedad);
 }
 
@@ -42,13 +42,13 @@ export function analizarErrores(d: Datos): Informe {
 
 export function revisarRiesgo(d: Datos): Informe {
   const e = d.estado; const v = Number(e.valor) || 1;
-  if (!d.posiciones.length) return { titulo: 'Revisión del riesgo', secciones: [{ titulo: 'Sin posiciones abiertas', puntos: [`Valoración: ${eur(e.valor)}. Cuando abras posiciones revisaré el riesgo, la garantía y la concentración.`] }] };
+  if (!d.posiciones.length) return { titulo: 'Revisión del riesgo', secciones: [{ titulo: 'Sin posiciones abiertas', puntos: [`Valoración: ${din(e.valor)}. Cuando abras posiciones revisaré el riesgo, la garantía y la concentración.`] }] };
   const sinStop = d.posiciones.filter((p) => !p.stop_loss).map((p) => p.simbolo);
   const porValor = d.posiciones.map((p) => ({ s: p.simbolo, peso: (p.producto === 'cfd' ? Number(p.cantidad) * Number(p.precio_medio) : Number(p.cantidad) * Number(p.precio_medio)) }));
   const total = porValor.reduce((a, b) => a + b.peso, 0) || 1;
   const top = porValor.sort((a, b) => b.peso - a.peso)[0];
   return { titulo: 'Revisión del riesgo', secciones: [
-    { titulo: 'Garantía y apalancamiento', puntos: [`Garantía usada: ${eur(e.garantia)} (${p100(e.garantia / v)} del patrimonio). Capital disponible: ${eur(e.disponible)}.`, Number(e.garantia) / v > 0.5 ? 'Es un nivel alto: una caída moderada puede provocar un cierre forzoso (cuando el patrimonio baja del 50 % de la garantía).' : 'Nivel de garantía prudente.'] },
+    { titulo: 'Garantía y apalancamiento', puntos: [`Garantía usada: ${din(e.garantia)} (${p100(e.garantia / v)} del patrimonio). Capital disponible: ${din(e.disponible)}.`, Number(e.garantia) / v > 0.5 ? 'Es un nivel alto: una caída moderada puede provocar un cierre forzoso (cuando el patrimonio baja del 50 % de la garantía).' : 'Nivel de garantía prudente.'] },
     { titulo: 'Stops', puntos: [sinStop.length ? `Posiciones sin stop loss: ${sinStop.join(', ')}. Su pérdida no está limitada.` : 'Todas tus posiciones tienen stop loss.'] },
     { titulo: 'Concentración', puntos: [d.posiciones.length > 1 && top.peso / total > 0.5 ? `${top.s} supone más de la mitad de tu cartera (en precio de entrada): tu resultado depende sobre todo de un valor.` : 'No detecto concentraciones relevantes.'] },
   ] };
@@ -60,9 +60,9 @@ export function explicarEstadisticas(d: Datos): Informe {
   return { titulo: 'Tus estadísticas, explicadas', secciones: [
     { titulo: `Tasa de aciertos: ${p100(s.aciertos)}`, puntos: [`${s.ganadoras} ganadoras de ${s.n}.`, s.aciertoMinimo != null ? `Con tu ganancia y tu pérdida medias necesitas acertar al menos un ${p100(s.aciertoMinimo)} para no perder. ${(s.aciertos ?? 0) >= s.aciertoMinimo ? 'Estás por encima.' : 'Estás por debajo.'}` : ''].filter(Boolean) },
     { titulo: `Profit factor: ${s.profitFactor === Infinity ? 'infinito' : num(s.profitFactor)}`, puntos: ['Ganancias ÷ pérdidas. Por debajo de 1 pierdes dinero; valores muy altos con pocas operaciones suelen deberse al azar.'] },
-    { titulo: `Expectativa: ${eur(s.expectativa)} por operación`, puntos: ['Lo que ganas o pierdes de media en cada operación cerrada.'] },
+    { titulo: `Expectativa: ${din(s.expectativa)} por operación`, puntos: ['Lo que ganas o pierdes de media en cada operación cerrada.'] },
     { titulo: `Caída máxima: ${p100(s.maxDrawdown)}`, puntos: ['La mayor caída de tu valoración desde un máximo. Cuanto mayor, más difícil es recuperarse.'] },
-    { titulo: 'Fiabilidad', puntos: [s.n < 30 ? `Con ${s.n} operaciones, cualquier conclusión es provisional (mínimo recomendable: 30).` : `${s.n} operaciones: una muestra útil, aunque las condiciones cambian.`, `Comisiones pagadas: ${eur(s.comisiones)}.`] },
+    { titulo: 'Fiabilidad', puntos: [s.n < 30 ? `Con ${s.n} operaciones, cualquier conclusión es provisional (mínimo recomendable: 30).` : `${s.n} operaciones: una muestra útil, aunque las condiciones cambian.`, `Comisiones pagadas: ${din(s.comisiones)}.`] },
   ] };
 }
 
@@ -71,11 +71,11 @@ export function compararResultados(d: Datos): Informe {
   if (c.length < 4) return { titulo: 'Comparar resultados', secciones: [{ titulo: 'Muestra insuficiente', puntos: ['Necesito al menos 4 operaciones cerradas para comparar.'] }] };
   const mitad = Math.floor(c.length / 2);
   const a = estadisticas(c.slice(0, mitad)), z = estadisticas(c.slice(mitad));
-  const fila = (t: string, x: typeof a) => `${t}: ${x.n} op. · aciertos ${p100(x.aciertos)} · expectativa ${eur(x.expectativa)}`;
+  const fila = (t: string, x: typeof a) => `${t}: ${x.n} op. · aciertos ${p100(x.aciertos)} · expectativa ${din(x.expectativa)}`;
   return { titulo: 'Comparar resultados', secciones: [
     { titulo: 'Primera mitad frente a segunda', puntos: [fila('Antes', a), fila('Después', z), (z.expectativa ?? 0) > (a.expectativa ?? 0) ? 'Has mejorado. ¿Qué cambiaste? Anótalo en el diario.' : 'No has mejorado. Revisa si repites los mismos errores.'] },
-    { titulo: 'Por valor (de peor a mejor)', puntos: porGrupo(d.operaciones, (o) => o.simbolo).map((g) => `${g.grupo}: ${g.n} op., ${eur(g.neto)}${g.n < 10 ? ' (muestra pequeña)' : ''}`) },
-    { titulo: 'Acciones frente a CFD', puntos: porGrupo(d.operaciones, (o) => (o.producto === 'cfd' ? 'CFD' : 'Contado')).map((g) => `${g.grupo}: ${g.n} op., ${eur(g.neto)}`) },
+    { titulo: 'Por valor (de peor a mejor)', puntos: porGrupo(d.operaciones, (o) => o.simbolo).map((g) => `${g.grupo}: ${g.n} op., ${din(g.neto)}${g.n < 10 ? ' (muestra pequeña)' : ''}`) },
+    { titulo: 'Acciones frente a CFD', puntos: porGrupo(d.operaciones, (o) => (o.producto === 'cfd' ? 'CFD' : 'Contado')).map((g) => `${g.grupo}: ${g.n} op., ${din(g.neto)}`) },
   ] };
 }
 

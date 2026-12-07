@@ -4,7 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Logo from './Logo';
 import { useSesion } from './Sesion';
-import { eur, pct, signo } from '@/lib/cliente/formato';
+import { din, pct, signo } from '@/lib/cliente/formato';
 
 const MENU = [
   { href: '/simulador', texto: 'Simulador' },
@@ -40,8 +40,8 @@ export default function Cabecera() {
           {!montado || cargando ? null : sesion ? (
             <>
               {yo?.estado && (
-                <Link href="/simulador" className="hidden text-right text-xs leading-tight md:block" title="Valoración de tu cuenta virtual">
-                  <span className="block font-bold num">{eur(yo.estado.valor)}</span>
+                <Link href="/simulador" className="hidden text-right text-xs leading-tight md:block" title={yo.principal ? 'Valoración de tu cuenta virtual' : `Valoración de tu cartera del reto «${yo.reto?.nombre}»`}>
+                  <span className="block font-bold num">{!yo.principal && <span className="mr-1 rounded bg-oro px-1 text-[9px] text-marino">RETO</span>}{din(yo.estado.valor)}</span>
                   <span className={`num ${signo(yo.estado.rentabilidad) === 'sube' ? 'text-green-300' : signo(yo.estado.rentabilidad) === 'baja' ? 'text-red-300' : 'text-white/70'}`}>{pct(yo.estado.rentabilidad)}</span>
                 </Link>
               )}
