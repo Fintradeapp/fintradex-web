@@ -24,6 +24,7 @@ const ACTIVOS_REGION: Record<Region, string[]> = {
   es: ['IBEX 35', 'EUR/USD', 'Bono español a 10 años'],
   us: ['EUR/USD', 'USD/JPY', 'S&P 500', 'Bono de EE. UU. a 10 años'],
   uk: ['GBP/USD', 'EUR/GBP', 'FTSE 100', 'Gilt británico'],
+  global: ['S&P 500', 'EUR/USD'],
 };
 
 export interface Clasificacion {

@@ -42,6 +42,7 @@ body { background: var(--color-niebla); color: var(--color-marino); font-family:
 
 @keyframes flota { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
 @keyframes parpadeo { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+@keyframes aparece { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
 .mascota.flota { animation: flota 3.2s ease-in-out infinite; }
 .mascota .antena { animation: parpadeo 2.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .mascota.flota, .mascota .antena { animation: none; } }

@@ -44,3 +44,52 @@ export async function consultarIA(uid: string, accion: string, resumen: unknown)
     throw new ErrorApp('ia', 'No se pudo contactar con la IA. Se muestra el análisis local.', 502);
   }
 }
+
+// ---------- Radar: traducción fiel al español ----------
+const SISTEMA_TRADUCCION = `Eres traductor de noticias financieras del inglés al español de España.
+Reglas obligatorias:
+- Traduce con fidelidad el titular y el resumen que recibes. No añadas, quites ni interpretes información.
+- Conserva exactamente las cifras, porcentajes, fechas, nombres propios, siglas y tickers.
+- Si el texto expresa una posibilidad, una opinión o un rumor, mantén ese mismo matiz: no lo conviertas en un hecho.
+- No resumas ni completes con información que no esté en el texto.
+- Si el resumen viene vacío, devuelve el resumen vacío.
+Devuelve solo el JSON pedido.`;
+
+const ESQUEMA_TRADUCCION = {
+  type: 'object',
+  properties: {
+    traducciones: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { id: { type: 'string' }, titular: { type: 'string' }, resumen: { type: 'string' } },
+        required: ['id', 'titular', 'resumen'],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ['traducciones'],
+  additionalProperties: false,
+};
+
+/** Traduce noticias reales al español. Devuelve solo las traducciones de los ids recibidos. */
+export async function traducirNoticias(items: { id: string; titular: string; resumen: string }[]) {
+  if (!iaDisponible() || !items.length) return [];
+  const r = await (cliente ??= new Anthropic()).beta.messages.create({
+    model: MODELO, max_tokens: 16000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default', output_config: { effort: 'low', format: { type: 'json_schema', schema: ESQUEMA_TRADUCCION } },
+    system: SISTEMA_TRADUCCION, messages: [{ role: 'user', content: `Traduce estas noticias:\n${JSON.stringify(items.map(({ id, titular, resumen }) => ({ id, titular, resumen })))}` }],
+  } as any);
+  if ((r as any).stop_reason !== 'end_turn') return [];
+  const texto = (r as any).content.filter((b: any) => b.type === 'text').map((b: any) => b.text).join('');
+  let datos: { traducciones?: { id: string; titular: string; resumen: string }[] };
+  try { datos = JSON.parse(texto); } catch { return []; }
+  const validos = new Map(items.map((i) => [i.id, i]));
+  // Comprobación básica de fidelidad: las cifras del original deben aparecer en la traducción.
+  const cifras = (t: string) => (t.match(/\d+(?:[.,]\d+)*/g) ?? []).map((x) => x.replace(/[.,]/g, ''));
+  return (datos.traducciones ?? []).filter((t) => {
+    const o = validos.get(t.id);
+    if (!o || !t.titular?.trim()) return false;
+    const enT = new Set(cifras(`${t.titular} ${t.resumen}`));
+    return cifras(`${o.titular} ${o.resumen}`).every((c) => enT.has(c));
+  });
+}

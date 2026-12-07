@@ -1,4 +1,5 @@
 // API de FintradeX. Todas las operaciones con dinero virtual se validan aquí y en la base de datos.
+import { actualizarRadar } from '@/lib/servidor/radar';
 import { INSTRUMENTOS, MAPA, type DivisaCuenta } from '@/lib/catalogo';
 import { RANGOS, HORARIO_TEXTO, proximaApertura, type Cotizacion, type IdRango } from '@/lib/mercado';
 import { rpc, usuarioDeToken, borrarUsuario, ErrorApp, configurado } from '@/lib/servidor/db';
@@ -393,7 +394,8 @@ const R: Record<string, Partial<Record<'GET' | 'POST' | 'PATCH' | 'DELETE', Mane
     GET: async ({ req }) => {
       const clave = process.env.CRON_SECRET;
       if (!clave || req.headers.get('authorization') !== `Bearer ${clave}`) throw new ErrorApp('cron', 'No autorizado.', 401);
-      return procesarTodos();
+      const [cuentas] = await Promise.all([procesarTodos(), actualizarRadar().catch((e) => { console.error('[radar] cron', e); })]);
+      return cuentas;
     },
   },
 };

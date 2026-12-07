@@ -3,12 +3,31 @@
 Propuesta y manual del Radar de noticias económicas y financieras de FintradeX. Versión mínima viable publicada el 7 de diciembre de 2026.
 
 > **Qué es y qué no es.**
-> - Muestra **noticias reales publicadas por organismos oficiales**, cada una con su enlace original.
-> - **No inventa noticias**, no muestra noticias simuladas y **no es información en directo**: consulta las fuentes cada 10 minutos.
+> - Muestra **noticias reales publicadas por organismos oficiales y medios financieros**, cada una con su enlace original.
+> - **No inventa noticias** ni muestra noticias simuladas. Consulta los medios cada 2 minutos y las fuentes oficiales cada 10 (ver sección 0).
 > - La importancia, los mercados afectados y los activos relacionados son una **estimación automática** por palabras clave.
 > - Los escenarios son una **guía educativa genérica**: no predicen precios ni recomiendan operar.
 
 ---
+
+## 0. Versión 2 (diciembre de 2026): rediseño y medios financieros
+
+Lo que cambia respecto a la versión mínima (las secciones siguientes describen la primera versión):
+
+- **Diseño** minimalista con la identidad de FintradeX (marino, blanco y oro): titular grande, mucho espacio en blanco, tarjetas limpias, una noticia destacada y filtros por categoría (**Todas, Última hora, Bolsa, Economía, Forex, Criptomonedas, Empresas, Materias primas, Bancos centrales, Tecnología**). Última hora = publicadas en las últimas 2 horas.
+- **Fuentes**: además de las oficiales, los canales RSS públicos de **CNBC, MarketWatch, Bloomberg, Financial Times, CoinDesk, Expansión y Cinco Días** (`src/lib/radar/fuentes.ts`). **Reuters y Associated Press no ofrecen RSS público**: necesitan licencia (Reuters Connect, AP Media API).
+- **Actualización automática**: el navegador pregunta cada minuto sin recargar la página. El servidor consulta cada medio como mucho cada 2 minutos y cada fuente oficial cada 10. Las noticias nuevas aparecen arriba con una animación suave. Indicador de conexión y hora de la última consulta.
+- **Historial en la base de datos** (`supabase/007_radar.sql`): cada noticia se guarda la primera vez que se lee. Así hay **hora de publicación** (la de la fuente, que no se modifica) y **hora de recepción en Radar**, y si una fuente falla se siguen viendo sus últimas noticias con su fecha real.
+- **Verificación**: solo se publica una noticia con titular, fecha válida (no futura) y enlace al dominio de la propia fuente. Los medios se muestran hasta 7 días; las fuentes oficiales, 30.
+- **Duplicados**: el mismo enlace en dos canales se muestra una vez; si varias fuentes cuentan lo mismo (titulares muy parecidos, menos de 12 h de diferencia), se muestra la primera publicada con «También informan: …» y el enlace de cada una.
+- **Imágenes**: solo la que la propia fuente incluye en su canal RSS, enlazada (no se copia), con el crédito de la fuente. Si no hay, la noticia se muestra sin imagen. No se generan imágenes. Se pueden ocultar al final del Radar. Para desactivarlas en una fuente, `imagenes: false` en su entrada.
+- **Extracto**: como mucho 300 caracteres del resumen que publica la fuente; nunca el artículo completo.
+- **IA (opcional)**: si el servidor tiene `ANTHROPIC_API_KEY`, traduce al español los titulares y extractos en inglés, con instrucciones de fidelidad, y descarta la traducción si las cifras no coinciden con el original. Siempre se puede ver el original. Sin clave, las noticias en inglés se muestran en inglés con la marca «EN». La IA no crea noticias, ni resúmenes nuevos, ni imágenes.
+- **Fuentes caídas**: se anotan en los registros del servidor (`[radar] la fuente … no está disponible`) y en la pestaña Fuentes, con la última vez que respondieron. Nunca se sustituyen por otro contenido.
+
+### Licencias y uso de los canales RSS
+
+Radar muestra lo que cada fuente publica en su canal RSS público para que se enlace (titular, extracto breve, imagen y enlace). **Antes de un uso comercial, revisa las condiciones de cada medio**: varios limitan sus RSS al uso personal o no comercial. Cada fuente se puede quitar de la lista o dejar sin imágenes sin tocar el resto.
 
 ## 1. Versión mínima viable
 

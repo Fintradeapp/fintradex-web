@@ -1,16 +1,25 @@
 import 'server-only';
-// Radar de noticias: descarga las fuentes oficiales, las clasifica y guarda el resultado 10 minutos en memoria.
-import { FUENTES_NOTICIAS, FUENTES_CALENDARIO } from '@/lib/radar/fuentes';
+// Radar de noticias: consulta las fuentes (oficiales y medios), guarda cada noticia con su hora de recepción y las sirve de la más reciente a la más antigua.
+import { createHash } from 'node:crypto';
+import { after } from 'next/server';
+import { FUENTES_NOTICIAS, FUENTES_CALENDARIO, type FuenteNoticias } from '@/lib/radar/fuentes';
+import { seccionDe, agrupar } from '@/lib/radar/secciones';
+import { rpc } from './db';
+import { iaDisponible, traducirNoticias } from './ia';
 import { leerFeedConFechas } from '@/lib/radar/xml';
 import { clasificar } from '@/lib/radar/clasificar';
 import { leerCalendarioBCE, leerCalendarioFOMC, leerCalendarioBEA, leerICS } from '@/lib/radar/calendario';
 import type { EstadoFuente, Evento, Noticia, RespuestaCalendario, RespuestaNoticias } from '@/lib/radar/tipos';
 
-export const CADA_MINUTOS = 10;
+export const CADA_MINUTOS = 10; // calendario
+/** El navegador pregunta cada minuto; cada fuente se consulta según su propio intervalo (2 min medios, 10 min oficiales). */
+export const CADA_SEGUNDOS = 60;
 const TTL = CADA_MINUTOS * 60_000;
 const HORAS_RECIENTE = 48;
-const DIAS_MAX = 30;
-const AGENTE = 'Mozilla/5.0 (compatible; FintradeX-Radar/1.0; lector RSS educativo)';
+const DIAS_OFICIALES = 30;
+const DIAS_MEDIOS = 7;
+const MAX_RESUMEN = 300;
+const AGENTE = 'Mozilla/5.0 (compatible; FintradeX-Radar/2.0; lector RSS)';
 
 async function descargar(url: string): Promise<string> {
   const r = await fetch(url, { headers: { 'User-Agent': AGENTE, Accept: 'application/rss+xml, application/xml, text/xml, text/calendar, text/html;q=0.8' }, signal: AbortSignal.timeout(9000), cache: 'no-store' });
@@ -18,57 +27,159 @@ async function descargar(url: string): Promise<string> {
   return r.text();
 }
 
-function hash(s: string): string {
-  let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
-  return h.toString(36);
-}
+const huella = (s: string) => createHash('sha1').update(s).digest('base64url').slice(0, 20);
 
 const motivoError = (e: unknown) => {
   const m = e instanceof Error ? e.message : String(e);
   if (/timeout|aborted/i.test(m)) return 'La fuente no respondió a tiempo.';
   if (/certificate|ssl|tls/i.test(m)) return 'Error de certificado de seguridad de la fuente.';
+  if (/formato/i.test(m)) return m;
   return m.startsWith('HTTP') ? `La fuente respondió con ${m}.` : 'No se pudo conectar con la fuente.';
 };
 
-export async function construirNoticias(ahora = Date.now()): Promise<RespuestaNoticias> {
-  const resultados = await Promise.allSettled(FUENTES_NOTICIAS.map(async (f) => {
-    const xml = await descargar(f.url);
-    const lista: Noticia[] = [];
-    for (const e of leerFeedConFechas(xml)) {
-      const t = Date.parse(e.fecha);
-      if (!e.titulo || !e.enlace || !Number.isFinite(t)) continue; // sin fecha fiable no se muestra
-      if (t > ahora + 5 * 60_000) continue; // fechas futuras: no son noticias publicadas
-      if (ahora - t > DIAS_MAX * 86_400_000) continue;
-      if (f.descartar?.test(`${e.titulo} ${e.descripcion}`)) continue;
-      let resumen = e.descripcion && e.descripcion.toLowerCase() !== e.titulo.toLowerCase() ? e.descripcion.slice(0, 600) : '';
-      let titular = e.titulo;
-      if (f.tipo === 'emisores') {
-        // CNMV: el título es solo la empresa; el tipo de comunicación va en la descripción («14:31 07/12/2026 Otra información relevante …»).
-        resumen = resumen.replace(/^\d{1,2}:\d{2}\s+\d{2}\/\d{2}\/\d{4}\s*/, '').replace(/^(otra informaci[oó]n relevante|informaci[oó]n privilegiada)\s*/i, '').trim();
-        if (resumen) titular = `${e.titulo}: ${resumen.length > 140 ? `${resumen.slice(0, 137)}…` : resumen}`;
-      }
-      lista.push({
-        id: hash(`${f.id}|${e.enlace}|${e.titulo}|${e.fecha}`),
-        titular, fuente: { id: f.id, nombre: f.organismo, oficial: true }, enlace: e.enlace,
-        fecha: new Date(t).toISOString(), fechaOriginal: e.fecha,
-        estado: ahora - t <= HORAS_RECIENTE * 3_600_000 ? 'retrasada' : 'historica',
-        resumen, ...clasificar(f.tipo === 'emisores' ? e.titulo : titular, resumen, f),
-      });
+/** El enlace debe ser https/http y pertenecer a la propia fuente: si no, la noticia no se publica. */
+function enlaceDeLaFuente(enlace: string, f: FuenteNoticias) {
+  try {
+    const u = new URL(enlace);
+    const h = u.hostname.toLowerCase();
+    return /^https?:$/.test(u.protocol) && f.dominios.some((d) => h === d || h.endsWith(`.${d}`));
+  } catch { return false; }
+}
+
+/** Extracto breve: corta en una palabra y quita coletillas de los canales («The post … appeared first on …»). */
+function extracto(texto: string, titular: string) {
+  const t = texto.replace(/\s*(The post .* appeared first on .*|Continue reading.*|Leer m[aá]s.*|Seguir leyendo.*)$/i, '').trim();
+  if (!t || t.toLowerCase() === titular.toLowerCase()) return '';
+  if (t.length <= MAX_RESUMEN) return t;
+  const corte = t.slice(0, MAX_RESUMEN);
+  return `${corte.slice(0, Math.max(corte.lastIndexOf(' '), MAX_RESUMEN - 40)).replace(/[,;:.\s]+$/, '')}…`;
+}
+
+/** Lee una fuente y devuelve sus noticias verificables (título, enlace de la fuente y fecha válida). */
+export async function leerFuente(f: FuenteNoticias, ahora = Date.now()): Promise<Noticia[]> {
+  const xml = await descargar(f.url);
+  if (!/<(rss|feed|rdf:RDF|channel)[\s>]/i.test(xml)) throw new Error('La fuente no devolvió un canal RSS (formato no reconocido).');
+  const lista: Noticia[] = [];
+  const dias = f.tipo === 'medio' ? DIAS_MEDIOS : DIAS_OFICIALES;
+  for (const e of leerFeedConFechas(xml)) {
+    const t = Date.parse(e.fecha);
+    if (!e.titulo || !e.enlace || !Number.isFinite(t)) continue; // sin fecha fiable no se publica
+    if (!enlaceDeLaFuente(e.enlace, f)) continue; // sin enlace a la fuente original no se publica
+    if (t > ahora + 5 * 60_000) continue; // fechas futuras: no son noticias publicadas
+    if (ahora - t > dias * 86_400_000) continue;
+    if (f.descartar?.test(`${e.titulo} ${e.descripcion}`)) continue;
+    let resumen = extracto(e.descripcion, e.titulo);
+    let titular = e.titulo;
+    if (f.tipo === 'emisores') {
+      // CNMV: el título es solo la empresa; el tipo de comunicación va en la descripción («14:31 07/12/2026 Otra información relevante …»).
+      resumen = resumen.replace(/^\d{1,2}:\d{2}\s+\d{2}\/\d{2}\/\d{4}\s*/, '').replace(/^(otra informaci[oó]n relevante|informaci[oó]n privilegiada)\s*/i, '').trim();
+      if (resumen) titular = `${e.titulo}: ${resumen.length > 140 ? `${resumen.slice(0, 137)}…` : resumen}`;
     }
-    return lista;
-  }));
-  const fuentes: EstadoFuente[] = [];
+    lista.push({
+      id: huella(`${f.id}|${e.guid || e.enlace}`),
+      titular, fuente: { id: f.id, nombre: f.organismo, oficial: f.tipo !== 'medio' }, enlace: e.enlace,
+      fecha: new Date(t).toISOString(), fechaOriginal: e.fecha,
+      estado: ahora - t <= HORAS_RECIENTE * 3_600_000 ? 'retrasada' : 'historica',
+      seccion: seccionDe(titular, resumen, f), idioma: f.idioma, imagen: f.imagenes ? e.imagen : '', recibida: null,
+      resumen, ...clasificar(f.tipo === 'emisores' ? e.titulo : titular, resumen, f),
+    });
+  }
+  return lista;
+}
+
+async function consultarFuentes(fuentes: FuenteNoticias[], ahora: number) {
+  const resultados = await Promise.allSettled(fuentes.map((f) => leerFuente(f, ahora)));
+  const estados: EstadoFuente[] = [];
   const noticias: Noticia[] = [];
   const consultada = new Date(ahora).toISOString();
   resultados.forEach((r, i) => {
-    const f = FUENTES_NOTICIAS[i];
-    if (r.status === 'fulfilled') { noticias.push(...r.value); fuentes.push({ id: f.id, nombre: f.nombre, ok: true, elementos: r.value.length, consultada }); }
-    else fuentes.push({ id: f.id, nombre: f.nombre, ok: false, elementos: 0, error: motivoError(r.reason), consultada });
+    const f = fuentes[i];
+    if (r.status === 'fulfilled') { noticias.push(...r.value); estados.push({ id: f.id, nombre: f.nombre, ok: true, elementos: r.value.length, consultada }); }
+    else {
+      const error = motivoError(r.reason);
+      console.error(`[radar] la fuente ${f.id} (${f.url}) no está disponible: ${error}`); // aviso interno en los registros del servidor
+      estados.push({ id: f.id, nombre: f.nombre, ok: false, elementos: 0, error, consultada });
+    }
   });
-  const vistos = new Set<string>();
-  const unicas = noticias.filter((n) => (vistos.has(n.id) ? false : (vistos.add(n.id), true)));
-  unicas.sort((a, b) => b.fecha.localeCompare(a.fecha));
-  return { generado: consultada, cadaMinutos: CADA_MINUTOS, noticias: unicas, fuentes };
+  return { noticias, estados };
+}
+
+/** Quita repetidos: la misma noticia en dos canales de una fuente (mismo enlace) y el mismo acontecimiento en varias fuentes. */
+export function prepararLista(lista: Noticia[], ahora = Date.now()): Noticia[] {
+  const limpio = (u: string) => u.replace(/[?#].*$/, '').replace(/\/$/, '').toLowerCase();
+  const porEnlace = new Map<string, Noticia>();
+  for (const n of [...lista].sort((a, b) => a.fecha.localeCompare(b.fecha))) {
+    const dias = n.fuente.oficial ? DIAS_OFICIALES : DIAS_MEDIOS;
+    if (ahora - Date.parse(n.fecha) > dias * 86_400_000) continue;
+    const k = limpio(n.enlace);
+    if (!porEnlace.has(k)) porEnlace.set(k, n);
+  }
+  return agrupar([...porEnlace.values()]).map((n) => ({ ...n, estado: ahora - Date.parse(n.fecha) <= HORAS_RECIENTE * 3_600_000 ? 'retrasada' : 'historica' }));
+}
+
+const ordenFuentes = (estados: EstadoFuente[]): EstadoFuente[] => FUENTES_NOTICIAS.map((f) => {
+  const e = estados.find((x) => x.id === f.id);
+  return e ? { ...e, nombre: f.nombre } : { id: f.id, nombre: f.nombre, ok: false, elementos: 0, error: 'Todavía no consultada.', consultada: '' };
+});
+const ultimaActualizacion = (estados: EstadoFuente[]) =>
+  estados.map((e) => e.ultimoOk ?? (e.ok ? e.consultada : null)).filter((x): x is string => Boolean(x)).sort().at(-1) ?? null;
+
+/** Sin base de datos: consulta todas las fuentes en el momento. Se usa en pruebas y si la base de datos falla. */
+export async function construirNoticias(ahora = Date.now()): Promise<RespuestaNoticias> {
+  const { noticias, estados } = await consultarFuentes(FUENTES_NOTICIAS, ahora);
+  return { generado: new Date(ahora).toISOString(), actualizado: ultimaActualizacion(estados), cadaSegundos: CADA_SEGUNDOS, noticias: prepararLista(noticias, ahora), fuentes: ordenFuentes(estados), traduccion: false };
+}
+
+// ---------- Con base de datos: consulta solo las fuentes a las que les toca y guarda el historial ----------
+let ultimaRonda = 0;
+let rondaEnCurso: Promise<void> | null = null;
+
+async function refrescar(ahora: number) {
+  const previos = await rpc<EstadoFuente[]>('fx_radar_estados');
+  const tocan = FUENTES_NOTICIAS.filter((f) => {
+    const e = previos.find((x) => x.id === f.id);
+    return !e || ahora - Date.parse(e.consultada) >= f.cadaMinutos * 60_000 - 5_000;
+  });
+  if (!tocan.length) return;
+  const { noticias, estados } = await consultarFuentes(tocan, ahora);
+  await rpc('fx_radar_guardar', { p_noticias: noticias, p_estados: estados });
+}
+
+/** Ronda de consulta (la usan la API y el proceso programado). Como mucho una cada 20 s por instancia. */
+export async function actualizarRadar(ahora = Date.now()) {
+  if (!rondaEnCurso && ahora - ultimaRonda > 20_000) {
+    ultimaRonda = ahora;
+    rondaEnCurso = refrescar(ahora).finally(() => { rondaEnCurso = null; });
+  }
+  if (rondaEnCurso) await rondaEnCurso;
+}
+
+let respaldo: { hasta: number; promesa: Promise<RespuestaNoticias> } | null = null;
+
+export async function noticiasRadar(): Promise<RespuestaNoticias> {
+  const ahora = Date.now();
+  try {
+    await actualizarRadar(ahora).catch((e) => console.error('[radar] error al consultar o guardar las fuentes', e));
+    const [lista, estados] = await Promise.all([
+      rpc<Noticia[]>('fx_radar_leer', { p_desde: new Date(ahora - DIAS_OFICIALES * 86_400_000).toISOString(), p_limite: 800 }),
+      rpc<EstadoFuente[]>('fx_radar_estados'),
+    ]);
+    if (iaDisponible()) after(() => traducirPendientes().catch((e) => console.error('[radar] traducción', e)));
+    return { generado: new Date(ahora).toISOString(), actualizado: ultimaActualizacion(estados), cadaSegundos: CADA_SEGUNDOS, noticias: prepararLista(lista, ahora), fuentes: ordenFuentes(estados), traduccion: iaDisponible() };
+  } catch (e) {
+    // Sin base de datos: se consultan las fuentes directamente (sin hora de recepción guardada).
+    console.error('[radar] base de datos no disponible; consulta directa', e);
+    if (!respaldo || respaldo.hasta < ahora) respaldo = { hasta: ahora + 60_000, promesa: construirNoticias(ahora).catch((err) => { respaldo = null; throw err; }) };
+    return respaldo.promesa;
+  }
+}
+
+/** Traduce al español las noticias en inglés todavía sin traducir (como mucho 20 por ronda). */
+async function traducirPendientes() {
+  const pendientes = await rpc<{ id: string; titular: string; resumen: string }[]>('fx_radar_pendientes', { p_limite: 20 });
+  if (!pendientes.length) return;
+  const hechas = await traducirNoticias(pendientes);
+  if (hechas.length) await rpc('fx_radar_traducir', { p_items: hechas });
 }
 
 export async function construirCalendario(ahora = Date.now()): Promise<RespuestaCalendario> {
@@ -111,5 +222,4 @@ function enCache<T>(clave: string, f: () => Promise<T>): Promise<T> {
   cache.set(clave, { hasta: Date.now() + TTL, promesa });
   return promesa;
 }
-export const noticiasRadar = () => enCache('noticias', () => construirNoticias());
 export const calendarioRadar = () => enCache('calendario', () => construirCalendario());
