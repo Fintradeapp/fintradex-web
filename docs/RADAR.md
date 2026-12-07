@@ -17,11 +17,11 @@ Propuesta y manual del Radar de noticias económicas y financieras de FintradeX.
 | Mercados: Forex, índices, acciones, materias primas y criptomonedas | Cada noticia se etiqueta con uno o varios mercados. En la pestaña Noticias se filtra por mercado. |
 | Noticias financieras y macroeconómicas | Fuentes: BCE, Reserva Federal, Banco de Inglaterra, Banco de España, BEA, SEC, ESMA y CNMV. |
 | Bancos centrales y tipos de interés | Notas de prensa de los 4 bancos centrales, más las reuniones de política monetaria del BCE y la Fed en el calendario. |
-| Inflación, empleo y PIB | Publicaciones de la BEA (EE. UU.) y calendario de la BEA y del INE (España, si responde). Clasificación automática por palabras clave. |
+| Inflación, empleo y PIB | Publicaciones y calendario de la BEA (EE. UU.). El calendario del INE (España) está preparado, pero el 7/12/2026 no respondía. Clasificación automática por palabras clave. |
 | Resultados empresariales | Comunicaciones de las cotizadas españolas a la CNMV: información privilegiada y otra información relevante. |
 | Decisiones regulatorias | SEC, ESMA y CNMV. |
 | Eventos geopolíticos | Se detectan por palabras clave (sanciones, aranceles, conflictos…) en las fuentes oficiales. No hay todavía una fuente específica de geopolítica (ver sección 3). |
-| Calendario económico | BCE, FOMC, BEA e INE, con hora solo si la fuente la publica. |
+| Calendario económico | BCE, FOMC y BEA (y el INE cuando responda), con hora solo si la fuente la publica. |
 | Alertas | Seis tipos configurables: impacto alto, tipos, inflación, empleo, resultados e inesperados. Aviso opcional del navegador. |
 | Fiabilidad | Estados Retrasada o Histórica (ver sección 4). Hora de Madrid más la hora original de la fuente. Estado de cada fuente visible en la pestaña «Fuentes y costes». |
 
@@ -93,7 +93,7 @@ src/lib/servidor/radar.ts   descarga con tiempo límite (9 s) · caché 10 min �
 |---|---|---|
 | BLS (empleo e IPC de EE. UU.) | Error 403: bloquea las peticiones automáticas. | Su API oficial con registro gratuito; o Finnhub y Trading Economics (de pago). |
 | Eurostat (IPCA, paro y PIB de la zona euro) | La dirección publicada del calendario ICS da error 404. | Localizar la nueva dirección en su web; mientras tanto, el BCE cubre la política monetaria de la zona euro. |
-| INE (calendario) | Error de certificado desde el entorno de pruebas. En producción, ver la pestaña «Fuentes y costes». | Si falla también en producción, su archivo ICS se puede descargar a mano, o se puede usar su API JSON (Tempus). |
+| INE (calendario) | No se pudo conectar ni desde el entorno de pruebas (error de certificado) ni desde Vercel (7/12/2026). El radar lo marca como «No disponible». | Su API JSON oficial (Tempus, servicios.ine.es) o descargar el ICS a mano. Mientras tanto, los datos de España llegan por las noticias del Banco de España y de la CNMV. |
 | Geopolítica | No hay una fuente oficial única. GDELT (gratis) no respondió desde el entorno de pruebas. | GDELT desde producción, o un proveedor de noticias de pago. |
 | Materias primas y cripto | No hay noticias oficiales específicas de mercado. | La EIA (energía, gratis) se puede añadir como fuente; para cripto, Marketaux o Finnhub. |
 
