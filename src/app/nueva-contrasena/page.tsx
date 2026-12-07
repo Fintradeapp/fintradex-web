@@ -5,13 +5,24 @@ import { supabase, errorAuth } from '@/lib/cliente/supabase';
 import { validarPassword } from '@/lib/paises';
 import { useSesion } from '@/components/Sesion';
 import { Aviso, Cargando } from '@/components/ui';
+import Link from 'next/link';
+import { useEnlaceAuth } from '@/lib/cliente/enlaceAuth';
 
 export default function NuevaContrasena() {
+  const r = useEnlaceAuth();
   const { sesion, cargando } = useSesion();
   const router = useRouter();
   const [p1, setP1] = useState(''); const [p2, setP2] = useState(''); const [error, setError] = useState(''); const [ok, setOk] = useState(false);
-  if (cargando) return <Cargando />;
-  if (!sesion) return <Aviso tipo="error">El enlace no es válido o ha caducado. Solicita uno nuevo en «¿Has olvidado tu contraseña?».</Aviso>;
+  if (cargando || r.estado === 'procesando') return <Cargando texto="Comprobando el enlace…" />;
+  if (!sesion) return (
+    <div className="tarjeta mx-auto mt-8 max-w-md space-y-3 text-center">
+      <h1 className="subtitulo">No podemos cambiar la contraseña con este enlace</h1>
+      <p className="text-sm">{r.estado === 'otro_navegador'
+        ? 'Has abierto el enlace en otro navegador o dispositivo. Pide un enlace nuevo y ábrelo en este mismo navegador.'
+        : 'El enlace no es válido, ha caducado o ya se usó. Pide uno nuevo.'}</p>
+      <Link href="/recuperar" className="boton-primario">Pedir un enlace nuevo</Link>
+    </div>
+  );
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
     const err = validarPassword(p1) ?? (p1 !== p2 ? 'Las contraseñas no coinciden.' : null);

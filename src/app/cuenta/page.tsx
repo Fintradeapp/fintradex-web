@@ -5,7 +5,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { ConSesion, Aviso, Titulo } from '@/components/ui';
 import { useSesion } from '@/components/Sesion';
 import { api } from '@/lib/cliente/api';
-import { supabase, errorAuth } from '@/lib/cliente/supabase';
+import { supabase, errorAuth, urlSitio } from '@/lib/cliente/supabase';
 import { eur } from '@/lib/cliente/formato';
 import { PAISES, validarPassword } from '@/lib/paises';
 
@@ -75,7 +75,7 @@ function Cuenta() {
           {a3.msg && <Aviso tipo={a3.msg.t}>{a3.msg.m}</Aviso>}<button className="boton" disabled={a3.ocupado}>Cambiar contraseña</button>
         </form>
         <form className="space-y-2 border-t border-linea pt-3" onSubmit={sub(() => a4.correr(async () => {
-          const { error } = await supabase().auth.updateUser({ email }, { emailRedirectTo: `${location.origin}/auth/confirmado` }); if (error) throw new Error(errorAuth(error));
+          const { error } = await supabase().auth.updateUser({ email }, { emailRedirectTo: urlSitio('/auth/confirmado') }); if (error) throw new Error(errorAuth(error));
           return 'Te hemos enviado un email de confirmación. El cambio se aplica cuando lo confirmes.';
         }))}>
           <input type="email" className="campo" placeholder="Nuevo email" value={email} onChange={(e) => setEmail(e.target.value)} required />

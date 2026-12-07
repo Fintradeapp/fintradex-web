@@ -29,7 +29,7 @@ Simulador de bolsa **educativo** con **dinero virtual** y **precios simulados**.
 3. En **Authentication → URL Configuration**:
    - **Site URL**: la dirección de tu web, por ejemplo `https://fintradex.app`.
    - **Redirect URLs**: añade `http://localhost:3000/**` y `https://TU-DOMINIO/**`.
-4. Opcional: en **Authentication → Emails**, traduce las plantillas al español. Para producción, configura un SMTP propio, porque el SMTP de Supabase tiene un límite muy bajo de emails por hora.
+4. En **Authentication → Emails**, pon las plantillas de FintradeX (con logo) de `supabase/emails/` y, para que el remitente sea «FintradeX», configura un SMTP propio. Paso a paso en `docs/CORREOS.md`.
 5. La región del proyecto debe estar en la UE (por ejemplo, Frankfurt) para que coincida con la política de privacidad.
 
 ### 2. Variables de entorno

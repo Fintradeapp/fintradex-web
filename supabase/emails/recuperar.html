@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Crea una contraseña nueva</title>
+</head>
+<body style="margin:0;padding:0;background-color:#F4F6FA;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#F4F6FA;">Crea una contraseña nueva para tu cuenta de FintradeX.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F4F6FA" style="background-color:#F4F6FA;">
+  <tr><td align="center" style="padding:24px 12px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background-color:#FFFFFF;border-radius:12px;overflow:hidden;border:1px solid #D5DCE6;">
+      <tr><td bgcolor="#0B1F3A" style="background-color:#0B1F3A;padding:22px 28px;border-bottom:4px solid #C9A227;">
+        <img src="https://fintradex-web.vercel.app/email/logo-fintradex.png" width="205" height="56" alt="FintradeX" style="display:block;border:0;outline:none;width:205px;height:56px;">
+      </td></tr>
+      <tr><td style="padding:32px 28px 8px 28px;font-family:'Segoe UI',Arial,Helvetica,sans-serif;color:#0B1F3A;">
+        <h1 style="margin:0 0 16px 0;font-size:22px;line-height:28px;font-weight:700;color:#0B1F3A;">Crea una contraseña nueva</h1>
+        <p style="margin:0 0 14px 0;font-size:15px;line-height:23px;color:#0B1F3A;">Hemos recibido una solicitud para cambiar la contraseña de tu cuenta de <strong>FintradeX</strong>.</p><p style="margin:0 0 14px 0;font-size:15px;line-height:23px;color:#0B1F3A;">Pulsa el botón para elegir una contraseña nueva.</p>
+      </td></tr>
+      <tr><td align="center" style="padding:8px 28px 24px 28px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+          <td bgcolor="#C9A227" style="background-color:#C9A227;border-radius:8px;">
+            <a href="{{ .SiteURL }}/nueva-contrasena?token_hash={{ .TokenHash }}&type=recovery" style="display:inline-block;padding:14px 28px;font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:16px;font-weight:700;color:#0B1F3A;text-decoration:none;border-radius:8px;">Cambiar mi contraseña</a>
+          </td>
+        </tr></table>
+      </td></tr>
+      <tr><td style="padding:0 28px 28px 28px;font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:13px;line-height:20px;color:#4A5A72;">
+        <p style="margin:0 0 8px 0;">Si no lo has pedido tú, ignora este correo: tu contraseña no cambiará. El enlace caduca al cabo de un tiempo y solo se puede usar una vez.</p>
+        <p style="margin:0;">Si el botón no funciona, copia y pega este enlace en tu navegador:<br><a href="{{ .SiteURL }}/nueva-contrasena?token_hash={{ .TokenHash }}&type=recovery" style="color:#1D3A66;word-break:break-all;">{{ .SiteURL }}/nueva-contrasena?token_hash={{ .TokenHash }}&type=recovery</a></p>
+      </td></tr>
+      <tr><td bgcolor="#0B1F3A" style="background-color:#0B1F3A;padding:18px 28px;font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;color:#C7D0DD;">
+        <strong style="color:#C9A227;">FintradeX</strong> · Simulador de bolsa educativo con dinero virtual. No es asesoramiento financiero.<br>
+        Has recibido este correo porque alguien usó esta dirección en FintradeX. Si no fuiste tú, ignóralo: no se activará nada.
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>

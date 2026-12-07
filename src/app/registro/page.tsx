@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { supabase, errorAuth } from '@/lib/cliente/supabase';
+import { supabase, errorAuth, urlSitio } from '@/lib/cliente/supabase';
 import { PAISES, validarPassword, validarUsuario } from '@/lib/paises';
 import { VERSION_LEGAL } from '@/lib/legal';
 import Consentimientos from '@/components/Consentimientos';
@@ -37,12 +37,16 @@ export default function Registro() {
       { tipo: 'edad_14', version: VERSION_LEGAL, aceptado: true }, { tipo: 'terminos', version: VERSION_LEGAL, aceptado: true },
       { tipo: 'privacidad', version: VERSION_LEGAL, aceptado: true }, { tipo: 'comunicaciones', version: VERSION_LEGAL, aceptado: c.comunicaciones },
     ];
-    const { error: e2 } = await supabase().auth.signUp({
+    const { data, error: e2 } = await supabase().auth.signUp({
       email: f.email.trim(), password: f.pass,
-      options: { emailRedirectTo: `${location.origin}/auth/confirmado`, data: { usuario: f.usuario, nombre: f.nombre.trim(), pais: f.pais, consentimientos } },
+      options: { emailRedirectTo: urlSitio('/auth/confirmado'), data: { usuario: f.usuario, nombre: f.nombre.trim(), pais: f.pais, consentimientos } },
     });
     setEnviando(false);
     if (e2) return setError(errorAuth(e2));
+    // Si el correo ya está registrado, Supabase responde «bien» pero sin identidades y no envía ningún correo.
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      return setError('Ya existe una cuenta con ese correo. Entra con tu contraseña o, si la has olvidado, recupérala.');
+    }
     setHecho(true);
   };
 

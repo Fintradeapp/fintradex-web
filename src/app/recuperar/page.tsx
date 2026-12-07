@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { supabase, errorAuth } from '@/lib/cliente/supabase';
+import { supabase, errorAuth, urlSitio } from '@/lib/cliente/supabase';
 import { Aviso } from '@/components/ui';
 
 export default function Recuperar() {
@@ -8,7 +8,7 @@ export default function Recuperar() {
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!/^\S+@\S+\.\S+$/.test(email)) return setMsg({ t: 'error', m: 'Introduce un correo electrónico válido.' });
-    const { error } = await supabase().auth.resetPasswordForEmail(email.trim(), { redirectTo: `${location.origin}/nueva-contrasena` });
+    const { error } = await supabase().auth.resetPasswordForEmail(email.trim(), { redirectTo: urlSitio('/nueva-contrasena') });
     setMsg(error ? { t: 'error', m: errorAuth(error) } : { t: 'ok', m: 'Si existe una cuenta con ese correo, te hemos enviado las instrucciones para recuperarla.' });
   };
   return (

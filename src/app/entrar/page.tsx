@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { supabase, errorAuth } from '@/lib/cliente/supabase';
+import { supabase, errorAuth, urlSitio } from '@/lib/cliente/supabase';
 import { Aviso } from '@/components/ui';
 import Mascota from '@/components/Mascota';
 
@@ -19,7 +19,7 @@ export default function Entrar() {
     router.push('/simulador');
   };
   const reenviar = async () => {
-    const { error: e2 } = await supabase().auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: `${location.origin}/auth/confirmado` } });
+    const { error: e2 } = await supabase().auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: urlSitio('/auth/confirmado') } });
     setReenvio(e2 ? errorAuth(e2) : 'Te hemos enviado de nuevo el correo de activación.');
   };
   return (
