@@ -1036,7 +1036,8 @@ do $$
 declare f record;
 begin
   for f in select p.oid::regprocedure as firma from pg_proc p
-           where p.pronamespace = 'public'::regnamespace and p.proname like 'fx\_%' loop
+           where (p.pronamespace = 'public'::regnamespace and p.proname like 'fx\_%')
+              or p.pronamespace = 'fx'::regnamespace loop
     execute format('alter function %s set search_path = public, pg_temp', f.firma);
   end loop;
 end $$;
