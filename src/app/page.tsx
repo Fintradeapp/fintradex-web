@@ -1,69 +1,52 @@
-import Image from "next/image";
+'use client';
+import Link from 'next/link';
+import Mascota from '@/components/Mascota';
+import TablaMercado, { type FilaInstrumento } from '@/components/TablaMercado';
+import { Simulado, Cargando } from '@/components/ui';
+import { usarDatos } from '@/lib/cliente/usarDatos';
+import { useSesion } from '@/components/Sesion';
 
-export default function Home() {
+export default function Inicio() {
+  const { datos } = usarDatos<{ instrumentos: FilaInstrumento[] }>('mercado/instrumentos', 60000);
+  const { sesion } = useSesion();
+  const destacados = datos?.instrumentos.filter((i) => ['ES35', 'US500', 'IBX', 'BMS', 'TXA', 'PCS', 'EURUSD', 'XAUUSD', 'BTCUSD'].includes(i.simbolo));
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="space-y-8">
+      <section className="grid items-center gap-6 rounded-2xl bg-marino p-8 text-white md:grid-cols-[1fr_auto]">
+        <div>
+          <p className="text-sm font-bold uppercase tracking-widest text-oro">Simulador de bolsa online</p>
+          <h1 className="mt-2 text-3xl font-extrabold leading-tight md:text-4xl">Aprende a invertir en bolsa <span className="text-oro">sin arriesgar tu dinero</span></h1>
+          <p className="mt-3 max-w-2xl text-white/85">FintradeX es un simulador de bolsa gratuito: empiezas con 6.000 € virtuales, compras y vendes acciones, usas órdenes condicionales y stop loss, y compites en retos contra tus amigos.</p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link href={sesion ? '/simulador' : '/registro'} className="boton-oro text-base">{sesion ? 'Ir al simulador' : 'Empezar ahora gratis'}</Link>
+            <Link href="/retos" className="rounded-lg border border-white/40 px-4 py-2 font-semibold hover:border-oro hover:text-oro">Reta a tus amigos</Link>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+        <Mascota tam={150} animo="feliz" />
+      </section>
+
+      <section className="grid gap-4 md:grid-cols-3">
+        {[
+          ['Simulador de bolsa', 'Acciones de 12 mercados, índices, divisas, materias primas y criptomonedas. Compra, venta en corto con CFD, órdenes condicionales y stops.', '/simulador'],
+          ['Juego de bolsa', 'Organiza retos contra tus amigos o tu clase: elige las fechas y seguid la competición en un ranking privado.', '/retos'],
+          ['Cómo invertir en bolsa', 'Aprende qué son los CFD, el stop loss, el apalancamiento o el RSI, y deja que FindiX AI revise tu forma de operar.', '/aprende'],
+        ].map(([t, d, h]) => (
+          <Link key={h} href={h} className="tarjeta block border-t-4 border-t-oro transition hover:shadow-md">
+            <h2 className="subtitulo">{t}</h2><p className="mt-2 text-sm text-texto-2">{d}</p><span className="mt-3 inline-block text-sm font-bold text-marino-3">Entrar →</span>
+          </Link>
+        ))}
+      </section>
+
+      <section className="tarjeta">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="subtitulo">Mercados</h2><Link href="/mercados" className="enlace text-sm">Ver todos los mercados</Link></div>
+        <Simulado />
+        <div className="mt-3">{destacados ? <TablaMercado filas={destacados} /> : <Cargando />}</div>
+      </section>
+
+      <section className="grid gap-4 md:grid-cols-2">
+        <div className="tarjeta"><h2 className="subtitulo">Invertir en bolsa con retos</h2><p className="mt-2 text-sm text-texto-2">Reta a tus amigos a invertir. Gana quien más aumente el porcentaje de su cartera entre las fechas del reto; las comisiones no cuentan para que el juego sea justo.</p><Link href="/retos" className="boton-primario mt-3">Crear un reto</Link></div>
+        <div className="tarjeta"><h2 className="subtitulo">Comunidad de inversores</h2><p className="mt-2 text-sm text-texto-2">Consulta el ranking, sigue a otros inversores en «Tu Rincón» y opina en el foro de cada valor.</p><div className="mt-3 flex gap-2"><Link href="/ranking" className="boton">Ranking</Link><Link href="/comunidad" className="boton">Inversores</Link><Link href="/foros" className="boton">Opiniones</Link></div></div>
+      </section>
     </div>
   );
 }

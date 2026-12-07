@@ -1,0 +1,46 @@
+// Modo avanzado OPCIONAL de FindiX AI con Claude. La clave ANTHROPIC_API_KEY solo existe en el servidor.
+import 'server-only';
+import Anthropic from '@anthropic-ai/sdk';
+import { ErrorApp } from './db';
+
+const MODELO = process.env.MODELO_IA || 'claude-opus-5-5';
+export const ACCIONES: Record<string, string> = {
+  errores: 'Analiza los errores de proceso del alumno (gestión del riesgo, stops, tamaño, disciplina) a partir de las estadísticas y las últimas operaciones.',
+  riesgo: 'Revisa la gestión del riesgo de las posiciones abiertas y de la cuenta.',
+  estadisticas: 'Explica en lenguaje sencillo qué significan las estadísticas del alumno y qué limitaciones tienen con este tamaño de muestra.',
+  comparar: 'Compara los resultados por valor y a lo largo del tiempo, señalando qué diferencias pueden deberse al azar.',
+  preguntas: 'Formula entre 5 y 8 preguntas de reflexión personalizadas para que el alumno mejore su proceso.',
+};
+const SISTEMA = `Eres FindiX AI, el tutor educativo (una mascota robot) del simulador de bolsa FintradeX. El alumno practica con dinero VIRTUAL y precios SIMULADOS (no son cotizaciones reales; las empresas son ficticias).
+Reglas obligatorias:
+- No recomiendes comprar, vender ni mantener ningún activo, ni propongas entradas, stops u objetivos concretos para operar.
+- No hagas predicciones de precios ni prometas rentabilidades.
+- Céntrate en el proceso: gestión del riesgo, disciplina, registro en el diario y lectura correcta de las estadísticas.
+- Si la muestra es pequeña (menos de 30 operaciones cerradas), dilo.
+- Responde en español, con títulos breves y viñetas, en menos de 350 palabras.`;
+
+const usos = new Map<string, number[]>();
+let cliente: Anthropic | null = null;
+
+export const iaDisponible = () => Boolean(process.env.ANTHROPIC_API_KEY);
+
+export async function consultarIA(uid: string, accion: string, resumen: unknown) {
+  if (!iaDisponible()) throw new ErrorApp('ia', 'El modo avanzado no está activado en este servidor. Usa el análisis local de FindiX AI.', 503);
+  if (!ACCIONES[accion]) throw new ErrorApp('ia', 'Acción no válida.');
+  const ahora = Date.now(); const lista = (usos.get(uid) ?? []).filter((t) => ahora - t < 3600e3);
+  if (lista.length >= 10) throw new ErrorApp('ia', 'Has alcanzado el límite de 10 consultas por hora del modo avanzado.', 429);
+  usos.set(uid, [...lista, ahora]);
+  try {
+    const r = await (cliente ??= new Anthropic()).beta.messages.create({
+      model: MODELO, max_tokens: 4000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default', output_config: { effort: 'low' },
+      system: SISTEMA, messages: [{ role: 'user', content: `${ACCIONES[accion]}\n\nDatos de la cuenta virtual (JSON):\n${JSON.stringify(resumen)}` }],
+    } as any);
+    if ((r as any).stop_reason === 'refusal') return { texto: 'El modelo no ha respondido a esta consulta. Usa el análisis local.' };
+    return { texto: (r as any).content.filter((b: any) => b.type === 'text').map((b: any) => b.text).join('\n').trim() };
+  } catch (e) {
+    if (e instanceof ErrorApp) throw e;
+    if (e instanceof Anthropic.RateLimitError) throw new ErrorApp('ia', 'Límite de uso de la IA alcanzado. Inténtalo más tarde.', 429);
+    if (e instanceof Anthropic.AuthenticationError) throw new ErrorApp('ia', 'La clave de Anthropic del servidor no es válida.', 502);
+    throw new ErrorApp('ia', 'No se pudo contactar con la IA. Se muestra el análisis local.', 502);
+  }
+}
