@@ -9,6 +9,7 @@ import { eur, pct, signo } from '@/lib/cliente/formato';
 const MENU = [
   { href: '/simulador', texto: 'Simulador' },
   { href: '/mercados', texto: 'Mercados' },
+  { href: '/mercado-real', texto: 'Mercado real' },
   { href: '/retos', texto: 'Retos' },
   { href: '/ranking', texto: 'Ranking' },
   { href: '/comunidad', texto: 'Comunidad' },
@@ -32,7 +33,7 @@ export default function Cabecera() {
         <Link href="/" aria-label="FintradeX, inicio"><Logo claro /></Link>
         <nav className="hidden flex-1 items-center gap-1 lg:flex" aria-label="Principal" data-tour="menu">
           {MENU.map((m) => (
-            <Link key={m.href} href={m.href} className={`rounded-md px-3 py-2 text-sm font-semibold transition ${activo(m.href) ? 'bg-marino-3 text-oro' : 'text-white/90 hover:bg-marino-2 hover:text-white'}`}>{m.texto}</Link>
+            <Link key={m.href} href={m.href} className={`whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-semibold transition ${activo(m.href) ? 'bg-marino-3 text-oro' : 'text-white/90 hover:bg-marino-2 hover:text-white'}`}>{m.texto}</Link>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2">

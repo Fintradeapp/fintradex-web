@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Aviso, Cargando, Pestanas, Titulo } from '@/components/ui';
+import { EtiquetaTV, PermisoTV, RetirarTV, WidgetTV, useConsentimientoTV } from '@/components/TradingView';
 import { usarDatos } from '@/lib/cliente/usarDatos';
 import { guiaPara } from '@/lib/radar/guia';
 import { ALTERNATIVAS, FUENTES_CALENDARIO, FUENTES_NOTICIAS } from '@/lib/radar/fuentes';
@@ -9,7 +10,7 @@ import {
   type Categoria, type EstadoFuente, type Evento, type Importancia, type Mercado, type Noticia, type RespuestaCalendario, type RespuestaNoticias,
 } from '@/lib/radar/tipos';
 
-type Pestana = 'noticias' | 'calendario' | 'alertas' | 'fuentes';
+type Pestana = 'noticias' | 'calendario' | 'alertas' | 'real' | 'fuentes';
 type TipoAlerta = 'alta' | 'tipos' | 'inflacion' | 'empleo' | 'resultados' | 'inesperado';
 
 const TIPOS_ALERTA: [TipoAlerta, string, string][] = [
@@ -283,6 +284,27 @@ function Fuentes({ n, c }: { n: RespuestaNoticias | null; c: RespuestaCalendario
   );
 }
 
+function RealTV() {
+  const { aceptado } = useConsentimientoTV();
+  return (
+    <div className="space-y-4" data-testid="radar-real">
+      <div className="rounded-xl border border-linea bg-white p-4 text-sm">
+        <p className="flex flex-wrap items-center gap-2"><EtiquetaTV /> <strong>Separado del simulador y de las fuentes oficiales del radar.</strong></p>
+        <p className="mt-2 text-texto-2">Cotizaciones y calendario económico de TradingView, un servicio externo. Son datos reales, normalmente con retraso, y no se usan en el simulador. El calendario de TradingView incluye previsiones y resultados de muchos países; para los datos oficiales, consulta también la pestaña «Calendario económico». Más paneles en <a className="enlace" href="/mercado-real">Mercado real</a>.</p>
+      </div>
+      {!aceptado ? <PermisoTV /> : (
+        <>
+          <WidgetTV tipo="ticker-tape" titulo="Cotizaciones" alto={46}
+            config={{ symbols: [['BME:IBC', 'IBEX 35'], ['FOREXCOM:GRXEUR', 'Alemania 40 (CFD)'], ['FOREXCOM:SPXUSD', 'S&P 500 (CFD)'], ['FX:EURUSD', 'EUR/USD'], ['OANDA:XAUUSD', 'Oro'], ['TVC:UKOIL', 'Brent'], ['BITSTAMP:BTCUSD', 'Bitcoin']].map(([proName, title]) => ({ proName, title })), showSymbolLogo: false, displayMode: 'adaptive' }} />
+          <WidgetTV tipo="events" titulo="Calendario económico de TradingView" alto={600}
+            config={{ width: '100%', height: 600, importanceFilter: '0,1', countryFilter: 'es,eu,de,fr,it,gb,us,jp,cn,mx,br,ar,au' }} />
+          <p className="text-xs text-texto-2"><RetirarTV /></p>
+        </>
+      )}
+    </div>
+  );
+}
+
 export default function Radar() {
   const [p, setP] = useState<Pestana>('noticias');
   const n = usarDatos<RespuestaNoticias>('radar/noticias', 600_000);
@@ -312,11 +334,12 @@ export default function Radar() {
       </div>
       <Pestanas<Pestana> valor={p} cambiar={setP} opciones={[
         ['noticias', 'Noticias'], ['calendario', 'Calendario económico'],
-        ['alertas', <span key="a">Alertas{nuevas > 0 && <span className="ml-1 rounded-full bg-oro px-1.5 text-xs text-marino">{nuevas}</span>}</span>], ['fuentes', 'Fuentes y costes'],
+        ['alertas', <span key="a">Alertas{nuevas > 0 && <span className="ml-1 rounded-full bg-oro px-1.5 text-xs text-marino">{nuevas}</span>}</span>], ['real', 'Mercado real (TradingView)'], ['fuentes', 'Fuentes y costes'],
       ]} />
       {p === 'noticias' && (n.error ? <Aviso tipo="error">{n.error}</Aviso> : !n.datos ? <Cargando texto="Consultando las fuentes oficiales…" /> : <Noticias datos={n.datos} />)}
       {p === 'calendario' && (c.error ? <Aviso tipo="error">{c.error}</Aviso> : !c.datos ? <Cargando texto="Consultando los calendarios oficiales…" /> : <Calendario datos={c.datos} />)}
       {p === 'alertas' && (!n.datos || !al.listo ? <Cargando /> : <Alertas noticias={noticias} calendario={c.datos?.eventos ?? []} al={al} />)}
+      {p === 'real' && <RealTV />}
       {p === 'fuentes' && <Fuentes n={n.datos} c={c.datos} />}
     </div>
   );
