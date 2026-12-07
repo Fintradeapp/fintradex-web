@@ -81,6 +81,7 @@ Abre http://localhost:3000.
 | Comunidad | Tu Rincón (tus operaciones y las de tus contactos), buscador de inversores, contactos y perfiles públicos. Todo respeta la privacidad y el retraso de publicación de cada usuario. |
 | Foros | Mensajes por valor y respuestas. Edición, borrado y denuncia: un mensaje con 3 denuncias se oculta. Límite de 5 mensajes por minuto. |
 | Cuenta | Perfil, privacidad, avisos, comunicaciones comerciales, cambio de contraseña y de email, añadir capital virtual y reiniciar la cuenta. Para el RGPD: **descargar mis datos (JSON)** y **eliminar mi cuenta**. |
+| Radar de noticias | Noticias **reales** de 10 fuentes oficiales y gratuitas (BCE, Reserva Federal, Banco de Inglaterra, Banco de España, BEA, SEC, ESMA y CNMV, también la información relevante de las cotizadas). Cada noticia muestra titular, fuente, enlace original, fecha y hora (en hora de Madrid y como la da la fuente), mercados afectados, activos relacionados, importancia estimada, resumen literal de la fuente y una guía educativa con contexto, escenarios y riesgos de interpretación. Incluye calendario económico oficial (BCE, FOMC, BEA e INE), alertas configurables y una comparativa de fuentes y costes. Detalles en `docs/RADAR.md`. |
 | Legal | Aviso legal, política de privacidad, condiciones de uso y política de cookies (solo técnicas). |
 
 ## Pruebas
@@ -94,6 +95,12 @@ Lanza las 15 pruebas unitarias: precios, horarios, velas, indicadores, estadíst
 ```bash
 npm run typecheck
 ```
+
+```bash
+npm run radar:probar
+```
+
+Consulta **de verdad** todas las fuentes del Radar y muestra cuáles responden. Necesita Internet. Detrás de un proxy, Node necesita `NODE_USE_ENV_PROXY=1` (el script ya lo pone).
 
 La carpeta `e2e/` contiene una prueba de extremo a extremo (55 comprobaciones). Se ejecuta contra `e2e/supabase-simulado.mjs`, un **sustituto local de Supabase solo para pruebas**: implementa la RPC sobre un PostgreSQL local con el rol `service_role` y una autenticación mínima.
 
@@ -120,6 +127,7 @@ La carpeta `e2e/` contiene una prueba de extremo a extremo (55 comprobaciones). 
 ## Límites conocidos
 
 - **Precios simulados.** Para mostrar cotizaciones reales hace falta contratar un proveedor de datos con licencia de redistribución y añadirlo como fuente en `src/lib/mercado.ts`. En ese caso, cada precio debe indicar si es real, retrasado o simulado.
-- **Pendiente de probar con el proyecto real de Supabase.** Todo se ha probado contra PostgreSQL 16 local y un sustituto de Supabase. Falta comprobarlo en el proyecto real, para lo que hace falta la clave secreta.
+- **Producción.** La web publicada ya conecta con Supabase. Falta probar en producción el registro con email y el ciclo completo de órdenes.
+- **Radar de noticias.** Solo fuentes oficiales; no es información en directo (consulta cada 10 minutos). La clasificación (importancia, mercados, activos) es automática por palabras clave y puede equivocarse. Si una fuente cambia su formato o deja de responder, el radar lo indica en «Fuentes y costes» y sigue con las demás. BLS y el calendario de Eurostat no están incluidos todavía (ver `docs/RADAR.md`).
 - **Revisión jurídica.** Los textos legales son un borrador. Un profesional debe revisarlos antes de publicar, y hay que completar los datos del titular.
 - **Diseño.** Las funciones están inspiradas en un simulador existente, pero el código, los textos, el logotipo y el diseño son propios.

@@ -13,6 +13,7 @@ const MENU = [
   { href: '/ranking', texto: 'Ranking' },
   { href: '/comunidad', texto: 'Comunidad' },
   { href: '/foros', texto: 'Foros' },
+  { href: '/radar', texto: 'Radar' },
   { href: '/aprende', texto: 'Aprende' },
 ];
 
