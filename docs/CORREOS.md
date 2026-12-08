@@ -27,6 +27,8 @@ Sin esto, los enlaces de los correos pueden llevar a un dominio que no existe, c
 
 ## Paso 2 · Plantillas con el logo
 
+> **Importante:** en el plan gratuito, Supabase **no deja cambiar las plantillas** mientras se use su servicio de correo («Email template modification is not available for free tier projects using the default email provider»). Primero haz el **paso 3 (SMTP propio)**; después ya se pueden pegar las plantillas o aplicarlas con el script.
+
 Abre **Authentication → Emails → Templates**. Para cada plantilla:
 1. Elige la plantilla.
 2. Copia el **asunto** de `ASUNTOS.txt` en **Subject**.
