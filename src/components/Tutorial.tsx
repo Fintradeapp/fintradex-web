@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import Mascota, { NOMBRE_IA, type Animo } from './Mascota';
 
 const PASOS: { sel?: string; titulo: string; texto: string; animo?: Animo }[] = [
-  { animo: 'feliz', titulo: `¡Hola! Soy ${NOMBRE_IA}`, texto: 'Te enseño el simulador en un minuto. Aquí inviertes con dinero virtual (6.000 € en tu cuenta principal; en los retos, el capital que elija quien lo crea): nada de lo que hagas afecta a dinero real.' },
+  { animo: 'feliz', titulo: `¡Hola! Soy ${NOMBRE_IA}`, texto: 'Te enseño el simulador en un minuto. Aquí inviertes con dinero virtual (en tu cuenta principal, el capital que elegiste, de 500 a 100.000 € o $; en los retos, el que elija quien lo crea): nada de lo que hagas afecta a dinero real.' },
   { sel: 'cuenta', titulo: 'Tu cuenta virtual', texto: 'Valoración, rentabilidad, capital disponible, lo invertido, la garantía de los CFD y las comisiones pagadas. Pasa el ratón por cada dato para ver qué significa.' },
   { sel: 'buscador', titulo: 'Elige un valor', texto: 'Busca por nombre o filtra por mercado: acciones de 12 países, índices, divisas, materias primas y criptomonedas. Las empresas son ficticias y los precios, simulados.' },
   { sel: 'grafico', titulo: 'El gráfico', texto: 'Elige el periodo (de 1 día a 5 años) y añade indicadores: medias, Bollinger, RSI, MACD, estocástico, ATR o volumen.' },

@@ -44,7 +44,7 @@ async function cartera(uid: string, c: Ctx, id = uid): Promise<Cartera> {
     // primer acceso tras confirmar el email: crear perfil y cuenta con los datos del registro
     const m = c.meta;
     const cons = Array.isArray(m.consentimientos) ? m.consentimientos : [];
-    await rpc('fx_iniciar', { p_uid: uid, p_usuario: String(m.usuario ?? ''), p_nombre: String(m.nombre ?? ''), p_pais: String(m.pais ?? ''), p_consentimientos: cons });
+    await rpc('fx_iniciar', { p_uid: uid, p_usuario: String(m.usuario ?? ''), p_nombre: String(m.nombre ?? ''), p_pais: String(m.pais ?? ''), p_consentimientos: cons, p_capital: Number(m.capital) || null, p_divisa: m.divisa === 'USD' ? 'USD' : m.divisa === 'EUR' ? 'EUR' : null });
     k = await procesarUsuario(uid);
   }
   return k;
@@ -128,7 +128,7 @@ const R: Record<string, Partial<Record<'GET' | 'POST' | 'PATCH' | 'DELETE', Mane
         { tipo: 'privacidad', version: VERSION_LEGAL, aceptado: true },
         { tipo: 'comunicaciones', version: VERSION_LEGAL, aceptado: b.comunicaciones === true },
       ];
-      return { perfil: await rpc('fx_iniciar', { p_uid: uid, p_usuario: String(b.usuario ?? ''), p_nombre: String(b.nombre ?? ''), p_pais: String(b.pais ?? ''), p_consentimientos: cons }) };
+      return { perfil: await rpc('fx_iniciar', { p_uid: uid, p_usuario: String(b.usuario ?? ''), p_nombre: String(b.nombre ?? ''), p_pais: String(b.pais ?? ''), p_consentimientos: cons, p_capital: Number(b.capital) || null, p_divisa: b.divisa === 'USD' || b.divisa === 'EUR' ? b.divisa : null }) };
     },
   },
 
@@ -214,7 +214,8 @@ const R: Record<string, Partial<Record<'GET' | 'POST' | 'PATCH' | 'DELETE', Mane
     POST: async (c) => {
       const uid = requiere(c);
       if ((await cuentaActiva(c, uid)) !== uid) throw new ErrorApp('reto', 'La cartera de un reto no se puede resetear. Vuelve a tu cuenta principal para reiniciarla.');
-      return { cuenta: await rpc('fx_resetear', { p_uid: uid }) };
+      const b = await cuerpo(c.req).catch(() => ({} as Record<string, unknown>));
+      return { cuenta: await rpc('fx_resetear', { p_uid: uid, p_capital: b.capital == null ? null : Number(b.capital), p_divisa: b.divisa === 'USD' || b.divisa === 'EUR' ? b.divisa : null }) };
     },
   },
   'cuenta/perfil': {

@@ -43,7 +43,7 @@ export default function Confirmado() {
       {ok ? (
         <>
           <h1 className="subtitulo mt-2">{r.estado === 'ok' && r.tipo === 'email_change' ? 'Tu nuevo correo está confirmado' : r.estado === 'ok' && r.tipo === 'code' ? '¡Ya has entrado en FintradeX!' : '¡Bienvenido a FintradeX! Tu cuenta está activada.'}</h1>
-          <p className="mt-2 text-sm text-texto-2">Ya tienes tus 6.000 € virtuales para practicar.</p>
+          <p className="mt-2 text-sm text-texto-2">Ya puedes practicar con tu dinero virtual.</p>
           <Link href="/simulador" className="boton-primario mt-4">Ir al simulador</Link>
         </>
       ) : r.estado === 'otro_navegador' ? (

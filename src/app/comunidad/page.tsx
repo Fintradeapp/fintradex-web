@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ConSesion, Cargando, Aviso, Titulo, Pestanas } from '@/components/ui';
 import { usarDatos } from '@/lib/cliente/usarDatos';
 import { api } from '@/lib/cliente/api';
-import { eur, fecha, hace, num, pct, signo, MOTIVOS } from '@/lib/cliente/formato';
+import { dinero, fecha, hace, num, pct, signo, MOTIVOS } from '@/lib/cliente/formato';
 
 const ACC: Record<string, string> = { abrir: 'abre', ampliar: 'amplía', reducir: 'reduce', cerrar: 'cierra' };
 
@@ -17,7 +17,7 @@ function Muro() {
     <ul className="space-y-2" data-testid="muro">{datos.muro.map((o) => (
       <li key={o.id} className="tarjeta text-sm">
         <strong>{o.propia ? 'Tú' : <Link className="enlace" href={`/inversor/${o.usuario}`}>{o.usuario}</Link>}</strong> {ACC[o.accion]} {o.sentido === 'compra' ? 'compra' : 'venta'} de {num(o.cantidad, 4)} <Link className="enlace" href={`/valor/${o.simbolo}`}>{o.simbolo}</Link> ({o.producto.toUpperCase()}) a {num(o.precio, 4)}
-        {o.resultado_eur != null && <> · resultado <span className={signo(o.resultado_eur)}>{eur(o.resultado_eur)}</span></>} · {MOTIVOS[o.motivo] ?? o.motivo}
+        {o.resultado_eur != null && <> · resultado <span className={signo(o.resultado_eur)}>{dinero(o.resultado_eur, o.divisa === 'USD' ? 'USD' : 'EUR')}</span></>} · {MOTIVOS[o.motivo] ?? o.motivo}
         <span className="float-right text-xs text-texto-2" title={fecha(o.fecha)}>{hace(o.fecha)}</span>
       </li>
     ))}</ul>

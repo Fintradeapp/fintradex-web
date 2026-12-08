@@ -29,9 +29,9 @@ export default function Cabecera() {
   const activo = (h: string) => ruta === h || ruta.startsWith(h + '/');
   return (
     <header className="sticky top-0 z-40 border-b-4 border-oro bg-marino text-white">
-      <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
-        <Link href="/" aria-label="FintradeX, inicio"><Logo claro /></Link>
-        <nav className="hidden flex-1 items-center gap-1 lg:flex" aria-label="Principal" data-tour="menu">
+      <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-3 sm:gap-4 sm:px-4">
+        <Link href="/" aria-label="FintradeX, inicio" className="shrink-0"><Logo claro /></Link>
+        <nav className="hidden flex-1 items-center gap-1 xl:flex" aria-label="Principal" data-tour="menu">
           {MENU.map((m) => (
             <Link key={m.href} href={m.href} className={`whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-semibold transition ${activo(m.href) ? 'bg-marino-3 text-oro' : 'text-white/90 hover:bg-marino-2 hover:text-white'}`}>{m.texto}</Link>
           ))}
@@ -49,7 +49,7 @@ export default function Cabecera() {
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0" /></svg>
                 {!!yo?.no_leidas && <span className="absolute -right-0.5 -top-0.5 rounded-full bg-oro px-1.5 text-[10px] font-bold text-marino">{yo.no_leidas}</span>}
               </Link>
-              <Link href="/cuenta" className="rounded-md px-2 py-2 text-sm font-semibold hover:bg-marino-2" data-testid="menu-usuario">{yo?.perfil?.usuario ?? 'Mi cuenta'}</Link>
+              <Link href="/cuenta" className="hidden max-w-[10rem] truncate rounded-md px-2 py-2 text-sm font-semibold hover:bg-marino-2 sm:block" data-testid="menu-usuario">{yo?.perfil?.usuario ?? 'Mi cuenta'}</Link>
               <button onClick={async () => { await salir(); router.push('/'); }} className="rounded-md border border-white/30 px-3 py-1.5 text-sm font-semibold hover:border-oro hover:text-oro" data-testid="salir">Salir</button>
             </>
           ) : (
@@ -60,14 +60,15 @@ export default function Cabecera() {
               <Link href="/registro" className="rounded-md bg-oro px-3 py-1.5 text-sm font-bold text-marino hover:brightness-105">Registro</Link>
             </>
           )}
-          <button className="rounded-md p-2 hover:bg-marino-2 lg:hidden" onClick={() => setAbierto((v) => !v)} aria-expanded={abierto} aria-label="Menú">
+          <button className="rounded-md p-2 hover:bg-marino-2 xl:hidden" onClick={() => setAbierto((v) => !v)} aria-expanded={abierto} aria-label="Menú">
             <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
           </button>
         </div>
       </div>
       {abierto && (
-        <nav className="border-t border-marino-3 px-4 pb-3 lg:hidden" aria-label="Principal (móvil)">
+        <nav className="border-t border-marino-3 px-4 pb-3 xl:hidden" aria-label="Principal (móvil)">
           {MENU.map((m) => <Link key={m.href} href={m.href} onClick={() => setAbierto(false)} className={`block rounded-md px-3 py-2 font-semibold ${activo(m.href) ? 'text-oro' : ''}`}>{m.texto}</Link>)}
+          {sesion && <Link href="/cuenta" onClick={() => setAbierto(false)} className={`block rounded-md px-3 py-2 font-semibold sm:hidden ${activo('/cuenta') ? 'text-oro' : ''}`}>Mi cuenta{yo?.perfil?.usuario ? ` (${yo.perfil.usuario})` : ''}</Link>}
         </nav>
       )}
     </header>

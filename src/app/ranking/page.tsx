@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { Cargando, Aviso, Titulo } from '@/components/ui';
 import { usarDatos } from '@/lib/cliente/usarDatos';
-import { eur, fecha, pct, signo } from '@/lib/cliente/formato';
+import { dinero, fecha, pct, signo } from '@/lib/cliente/formato';
 
 export default function Ranking() {
   const { datos, error } = usarDatos<{ ranking: any[] }>('ranking', 300000);
@@ -14,7 +14,7 @@ export default function Ranking() {
         <table className="tabla">
           <thead><tr><th>#</th><th>Inversor</th><th>País</th><th>Valor de la cartera</th><th>Rentabilidad</th><th>Actualizado</th></tr></thead>
           <tbody>{datos.ranking.map((r, i) => (
-            <tr key={r.usuario}><td>{i + 1}</td><td><Link className="enlace" href={`/inversor/${r.usuario}`}>{r.usuario}</Link></td><td>{r.pais ?? '—'}</td><td>{eur(r.valor)}</td><td className={signo(r.rentabilidad)}>{pct(r.rentabilidad)}</td><td>{fecha(r.fecha)}</td></tr>
+            <tr key={r.usuario}><td>{i + 1}</td><td><Link className="enlace" href={`/inversor/${r.usuario}`}>{r.usuario}</Link></td><td>{r.pais ?? '—'}</td><td>{dinero(r.valor, r.divisa === 'USD' ? 'USD' : 'EUR')}</td><td className={signo(r.rentabilidad)}>{pct(r.rentabilidad)}</td><td>{fecha(r.fecha)}</td></tr>
           ))}</tbody>
         </table>
       )}

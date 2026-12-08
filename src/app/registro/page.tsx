@@ -8,6 +8,7 @@ import Consentimientos from '@/components/Consentimientos';
 import { Aviso } from '@/components/ui';
 import Mascota from '@/components/Mascota';
 import AccesoSocial from '@/components/AccesoSocial';
+import BarraCapital, { CAPITAL_DEFECTO, type Moneda } from '@/components/BarraCapital';
 
 function ReenviarAlta({ email }: { email: string }) {
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
@@ -29,6 +30,7 @@ function ReenviarAlta({ email }: { email: string }) {
 export default function Registro() {
   const [f, setF] = useState({ usuario: '', nombre: '', email: '', pais: 'España', pass: '', pass2: '' });
   const [c, setC] = useState({ edad: false, terminos: false, comunicaciones: false });
+  const [k, setK] = useState<{ capital: number; moneda: Moneda }>({ capital: CAPITAL_DEFECTO, moneda: 'EUR' });
   const [ver, setVer] = useState(false);
   const [libre, setLibre] = useState<null | { libre: boolean; motivo?: string }>(null);
   const [error, setError] = useState('');
@@ -57,7 +59,7 @@ export default function Registro() {
     ];
     const { data, error: e2 } = await supabase().auth.signUp({
       email: f.email.trim(), password: f.pass,
-      options: { emailRedirectTo: urlSitio('/auth/confirmado'), data: { usuario: f.usuario, nombre: f.nombre.trim(), pais: f.pais, consentimientos } },
+      options: { emailRedirectTo: urlSitio('/auth/confirmado'), data: { usuario: f.usuario, nombre: f.nombre.trim(), pais: f.pais, consentimientos, capital: k.capital, divisa: k.moneda } },
     });
     setEnviando(false);
     if (e2) return setError(errorAuth(e2));
@@ -83,7 +85,7 @@ export default function Registro() {
       <section className="rounded-xl bg-marino p-6 text-white">
         <h1 className="text-2xl font-bold">Regístrate y aprende a invertir en bolsa gratis</h1>
         <ul className="mt-4 space-y-2 text-sm text-white/90">
-          <li>✔ <strong className="text-oro">6.000 € virtuales</strong> para empezar</li>
+          <li>✔ Tú eliges tu capital: <strong className="text-oro">de 500 a 100.000 € o $ virtuales</strong></li>
           <li>✔ Acciones, índices, divisas, materias primas y criptomonedas (precios simulados)</li>
           <li>✔ Órdenes condicionales, stop loss, stop profit y CFD</li>
           <li>✔ Retos contra tus amigos con ranking privado</li>
@@ -107,6 +109,7 @@ export default function Registro() {
           <p className="mt-1 text-xs text-texto-2">Mínimo 8 caracteres con letras y números. No uses la de tu banco o bróker.</p>
         </div>
         <div><label className="etiqueta" htmlFor="r-pass2">Repite contraseña</label><input id="r-pass2" type={ver ? 'text' : 'password'} className="campo" value={f.pass2} onChange={set('pass2')} autoComplete="new-password" data-testid="r-pass2" /></div>
+        <BarraCapital capital={k.capital} moneda={k.moneda} cambiar={(capital, moneda) => setK({ capital, moneda })} id="r-capital" />
         <Consentimientos v={c} cambiar={setC} />
         {error && <Aviso tipo="error">{error}</Aviso>}
         <button className="boton-primario w-full" disabled={enviando} data-testid="r-enviar">{enviando ? 'Creando cuenta…' : 'Crear cuenta'}</button>

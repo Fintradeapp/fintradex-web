@@ -89,5 +89,5 @@ function Panel() {
 }
 
 export default function Simulador() {
-  return <ConSesion motivo="Entra o regístrate gratis para empezar a invertir con 6.000 € virtuales."><Panel /></ConSesion>;
+  return <ConSesion motivo="Entra o regístrate gratis para empezar a invertir con dinero virtual: tú eliges el capital, de 500 a 100.000 € o $."><Panel /></ConSesion>;
 }

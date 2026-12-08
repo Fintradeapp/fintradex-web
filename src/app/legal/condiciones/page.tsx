@@ -12,7 +12,7 @@ export default function Condiciones() {
       <ul><li>Prohibido publicar spam, insultos, datos personales de terceros, información falsa sobre personas o empresas, o contenido ilegal.</li><li>Puedes denunciar cualquier mensaje con el botón «Denunciar». Los que reciben tres denuncias se ocultan automáticamente. Si crees que un mensaje se ha ocultado por error o quieres avisarnos de un contenido ilegal, escribe a {TITULAR.email}. Podemos retirar contenidos y suspender las cuentas que incumplan estas normas.</li></ul>
       <h2>4. Reglas del simulador</h2>
       <ul>
-        <li>Capital virtual inicial: 6.000 €. Puedes añadir capital virtual y resetear la cuenta; al resetear sales de los retos ya empezados.</li>
+        <li>Capital virtual inicial: el que elijas, de 500 a 100.000, en euros o dólares. Puedes añadir capital virtual y reiniciar la cuenta (con un capital y una moneda nuevos); al reiniciar sales de los retos ya empezados que usan la cuenta principal.</li>
         <li>Comisión: 0,10 % del importe de cada operación. Las órdenes a mercado se ejecutan al precio de compra (ask) o de venta (bid) del momento; con el mercado cerrado quedan en cola hasta la apertura.</li>
         <li>CFD: garantía según el tipo de activo (acciones 20 %, índices y materias primas 5–10 %, divisas 3,33–20 %, criptomonedas 50 %). Si el patrimonio cae por debajo del 50 % de la garantía usada, se cierran posiciones automáticamente.</li>
         <li>Retos: gana quien más aumenta el porcentaje de su balance entre el inicio y el final; las comisiones y el capital añadido no cuentan.</li>

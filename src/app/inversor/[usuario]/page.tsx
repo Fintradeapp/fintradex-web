@@ -7,7 +7,7 @@ import { useSesion } from '@/components/Sesion';
 import GraficoLinea from '@/components/GraficoLinea';
 import { usarDatos } from '@/lib/cliente/usarDatos';
 import { api } from '@/lib/cliente/api';
-import { eur, fecha, num, signo } from '@/lib/cliente/formato';
+import { dinero, fecha, num, signo } from '@/lib/cliente/formato';
 
 const PRIV: Record<string, string> = { todos: 'Operaciones visibles para todos', contactos: 'Operaciones visibles solo para sus contactos', nadie: 'Operaciones privadas' };
 
@@ -20,6 +20,8 @@ export default function Inversor() {
   if (error) return <Aviso tipo="error">{error}</Aviso>;
   if (!datos) return <Cargando />;
   const { perfil: p, evolucion, operaciones, retos, es_yo } = datos;
+  const mon = datos.divisa === 'USD' ? 'USD' : 'EUR';
+  const eur = (n: number | null | undefined) => dinero(n, mon); // importes en la moneda de su cuenta
   const esContacto = cts?.contactos.some((c) => c.usuario.toLowerCase() === p.usuario.toLowerCase());
   const cambiar = async () => {
     setMsg(null);

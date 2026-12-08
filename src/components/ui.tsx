@@ -53,7 +53,7 @@ export function ConSesion({ children, motivo = 'Tienes que abrir una sesión par
       <div className="flex justify-center gap-2"><Link href="/entrar" className="boton-primario">Entra</Link><Link href="/registro" className="boton-oro">Regístrate gratis</Link></div>
     </div>
   );
-  if (errorYo && ['usuario_invalido', 'usuario_ocupado'].includes(errorYo.codigo ?? '')) return <CompletarPerfil />;
+  if (errorYo && ['usuario_invalido', 'usuario_ocupado', 'capital', 'divisa'].includes(errorYo.codigo ?? '')) return <CompletarPerfil />;
   if (errorYo && !yo) return <Aviso tipo="error">{errorYo.mensaje}</Aviso>;
   if (!yo) return <Cargando texto="Preparando tu cuenta…" />;
   return <>{children}</>;

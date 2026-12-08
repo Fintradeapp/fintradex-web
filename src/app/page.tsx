@@ -16,7 +16,7 @@ export default function Inicio() {
         <div>
           <p className="text-sm font-bold uppercase tracking-widest text-oro">Simulador de bolsa online</p>
           <h1 className="mt-2 text-3xl font-extrabold leading-tight md:text-4xl">Aprende a invertir en bolsa <span className="text-oro">sin arriesgar tu dinero</span></h1>
-          <p className="mt-3 max-w-2xl text-white/85">FintradeX es un simulador de bolsa gratuito: empiezas con 6.000 € virtuales, compras y vendes acciones, usas órdenes condicionales y stop loss, y compites en retos contra tus amigos.</p>
+          <p className="mt-3 max-w-2xl text-white/85">FintradeX es un simulador de bolsa gratuito: empiezas con el capital virtual que elijas (de 500 a 100.000 € o $), compras y vendes acciones, usas órdenes condicionales y stop loss, y compites en retos contra tus amigos.</p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link href={sesion ? '/simulador' : '/registro'} className="boton-oro text-base">{sesion ? 'Ir al simulador' : 'Empezar ahora gratis'}</Link>
             <Link href="/retos" className="rounded-lg border border-white/40 px-4 py-2 font-semibold hover:border-oro hover:text-oro">Reta a tus amigos</Link>

@@ -7,7 +7,7 @@ import Pie from '@/components/Pie';
 
 export const metadata: Metadata = {
   title: { default: 'FintradeX · Simulador de bolsa gratuito', template: '%s · FintradeX' },
-  description: 'Simulador de bolsa educativo y gratuito: aprende a invertir con 6.000 € virtuales, retos contra tus amigos y FindiX AI. Precios simulados, sin dinero real.',
+  description: 'Simulador de bolsa educativo y gratuito: aprende a invertir con el capital virtual que elijas (de 500 a 100.000 € o $), retos contra tus amigos y FindiX AI. Precios simulados, sin dinero real.',
 };
 export const viewport: Viewport = { themeColor: '#0B1F3A', width: 'device-width', initialScale: 1 };
 

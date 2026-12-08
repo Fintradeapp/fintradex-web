@@ -29,7 +29,7 @@ La página **Mercado real** y la pestaña del Radar muestran paneles oficiales d
 ## Carteras de los retos
 
 - Quien crea un reto elige el **capital inicial** (de 500 a 100.000) y la **moneda** (EUR o USD).
-- Cada participante recibe al unirse una **cartera nueva solo para ese reto**, con ese capital. Su cuenta principal (6.000 € virtuales) no cambia.
+- Cada participante recibe al unirse una **cartera nueva solo para ese reto**, con ese capital. Su cuenta principal no cambia.
 - En el simulador, el selector «Cartera» permite pasar de la cuenta principal a la cartera de cada reto. En la cabecera aparece la etiqueta **RETO** mientras se está en una cartera de reto.
 - Solo se puede operar en la cartera del reto **entre la hora de inicio y la de fin**. Después solo se puede consultar.
 - En las carteras de los retos no se puede añadir capital ni reiniciar.

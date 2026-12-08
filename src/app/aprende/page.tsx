@@ -5,7 +5,7 @@ import { Titulo, Aviso } from '@/components/ui';
 
 const LECCIONES: { t: string; p: string[] }[] = [
   { t: '1. Cómo funciona FintradeX', p: [
-    'Empiezas con 6.000 € virtuales. Puedes comprar y vender acciones al contado o abrir CFD sobre acciones, índices, divisas, materias primas y criptomonedas.',
+    'Empiezas con el capital virtual que elijas, de 500 a 100.000 € o $. Puedes comprar y vender acciones al contado o abrir CFD sobre acciones, índices, divisas, materias primas y criptomonedas.',
     'Los precios los genera el simulador: no son cotizaciones reales y las empresas e índices son ficticios. Sirven para practicar el proceso, no para predecir el mercado real.',
     'Cada orden se valida en el servidor: saldo, garantía, horario del mercado y cantidades.'] },
   { t: '2. Contado frente a CFD', p: [

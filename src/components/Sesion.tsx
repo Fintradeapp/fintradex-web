@@ -8,7 +8,7 @@ import { fijarDivisa } from '@/lib/cliente/formato';
 export interface Yo {
   email: string;
   perfil: { id: string; usuario: string; nombre: string | null; pais: string | null; bio: string | null; privacidad_ops: string; retraso_horas: number; emails_avisos: boolean; creado: string } | null;
-  cuenta: { efectivo: number; depositos: number; comisiones: number; creada: string; divisa: 'EUR' | 'USD'; reto_id: number | null } | null;
+  cuenta: { efectivo: number; depositos: number; comisiones: number; creada: string; divisa: 'EUR' | 'USD'; reto_id: number | null; capital_inicial?: number | null } | null;
   /** Divisa de la cuenta que se está viendo. */
   divisa: 'EUR' | 'USD';
   /** Id de la cuenta activa; principal = la cuenta de siempre, si no, la cartera de un reto. */

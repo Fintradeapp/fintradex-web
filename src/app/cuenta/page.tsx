@@ -6,7 +6,8 @@ import { ConSesion, Aviso, Titulo } from '@/components/ui';
 import { useSesion } from '@/components/Sesion';
 import { api } from '@/lib/cliente/api';
 import { supabase, errorAuth, urlSitio } from '@/lib/cliente/supabase';
-import { eur } from '@/lib/cliente/formato';
+import { din, dinero } from '@/lib/cliente/formato';
+import BarraCapital, { CAPITAL_DEFECTO, type Moneda } from '@/components/BarraCapital';
 import { PAISES, validarPassword } from '@/lib/paises';
 
 type Msg = { t: 'ok' | 'error'; m: string } | null;
@@ -28,6 +29,7 @@ function Cuenta() {
   const [com, setCom] = useState(false);
   const [pw, setPw] = useState({ a: '', b: '' }); const [email, setEmail] = useState('');
   const [importe, setImporte] = useState('1000'); const [conf, setConf] = useState('');
+  const [nuevo, setNuevo] = useState<{ capital: number; moneda: Moneda } | null>(null);
   const a1 = useAccion(), a2 = useAccion(), a3 = useAccion(), a4 = useAccion(), a5 = useAccion(), a6 = useAccion();
   const guardar = (body: object) => async () => { await api('cuenta/perfil', { method: 'PATCH', body }); await recargar(); return 'Cambios guardados.'; };
   const sub = (f: () => void) => (e: FormEvent) => { e.preventDefault(); f(); };
@@ -90,11 +92,22 @@ function Cuenta() {
             <button type="button" className="boton" onClick={() => cambiarCuenta(null)}>Volver a mi cuenta principal</button>
           </div>
         ) : <>
-        <p className="text-sm">Valor actual de la cartera: <strong>{eur(yo!.estado.valor)}</strong> · Capital aportado: {eur(yo!.estado.depositos)}. Añadir capital no cuenta como rentabilidad.</p>
-        <form className="flex flex-wrap gap-2" onSubmit={sub(() => a5.correr(async () => { await api('cuenta/capital', { method: 'POST', body: { importe: Number(importe) } }); await recargar(); return `${eur(Number(importe))} virtuales añadidos.`; }))}>
+        <p className="text-sm">Valor actual de la cartera: <strong>{din(yo!.estado.valor)}</strong> · Capital aportado: {din(yo!.estado.depositos)}. Añadir capital no cuenta como rentabilidad.</p>
+        <form className="flex flex-wrap gap-2" onSubmit={sub(() => a5.correr(async () => { await api('cuenta/capital', { method: 'POST', body: { importe: Number(importe) } }); await recargar(); return `${din(Number(importe))} virtuales añadidos.`; }))}>
           <input type="number" min={1} step="any" className="campo w-40" value={importe} onChange={(e) => setImporte(e.target.value)} required /><button className="boton-oro" disabled={a5.ocupado}>Añadir capital virtual</button>
-          <button type="button" className="boton-peligro" disabled={a5.ocupado} onClick={() => confirm('Se cerrarán posiciones, se cancelarán órdenes y se borrará el historial de tu cuenta principal. Saldrás de los retos ya empezados que usan la cuenta principal (las carteras propias de los retos no cambian). Tu cuenta vuelve al capital inicial. ¿Continuar?') && a5.correr(async () => { await api('cuenta/reset', { method: 'POST' }); await recargar(); return 'Cuenta reiniciada.'; })}>Reiniciar cuenta</button>
         </form>
+        <div className="mt-4 space-y-2 border-t border-linea pt-4" data-testid="reiniciar">
+          <h3 className="text-sm font-bold text-marino">Reiniciar la cuenta</h3>
+          <p className="text-xs text-texto-2">Empiezas de cero con el capital y la moneda que elijas. Se cierran las posiciones, se cancelan las órdenes y se borra el historial de tu cuenta principal.</p>
+          {(() => {
+            const k = nuevo ?? { capital: Number(yo!.cuenta?.capital_inicial) || CAPITAL_DEFECTO, moneda: (yo!.cuenta?.divisa ?? 'EUR') as Moneda };
+            return <>
+              <BarraCapital capital={k.capital} moneda={k.moneda} cambiar={(capital, moneda) => setNuevo({ capital, moneda })} id="reset-capital" />
+              <button type="button" className="boton-peligro" disabled={a5.ocupado} data-testid="reiniciar-cuenta"
+                onClick={() => confirm(`Tu cuenta principal empezará de nuevo con ${dinero(k.capital, k.moneda, 0)} virtuales. Se cerrarán posiciones, se cancelarán órdenes y se borrará su historial. Saldrás de los retos ya empezados que usan la cuenta principal (las carteras propias de los retos no cambian). ¿Continuar?`) && a5.correr(async () => { await api('cuenta/reset', { method: 'POST', body: { capital: k.capital, divisa: k.moneda } }); setNuevo(null); await recargar(); return `Cuenta reiniciada con ${dinero(k.capital, k.moneda, 0)} virtuales.`; })}>Reiniciar con {dinero(k.capital, k.moneda, 0)}</button>
+            </>;
+          })()}
+        </div>
         {a5.msg && <Aviso tipo={a5.msg.t}>{a5.msg.m}</Aviso>}
       </>}
       </Bloque>
