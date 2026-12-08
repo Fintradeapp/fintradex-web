@@ -60,17 +60,18 @@ describe('catálogo', () => {
   it('marca la fuente de cada instrumento y mantiene los simulados', () => {
     expect(INSTRUMENTOS.filter((i) => i.fuente === 'simulado')).toHaveLength(54);
     expect(INSTRUMENTOS.filter((i) => i.fuente === 'bce').every((i) => i.simbolo.endsWith('.BCE') && i.idFuente && !i.contado)).toBe(true);
-    expect(INSTRUMENTOS.filter((i) => i.fuente === 'coingecko').every((i) => i.simbolo.endsWith('USD.CG') && i.divisa === 'USD')).toBe(true);
+    expect(INSTRUMENTOS.some((i) => i.simbolo.endsWith('.CG'))).toBe(false); // CoinGecko retirado (sin licencia comercial)
+    expect(INSTRUMENTOS.every((i) => ['simulado', 'bce'].includes(i.fuente))).toBe(true);
     expect(new Set(INSTRUMENTOS.map((i) => i.simbolo)).size).toBe(INSTRUMENTOS.length);
   });
   it('el motor simulado no se usa nunca para un instrumento real', () => {
-    expect(() => cotizacion('BTCUSD.CG')).toThrow(/precios reales/);
+    expect(() => cotizacion('EURUSD.BCE')).toThrow(/precios reales/);
     const q = cotizacion('EURUSD');
     expect(q.origen).toBe('simulado');
     expect(q.cambioUSD).toBeCloseTo(1, 10); // EUR/USD cotiza en USD
   });
   it('el diferencial de compra y venta se aplica también a los reales', () => {
-    expect(factorLado('BTCUSD.CG', 'ask')).toBeGreaterThan(1);
+    expect(factorLado('EURUSD.BCE', 'ask')).toBeGreaterThan(1);
     expect(factorLado(MAPA['EURUSD.BCE'].simbolo, 'bid')).toBeLessThan(1);
   });
 });

@@ -63,7 +63,6 @@ async function cotiz(sim: string): Promise<Cotizacion> {
 function enCola(sim: string, tipo: string) {
   const f = MAPA[sim].fuente;
   if (f === 'bce') return 'Orden en cola: se ejecutará con el próximo cambio de referencia que publique el BCE (días hábiles, hacia las 16:00, hora central europea).';
-  if (f === 'coingecko') return 'El último precio real de CoinGecko no es reciente: la orden se ejecutará con el próximo precio que publique.';
   return tipo === 'mercado' ? 'El mercado está cerrado: la orden se ejecutará a la apertura.' : 'Mercado cerrado: el cierre se ejecutará a la apertura.';
 }
 
@@ -73,7 +72,7 @@ const R: Record<string, Partial<Record<'GET' | 'POST' | 'PATCH' | 'DELETE', Mane
     GET: async () => {
       const qs = await cotizaciones(INSTRUMENTOS.map((i) => i.simbolo));
       return {
-        origen: 'Cada precio indica su procedencia: simulado por FintradeX o real (BCE, cierre diario; CoinGecko, retrasado).',
+        origen: 'Cada precio indica su procedencia: simulado por FintradeX o real (cambio de referencia del BCE, cierre diario).',
         origenes: ORIGENES,
         instrumentos: INSTRUMENTOS.filter((i) => qs[i.simbolo]).map((i) => ({ ...i, base: undefined, vol: undefined, idFuente: undefined, horario: HORARIO_TEXTO[i.sesion], cotizacion: qs[i.simbolo] })),
         sin_precio: INSTRUMENTOS.filter((i) => !qs[i.simbolo]).map((i) => i.simbolo),

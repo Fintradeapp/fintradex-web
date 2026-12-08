@@ -138,7 +138,6 @@ export default function PanelOrden({ ins, alTerminar }: { ins: InsOrden; alTermi
       </dl>
       {!q.abierto && tipo === 'mercado' && <Aviso>{ins.fuente === 'bce'
         ? 'Precio de cierre diario: la orden quedará en cola y se ejecutará con el próximo cambio de referencia que publique el BCE (días hábiles, hacia las 16:00, hora central europea). El importe final puede variar.'
-        : ins.fuente === 'coingecko' ? 'El último precio real no es reciente: la orden quedará en cola hasta el próximo precio de CoinGecko.'
         : 'Mercado cerrado: la orden quedará en cola y se ejecutará a la apertura.'}</Aviso>}
       {msg && <Aviso tipo={msg.t}>{msg.m}</Aviso>}
       {!confirmar ? (

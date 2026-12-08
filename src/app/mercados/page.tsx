@@ -10,7 +10,7 @@ export default function Mercados() {
   const mercados = datos ? [...new Set(datos.instrumentos.map((i) => i.mercado))] : [];
   return (
     <div>
-      <Titulo sub="Cotizaciones de todos los valores del simulador. Cada precio indica si es simulado o real (BCE: cierre diario; CoinGecko: con unos minutos de retraso). Para ver mercados reales en detalle, entra en «Mercado real».">Mercados</Titulo>
+      <Titulo sub="Cotizaciones de todos los valores del simulador. Cada precio indica si es simulado o real (cambio de referencia del BCE, cierre diario). Para ver mercados reales en detalle, entra en «Mercado real».">Mercados</Titulo>
       <Simulado />
       <div className="my-3 flex flex-wrap gap-1"><button className={!m ? 'chip-sel' : 'chip'} onClick={() => setM('')}>Todos</button>{mercados.map((x) => <button key={x} className={m === x ? 'chip-sel' : 'chip'} onClick={() => setM(x)}>{x}</button>)}</div>
       {error && <p className="text-baja">{error}</p>}

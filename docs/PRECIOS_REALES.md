@@ -2,30 +2,25 @@
 
 ## Tres tipos de precio
 
-Cada precio de la app lleva una etiqueta que indica su origen:
+Cada precio de la app lleva una etiqueta que indica su origen. **Las criptomonedas con precio real de CoinGecko se retiraron el 8/12/2026**: su plan gratuito no permite uso comercial (ver «Criptomonedas con precio real» más abajo).
 
 | Etiqueta | Instrumentos | Fuente | Actualización |
 |---|---|---|---|
 | **Simulado** | Las empresas, índices, divisas y materias primas ficticias de siempre (54) | Motor propio de FintradeX | Continuo, en horario de cada mercado |
 | **Real · cierre diario** | `EURUSD.BCE`, `EURGBP.BCE`, `EURJPY.BCE`, `EURCHF.BCE`, `EURAUD.BCE`, `EURMXN.BCE`, `EURBRL.BCE` | Tipos de cambio de referencia del Banco Central Europeo (`eurofxref-hist-90d.xml` y `eurofxref-hist.xml`) | Un dato por día hábil, hacia las 16:00 (hora de Fráncfort) |
-| **Real · retrasado** | `BTCUSD.CG`, `ETHUSD.CG`, `SOLUSD.CG`, `XRPUSD.CG`, `BNBUSD.CG` | API de CoinGecko | Cada 5 minutos como máximo (caché compartida en la base de datos) |
 
 La hora de cada dato se muestra en hora de Madrid. Los precios reales nunca se inventan: si la fuente no responde y no hay dato guardado, el instrumento aparece «sin precio» y no se puede operar con él.
 
 ### Cómo se ejecutan las órdenes con precio real
 
 - **BCE**: como solo hay un dato al día, una orden a mercado queda **en cola** y se ejecuta con el **siguiente cambio publicado** por el BCE. Solo se permite operar como CFD.
-- **CoinGecko**: la orden se ejecuta al último precio guardado (con unos minutos de retraso). Las órdenes condicionales y los stops se comprueban con las muestras guardadas.
 - Se aplica una horquilla de compra/venta pequeña y la comisión habitual del simulador.
 
-### Clave de CoinGecko (recomendada)
+### Criptomonedas con precio real (retiradas)
 
-Sin clave, la API pública de CoinGecko tiene un límite muy bajo y comparte la IP con otros usuarios del alojamiento, así que a menudo responde «429» y las criptos se quedan sin precio. Para evitarlo:
+Hasta el 8/12/2026 había 5 criptomonedas con precio real de CoinGecko (`BTCUSD.CG`, `ETHUSD.CG`, `SOLUSD.CG`, `XRPUSD.CG`, `BNBUSD.CG`). Se retiraron porque el plan gratuito (Demo) de CoinGecko **no incluye licencia comercial**; el uso comercial empieza en su plan Basic, de pago. `supabase/011_sin_coingecko.sql` las desactiva y borra los precios guardados. Las criptomonedas simuladas (`BTCUSD`, `ETHUSD`…) siguen disponibles.
 
-1. Crear gratis una clave **Demo** en coingecko.com → Developer Dashboard.
-2. Añadirla en Vercel → Settings → Environment Variables como `COINGECKO_API_KEY` (nunca en el código ni en el repositorio) y volver a desplegar.
-
-El plan Demo exige mostrar la atribución «Datos de CoinGecko», que la app ya muestra junto a cada precio de CoinGecko. El histórico de velas está limitado a 365 días.
+Alternativa propuesta: el plan Basic gratuito de **CoinMarketCap**, que según su página de precios incluye uso comercial (un producto, hasta 100.000 usuarios). Hay que confirmarlo en sus condiciones comerciales y crear la clave (`CMC_API_KEY` en Vercel) antes de integrarlo.
 
 ### TradingView
 

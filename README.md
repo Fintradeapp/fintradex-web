@@ -1,6 +1,6 @@
 # FintradeX · Simulador de bolsa (web)
 
-Simulador de bolsa **educativo** con **dinero virtual**, **precios simulados** y, además, **divisas del BCE y criptomonedas con precio real** (cada precio indica su origen). Reproduce las funciones de un simulador de bolsa online (cartera, órdenes a mercado y condicionales, stop loss y stop profit, CFD con garantías, retos entre amigos, ranking, comunidad, foros, perfiles e historial). Usa la identidad propia de FintradeX: azul marino, blanco y oro, logotipo propio y la mascota **FindiX AI**.
+Simulador de bolsa **educativo** con **dinero virtual**, **precios simulados** y, además, **divisas con el cambio real del BCE** (cada precio indica su origen). Reproduce las funciones de un simulador de bolsa online (cartera, órdenes a mercado y condicionales, stop loss y stop profit, CFD con garantías, retos entre amigos, ranking, comunidad, foros, perfiles e historial). Usa la identidad propia de FintradeX: azul marino, blanco y oro, logotipo propio y la mascota **FindiX AI**.
 
 > **Importante.** No se conecta a ningún bróker y no ejecuta órdenes reales. Las cotizaciones las **genera el propio simulador**: no son reales y las empresas e índices son ficticios. Toda la interfaz lo indica con la etiqueta «Simulado».
 
@@ -42,7 +42,6 @@ Copia `.env.example` como `.env.local` y complétalo. La tabla resume qué es ca
 | `SUPABASE_SECRET_KEY` | Sí | Acceso del servidor a la base de datos. **No la publiques nunca.** |
 | `SEMILLA_MERCADO` | Sí | Semilla secreta de los precios simulados. No la cambies después de publicar. |
 | `CRON_SECRET` | Sí | Protege `/api/cron`. |
-| `COINGECKO_API_KEY` | Recomendada | Clave gratuita «Demo» de CoinGecko. Sin ella, las criptomonedas reales pueden quedarse sin precio. Ver `docs/PRECIOS_REALES.md`. |
 | `NEXT_PUBLIC_TITULAR_*`, `NEXT_PUBLIC_EMAIL_PRIVACIDAD` | Sí, para publicar | Datos del titular en el aviso legal y en la política de privacidad. Mientras falten, las páginas legales muestran un aviso. |
 | `ANTHROPIC_API_KEY` | No | Activa el modo avanzado de FindiX AI con Claude. |
 
@@ -78,7 +77,7 @@ Abre http://localhost:3000.
 | FindiX AI | Análisis local de errores, riesgo, estadísticas, comparativas y preguntas de reflexión. El modo con Claude es opcional y pide consentimiento expreso. Nunca recomienda comprar ni vender. |
 | Mercados y fichas | 54 instrumentos: acciones e índices ficticios de 9 países, divisas, oro, plata, Brent y criptomonedas, todos con precio simulado. Cada ficha tiene gráfico, datos y foro propio. |
 | Retos | Crear un reto (fechas futuras) eligiendo el **capital inicial (500–100.000)** y la **moneda (EUR o USD)**. Cada participante recibe una **cartera propia del reto**, separada de su cuenta principal; solo se opera en ella entre el inicio y el fin, y no se puede añadir capital ni reiniciarla. Ranking por rentabilidad con el valor final fijado a la hora de fin. |
-| Precios reales | 7 cruces del euro con el cambio oficial del **BCE** (un dato al día, «Real · cierre diario») y 5 criptomonedas de **CoinGecko** («Real · retrasado»). El resto de instrumentos siguen siendo ficticios («Simulado»). Página **Mercado real** con paneles de TradingView (solo de consulta, no se opera). Ver `docs/PRECIOS_REALES.md`. |
+| Precios reales | 7 cruces del euro con el cambio oficial del **BCE** (un dato al día, «Real · cierre diario»). Las criptomonedas de CoinGecko se retiraron (su plan gratuito no permite uso comercial). El resto de instrumentos siguen siendo ficticios («Simulado»). Página **Mercado real** con paneles de TradingView (solo de consulta, no se opera). Ver `docs/PRECIOS_REALES.md`. |
 | Ranking | Clasificación general según la última valoración horaria. |
 | Comunidad | Tu Rincón (tus operaciones y las de tus contactos), buscador de inversores, contactos y perfiles públicos. Todo respeta la privacidad y el retraso de publicación de cada usuario. |
 | Foros | Mensajes por valor y respuestas. Edición, borrado y denuncia: un mensaje con 3 denuncias se oculta. Límite de 5 mensajes por minuto. |

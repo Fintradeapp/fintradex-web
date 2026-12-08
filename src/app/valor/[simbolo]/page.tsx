@@ -25,7 +25,7 @@ export default function Valor() {
         <div><p className="text-xs font-semibold uppercase text-texto-2">{clase} · {ins.mercado}</p><h1 className="titulo">{ins.nombre} <span className="text-texto-2">({ins.simbolo})</span></h1></div>
         {q && <p className="ml-auto text-3xl font-bold num">{num(q.medio, ins.decimales)} <span className="text-base">{ins.divisa}</span> <span className={`text-lg ${signo(q.var24)}`}>{pct(q.var24)}</span> <EtiquetaOrigen origen={q.origen} t={q.t} /></p>}
       </div>
-      {ins.fuente === 'simulado' ? <Simulado /> : <DetalleOrigen origen={q?.origen ?? (ins.fuente === 'bce' ? 'real_diario' : 'real_retrasado')} t={q?.t} />}
+      {ins.fuente === 'simulado' ? <Simulado /> : <DetalleOrigen origen={q?.origen ?? 'real_diario'} t={q?.t} />}
       <div className="flex flex-wrap gap-2"><Link href={`/simulador?s=${ins.simbolo}`} className="boton-primario">Operar con {ins.simbolo}</Link><BotonSeguir simbolo={ins.simbolo} /></div>
       <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
         <section className="tarjeta min-w-0"><Grafico simbolo={ins.simbolo} decimales={ins.decimales} /></section>

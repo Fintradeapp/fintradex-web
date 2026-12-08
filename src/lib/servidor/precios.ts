@@ -1,47 +1,20 @@
-// Capa única de precios del servidor: simulados (mercado.ts) y REALES (BCE y CoinGecko).
+// Capa única de precios del servidor: simulados (mercado.ts) y REALES (BCE).
 // Todo el servidor pide los precios aquí, nunca directamente a mercado.ts.
 //
-// Fuentes reales (gratuitas):
-//  - BCE: cambios de referencia diarios (https://www.ecb.europa.eu/stats/eurofxref/). Uno por día hábil.
-//  - CoinGecko: API pública (sin clave) o, si existe COINGECKO_API_KEY, la clave Demo gratuita.
-//    Su uso exige citar «Datos de CoinGecko». Se consulta como mucho una vez cada 5 minutos para todos
-//    los usuarios (caché compartida en la base de datos) para respetar sus límites.
+// Fuente real: cambios de referencia diarios del BCE (https://www.ecb.europa.eu/stats/eurofxref/), uno por día hábil.
+// Su reutilización, también comercial, está permitida citando la fuente y sin alterar los datos.
 import 'server-only';
 import { MAPA, type DivisaCuenta, type Instrumento } from '../catalogo';
 import { bidAsk, cotizacion, factorLado, primerCruce, proximaApertura, velas, type Cotizacion, type IdRango, type Lado, type Vela } from '../mercado';
-import { cruceEnSerie, leerBCE, primeroTras, serieBCE, ultimoHasta, velasDeSerie, type DiaBCE, type Punto } from '../reales';
-import { configurado, rpc } from './db';
+import { cruceEnSerie, leerBCE, primeroTras, serieBCE, ultimoHasta, velasDeSerie, type DiaBCE } from '../reales';
 
 export const FUENTE_BCE = 'Banco Central Europeo (cambio de referencia)';
-export const FUENTE_CG = 'CoinGecko';
 const URL_BCE_90 = 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml';
 const URL_BCE_TODO = 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.xml';
-const URL_CG = 'https://api.coingecko.com/api/v3';
-const CG_TTL = 5 * 60_000;      // como mucho una consulta de precios cada 5 minutos
-const CG_CADUCA = 20 * 60_000;  // un precio de más de 20 minutos no se usa para operar
 
 async function traer(url: string, ms = 12_000): Promise<Response> {
   const h: Record<string, string> = { 'User-Agent': 'FintradeX/1.0 (simulador educativo)', Accept: '*/*' };
-  if (url.startsWith(URL_CG) && process.env.COINGECKO_API_KEY) h['x-cg-demo-api-key'] = process.env.COINGECKO_API_KEY;
   return fetch(url, { headers: h, signal: AbortSignal.timeout(ms), cache: 'no-store' });
-}
-
-// ---------- Caché compartida (base de datos) con respaldo en memoria ----------
-const memoria = new Map<string, { datos: unknown; actualizado: number }>();
-async function cacheLeer<T>(clave: string): Promise<{ datos: T; actualizado: number } | null> {
-  const m = memoria.get(clave);
-  if (m && Date.now() - m.actualizado < 30_000) return m as { datos: T; actualizado: number };
-  if (configurado()) {
-    try {
-      const r = await rpc<{ datos: T; actualizado: string } | null>('fx_cache_leer', { p_clave: clave });
-      if (r) { const x = { datos: r.datos, actualizado: Date.parse(r.actualizado) }; memoria.set(clave, x); return x; }
-    } catch { /* si la base de datos falla, se usa la memoria */ }
-  }
-  return (m as { datos: T; actualizado: number }) ?? null;
-}
-async function cacheGuardar(clave: string, datos: unknown) {
-  memoria.set(clave, { datos, actualizado: Date.now() });
-  if (configurado()) await rpc('fx_cache_guardar', { p_clave: clave, p_datos: datos }).catch(() => {});
 }
 
 // ---------- BCE ----------
@@ -92,77 +65,18 @@ function cotizBCE(ins: Instrumento, dias: DiaBCE[], t: number): Cotizacion | nul
   };
 }
 
-// ---------- CoinGecko ----------
-interface PrecioCG { usd: number; eur: number; usd_24h_change?: number; last_updated_at?: number }
-type PreciosCG = Record<string, PrecioCG>;
-const IDS_CG = () => Object.values(MAPA).filter((i) => i.fuente === 'coingecko').map((i) => i.idFuente!);
-let cgPendiente: Promise<{ datos: PreciosCG; actualizado: number } | null> | null = null;
-let cgEsperaHasta = 0; // tras un error (p. ej. 429, demasiadas peticiones) se espera antes de reintentar
-
-async function preciosCG(): Promise<{ datos: PreciosCG; actualizado: number } | null> {
-  const c = await cacheLeer<PreciosCG>('cg:precios');
-  if (c && Date.now() - c.actualizado < CG_TTL) return c;
-  if (Date.now() < cgEsperaHasta) return c;
-  cgPendiente ??= (async () => {
-    try {
-      const r = await traer(`${URL_CG}/simple/price?ids=${IDS_CG().join(',')}&vs_currencies=usd,eur&include_24hr_change=true&include_last_updated_at=true`);
-      if (!r.ok) throw new Error(`CoinGecko ${r.status}`);
-      const d = (await r.json()) as PreciosCG;
-      if (!d || !Object.values(d).some((x) => x?.usd > 0)) throw new Error('CoinGecko sin datos');
-      await cacheGuardar('cg:precios', d);
-      // Muestras para vigilar órdenes condicionales y stops
-      const muestras = Object.values(MAPA).filter((i) => i.fuente === 'coingecko' && d[i.idFuente!]?.usd > 0)
-        .map((i) => ({ simbolo: i.simbolo, t: new Date((d[i.idFuente!].last_updated_at ?? Date.now() / 1000) * 1000).toISOString(), precio: d[i.idFuente!].usd }));
-      if (configurado()) await rpc('fx_reales_guardar', { p_muestras: muestras }).catch((e) => console.error('reales_guardar', e));
-      return { datos: d, actualizado: Date.now() };
-    } catch (e) {
-      console.error('coingecko', String(e));
-      cgEsperaHasta = Date.now() + 60_000;
-      return c; // último dato conocido (puede estar caducado: se marca así)
-    } finally { cgPendiente = null; }
-  })();
-  return cgPendiente;
-}
-
-function cotizCG(ins: Instrumento, d: PreciosCG, ahora: number): Cotizacion | null {
-  const p = d[ins.idFuente!];
-  if (!p || !(p.usd > 0)) return null;
-  const t = (p.last_updated_at ?? 0) * 1000;
-  return {
-    simbolo: ins.simbolo, ...bidAsk(ins.simbolo, p.usd), medio: p.usd,
-    abierto: ahora - t < CG_CADUCA,
-    t, cambio: p.eur > 0 ? p.eur / p.usd : NaN, cambioUSD: 1,
-    var24: p.usd_24h_change ?? 0, origen: 'real_retrasado', fuente: FUENTE_CG,
-  };
-}
-
-/** Precio de CoinGecko en un instante pasado: la última muestra guardada hasta ese momento (máximo 2 días antes). */
-async function cotizCGPasada(ins: Instrumento, actual: PreciosCG, t: number): Promise<Cotizacion | null> {
-  const serie = await serieReal(ins, t - 2 * 86400e3, t).catch(() => []);
-  const u = serie.length ? serie[serie.length - 1] : null;
-  const q = cotizCG(ins, actual, t);
-  if (!u || !q) return null;
-  return { ...q, ...bidAsk(ins.simbolo, u.precio), medio: u.precio, t: u.t, abierto: false, var24: 0 };
-}
-
 // ---------- Interfaz pública ----------
 /** Cotizaciones actuales. Los instrumentos reales sin precio disponible no aparecen en el resultado. */
 export async function cotizaciones(simbolos: Iterable<string>, t = Date.now()): Promise<Record<string, Cotizacion>> {
   const sims = [...new Set(simbolos)].filter((s) => MAPA[s]);
   const out: Record<string, Cotizacion> = {};
   const necesitaBCE = sims.some((s) => MAPA[s].fuente === 'bce');
-  const necesitaCG = sims.some((s) => MAPA[s].fuente === 'coingecko');
-  const [dias, cg] = await Promise.all([
-    necesitaBCE ? diasBCE().catch((e) => { console.error('bce', String(e)); return null; }) : null,
-    necesitaCG ? preciosCG() : null,
-  ]);
-  const pasado = t < Date.now() - CG_TTL;
+  const dias = necesitaBCE ? await diasBCE().catch((e) => { console.error('bce', String(e)); return null; }) : null;
   for (const s of sims) {
     const ins = MAPA[s];
     let q: Cotizacion | null = null;
     if (ins.fuente === 'simulado') q = cotizacion(s, t);
     else if (ins.fuente === 'bce' && dias) q = cotizBCE(ins, dias, t);
-    else if (ins.fuente === 'coingecko' && cg) q = pasado ? await cotizCGPasada(ins, cg.datos, t) : cotizCG(ins, cg.datos, t);
     if (q) out[s] = q;
   }
   return out;
@@ -190,40 +104,14 @@ export async function preciosCuenta(simbolos: Iterable<string>, divisa: DivisaCu
 export async function velasDe(sim: string, rango: IdRango, ahora = Date.now()): Promise<{ velas: Vela[]; nota?: string }> {
   const ins = MAPA[sim];
   if (ins.fuente === 'simulado') return { velas: velas(sim, rango, ahora) };
-  if (ins.fuente === 'bce') {
-    const largo = ['6M', '1A', '5A'].includes(rango);
-    const dias = await diasBCE(largo).catch(() => diasBCE());
-    return { velas: velasDeSerie(serieBCE(dias, ins.idFuente!), rango, ahora, ins.decimales), nota: 'Un cambio por día hábil: en rangos cortos hay pocas velas.' };
-  }
-  // CoinGecko: 1 día → puntos cada 5 min; 2–90 días → cada hora; más → diario. El plan gratuito llega a 365 días.
-  const dias = { '1D': 1, '3D': 3, '1S': 7, '1M': 30, '3M': 90, '6M': 180, '1A': 365, '5A': 365 }[rango];
-  const clave = `cg:grafico:${ins.idFuente}:${dias}`;
-  const ttl = dias <= 1 ? 10 * 60_000 : dias <= 7 ? 30 * 60_000 : dias <= 90 ? 3 * 3600_000 : 12 * 3600_000;
-  let c = await cacheLeer<[number, number][]>(clave);
-  if (!c || Date.now() - c.actualizado > ttl) {
-    try {
-      const r = await traer(`${URL_CG}/coins/${ins.idFuente}/market_chart?vs_currency=usd&days=${dias}`);
-      if (!r.ok) throw new Error(`CoinGecko ${r.status}`);
-      const j = (await r.json()) as { prices?: [number, number][] };
-      if (!j.prices?.length) throw new Error('CoinGecko sin datos');
-      await cacheGuardar(clave, j.prices);
-      c = { datos: j.prices, actualizado: Date.now() };
-    } catch (e) {
-      if (!c) throw e;
-    }
-  }
-  const serie: Punto[] = c.datos.map(([t, precio]) => ({ t, precio }));
-  return { velas: velasDeSerie(serie, rango, ahora, ins.decimales), nota: rango === '5A' ? 'Con el plan gratuito de CoinGecko solo hay datos del último año.' : undefined };
+  const largo = ['6M', '1A', '5A'].includes(rango);
+  const dias = await diasBCE(largo).catch(() => diasBCE());
+  return { velas: velasDeSerie(serieBCE(dias, ins.idFuente!), rango, ahora, ins.decimales), nota: 'Un cambio por día hábil: en rangos cortos hay pocas velas.' };
 }
 
-async function serieReal(ins: Instrumento, desde: number, hasta: number): Promise<Punto[]> {
-  if (ins.fuente === 'bce') {
-    const dias = await diasBCE(hasta - desde > 85 * 86400e3);
-    return serieBCE(dias, ins.idFuente!);
-  }
-  if (!configurado()) return [];
-  const r = await rpc<{ t: string; precio: number }[]>('fx_reales', { p_simbolo: ins.simbolo, p_desde: new Date(desde).toISOString(), p_hasta: new Date(hasta).toISOString() });
-  return r.map((x) => ({ t: Date.parse(x.t), precio: Number(x.precio) }));
+async function serieReal(ins: Instrumento, desde: number, hasta: number) {
+  const dias = await diasBCE(hasta - desde > 85 * 86400e3);
+  return serieBCE(dias, ins.idFuente!);
 }
 
 /** Primer momento en (desde, hasta] en que el precio cruza el nivel (órdenes condicionales y stops). */
@@ -243,18 +131,13 @@ export async function siguientePrecio(sim: string, desde: number, hasta: number)
     const ap = proximaApertura(ins, desde);
     return ap !== null && ap <= hasta ? cotizacion(sim, ap) : null;
   }
-  if (ins.fuente === 'bce') {
-    const dias = await diasBCE();
-    const p = primeroTras(serieBCE(dias, ins.idFuente!), desde, hasta);
-    return p ? cotizBCE(ins, dias, p.t) : null;
-  }
-  const q = await cotizar(sim, hasta);
-  return q && q.abierto && q.t > desde ? q : null;
+  const dias = await diasBCE();
+  const p = primeroTras(serieBCE(dias, ins.idFuente!), desde, hasta);
+  return p ? cotizBCE(ins, dias, p.t) : null;
 }
 
 /** Texto de procedencia de cada precio, para mostrar junto a él. */
 export const ORIGENES = {
   simulado: 'Simulado: precio generado por FintradeX, no es una cotización real.',
   real_diario: 'Real · cierre diario: cambio de referencia del Banco Central Europeo, publicado una vez al día.',
-  real_retrasado: 'Real · retrasado: precio de mercado de CoinGecko con unos minutos de retraso. Datos de CoinGecko.',
 } as const;

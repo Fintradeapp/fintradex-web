@@ -2,13 +2,13 @@
 // Las empresas e índices son FICTICIOS: sus precios los genera el simulador («Simulado»).
 // Las divisas, materias primas y criptomonedas con fuente 'simulado' usan nombres reales,
 // pero sus precios también los genera el simulador.
-// Los instrumentos con fuente 'bce' o 'coingecko' usan precios REALES:
-//  - 'bce': cambios de referencia del Banco Central Europeo (un dato al día: «cierre diario»).
-//  - 'coingecko': precio de mercado de CoinGecko, con unos minutos de retraso («retrasado»).
+// Los instrumentos con fuente 'bce' usan precios REALES: cambios de referencia del Banco Central Europeo
+// (un dato al día: «cierre diario»). Las criptomonedas con precio real se retiraron: el plan gratuito de
+// CoinGecko no permite uso comercial (ver docs/PRECIOS_REALES.md).
 
 export type Clase = 'accion' | 'indice' | 'divisa' | 'materia' | 'cripto';
 export type Sesion = 'eu' | 'us' | 'mx' | 'br' | 'ar' | 'au' | 'fx' | 'cripto' | 'bce';
-export type Fuente = 'simulado' | 'bce' | 'coingecko';
+export type Fuente = 'simulado' | 'bce';
 
 export interface Instrumento {
   simbolo: string;
@@ -21,7 +21,7 @@ export interface Instrumento {
   contado: boolean;      // se puede comprar al contado
   sesion: Sesion;
   fuente: Fuente;
-  /** Identificador en la fuente real: divisa del BCE o id de CoinGecko. */
+  /** Identificador en la fuente real: divisa del BCE. */
   idFuente?: string;
   base: number;          // precio de referencia de la simulación
   vol: number;           // volatilidad anual aproximada
@@ -43,10 +43,6 @@ const cri = (simbolo: string, nombre: string, base: number, vol: number, dec = 2
 const bce = (moneda: string, nombre: string, decimales: number, margen = 0.0333): Instrumento =>
   ({ fuente: 'bce', idFuente: moneda, simbolo: `EUR${moneda}.BCE`, nombre: `${nombre} · cambio del BCE`, mercado: 'Divisas (BCE, real)', clase: 'divisa', divisa: moneda, decimales, margen, contado: false, sesion: 'bce', base: 1, vol: 0,
      descripcion: `Cambio de referencia oficial del Banco Central Europeo: ${moneda} por 1 euro. Se publica una vez al día (días hábiles, hacia las 16:00 hora central europea).` });
-// Precio real de CoinGecko, en dólares.
-const cg = (id: string, simbolo: string, nombre: string, decimales: number): Instrumento =>
-  ({ fuente: 'coingecko', idFuente: id, simbolo: `${simbolo}USD.CG`, nombre: `${nombre} · precio real`, mercado: 'Criptomonedas (real)', clase: 'cripto', divisa: 'USD', decimales, margen: 0.5, contado: true, sesion: 'cripto', base: 1, vol: 0,
-     descripcion: `Precio de mercado de ${nombre} en dólares según CoinGecko (media de muchas plataformas), con unos minutos de retraso.` });
 
 export const INSTRUMENTOS: Instrumento[] = [
   // España (ficticias)
@@ -120,12 +116,6 @@ export const INSTRUMENTOS: Instrumento[] = [
   bce('AUD', 'Euro / Dólar australiano', 4, 0.05),
   bce('MXN', 'Euro / Peso mexicano', 4, 0.05),
   bce('BRL', 'Euro / Real brasileño', 4, 0.05),
-  // Criptomonedas con precio REAL (CoinGecko, retrasado)
-  cg('bitcoin', 'BTC', 'Bitcoin', 2),
-  cg('ethereum', 'ETH', 'Ethereum', 2),
-  cg('solana', 'SOL', 'Solana', 2),
-  cg('ripple', 'XRP', 'XRP', 4),
-  cg('binancecoin', 'BNB', 'BNB', 2),
 ];
 
 export const MAPA: Record<string, Instrumento> = Object.fromEntries(INSTRUMENTOS.map((i) => [i.simbolo, i]));

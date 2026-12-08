@@ -140,7 +140,7 @@ export function precioMedio(sim: string, tMs: number): number {
 }
 const redondear = (x: number, d: number) => Math.round(x * 10 ** d) / 10 ** d;
 
-export type Origen = 'simulado' | 'real_diario' | 'real_retrasado';
+export type Origen = 'simulado' | 'real_diario';
 export interface Cotizacion {
   simbolo: string; bid: number; ask: number; medio: number; abierto: boolean;
   /** Instante del precio (ms). En los precios reales, cuándo lo publicó la fuente. */
