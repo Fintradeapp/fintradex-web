@@ -42,7 +42,7 @@ export default function Confirmado() {
       <Mascota tam={90} animo={ok ? 'feliz' : 'pensando'} />
       {ok ? (
         <>
-          <h1 className="subtitulo mt-2">{r.estado === 'ok' && r.tipo === 'email_change' ? 'Tu nuevo correo está confirmado' : '¡Bienvenido a FintradeX! Tu cuenta está activada.'}</h1>
+          <h1 className="subtitulo mt-2">{r.estado === 'ok' && r.tipo === 'email_change' ? 'Tu nuevo correo está confirmado' : r.estado === 'ok' && r.tipo === 'code' ? '¡Ya has entrado en FintradeX!' : '¡Bienvenido a FintradeX! Tu cuenta está activada.'}</h1>
           <p className="mt-2 text-sm text-texto-2">Ya tienes tus 6.000 € virtuales para practicar.</p>
           <Link href="/simulador" className="boton-primario mt-4">Ir al simulador</Link>
         </>

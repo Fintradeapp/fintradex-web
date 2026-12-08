@@ -9,6 +9,7 @@ export default function Privacidad() {
       <h2>2. Qué datos tratamos</h2>
       <ul>
         <li>Cuenta: correo electrónico, nombre de usuario, nombre (opcional), país y contraseña (la guarda cifrada nuestro proveedor de autenticación; nosotros no la vemos).</li>
+        <li>Si entras con Google o Apple: recibimos de ese servicio tu correo electrónico, tu nombre (si lo comparte) y un identificador de cuenta, solo para crear tu cuenta y dejarte entrar. Con Apple puedes ocultar tu correo real. No les enviamos tu actividad en FintradeX.</li>
         <li>Actividad en el simulador: operaciones con dinero <strong>virtual</strong>, cartera, retos, contactos, listas de seguimiento, diario, mensajes en foros y notificaciones.</li>
         <li>Datos técnicos de seguridad: dirección IP, fecha y navegador de los accesos, que registran nuestros proveedores de alojamiento y autenticación.</li>
         <li><strong>No</strong> tratamos datos bancarios ni financieros reales ni pedimos credenciales de brokers.</li>

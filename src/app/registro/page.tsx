@@ -7,6 +7,24 @@ import { VERSION_LEGAL } from '@/lib/legal';
 import Consentimientos from '@/components/Consentimientos';
 import { Aviso } from '@/components/ui';
 import Mascota from '@/components/Mascota';
+import AccesoSocial from '@/components/AccesoSocial';
+
+function ReenviarAlta({ email }: { email: string }) {
+  const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  const reenviar = async () => {
+    setEnviando(true);
+    const { error } = await supabase().auth.resend({ type: 'signup', email, options: { emailRedirectTo: urlSitio('/auth/confirmado') } });
+    setEnviando(false);
+    setMsg(error ? { ok: false, t: errorAuth(error) } : { ok: true, t: 'Te hemos enviado otro correo de activación.' });
+  };
+  return (
+    <div className="mt-3 space-y-2">
+      <button type="button" className="boton" onClick={reenviar} disabled={enviando} data-testid="r-reenviar">{enviando ? 'Enviando…' : 'Reenviar el correo'}</button>
+      {msg && <Aviso tipo={msg.ok ? 'ok' : 'error'}>{msg.t}</Aviso>}
+    </div>
+  );
+}
 
 export default function Registro() {
   const [f, setF] = useState({ usuario: '', nombre: '', email: '', pais: 'España', pass: '', pass2: '' });
@@ -55,7 +73,8 @@ export default function Registro() {
       <Mascota tam={90} animo="feliz" />
       <h1 className="subtitulo mt-2">Revisa tu correo</h1>
       <p className="mt-2 text-sm">Te hemos enviado un correo a <strong>{f.email}</strong> con el enlace de activación de cuenta. Pulsa el enlace para activarla y después <Link href="/entrar" className="enlace">entra</Link>.</p>
-      <p className="mt-2 text-xs text-texto-2">Si no lo ves, mira en la carpeta de spam.</p>
+      <p className="mt-2 text-xs text-texto-2">Si no lo ves en unos minutos, mira en la carpeta de spam o pide otro.</p>
+      <ReenviarAlta email={f.email.trim()} />
     </div>
   );
 
@@ -73,6 +92,7 @@ export default function Registro() {
         <p className="mt-6 text-xs text-white/70">Dinero virtual. No se piden datos bancarios. Edad mínima: 14 años.</p>
       </section>
       <form onSubmit={enviar} className="tarjeta space-y-3" noValidate>
+        <AccesoSocial />
         <div>
           <label className="etiqueta" htmlFor="r-usuario">Nombre de usuario (público)</label>
           <input id="r-usuario" className="campo" value={f.usuario} onChange={set('usuario')} autoComplete="username" data-testid="r-usuario" />
