@@ -1,5 +1,5 @@
 Asuntos de los correos (Supabase → Authentication → Emails → Templates → Subject):
 
-Confirm signup:   Activa tu cuenta de FintradeX
-Reset password:   Cambia tu contraseña de FintradeX
-Change email:     Confirma tu nuevo correo en FintradeX
+Confirm signup:   Activa tu cuenta · FintradeX App
+Reset password:   Cambia tu contraseña · FintradeX App
+Change email:     Confirma tu nuevo correo · FintradeX App

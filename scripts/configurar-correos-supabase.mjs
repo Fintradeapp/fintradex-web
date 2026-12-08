@@ -12,11 +12,11 @@ const leer = (f) => readFileSync(new URL(`../supabase/emails/${f}`, import.meta.
 const cuerpo = {
   site_url: SITIO,
   uri_allow_list: [`${SITIO}/**`, 'http://localhost:3000/**'].join(','),
-  mailer_subjects_confirmation: 'Activa tu cuenta de FintradeX',
+  mailer_subjects_confirmation: 'Activa tu cuenta · FintradeX App',
   mailer_templates_confirmation_content: leer('confirmacion.html'),
-  mailer_subjects_recovery: 'Cambia tu contraseña de FintradeX',
+  mailer_subjects_recovery: 'Cambia tu contraseña · FintradeX App',
   mailer_templates_recovery_content: leer('recuperar.html'),
-  mailer_subjects_email_change: 'Confirma tu nuevo correo en FintradeX',
+  mailer_subjects_email_change: 'Confirma tu nuevo correo · FintradeX App',
   mailer_templates_email_change_content: leer('cambio-email.html'),
 };
 
@@ -32,5 +32,5 @@ console.log('Configuración aplicada:');
 console.log('  site_url        =', c.site_url);
 console.log('  uri_allow_list  =', c.uri_allow_list);
 console.log('  asunto alta     =', c.mailer_subjects_confirmation);
-console.log('  plantilla alta  =', (c.mailer_templates_confirmation_content ?? '').includes('logo-fintradex.png') ? 'FintradeX con logo' : 'otra');
+console.log('  plantilla alta  =', (c.mailer_templates_confirmation_content ?? '').includes('logo-libro.png') ? 'FintradeX con logo' : 'otra');
 console.log('  SMTP propio     =', c.smtp_host ? `${c.smtp_host} (${c.smtp_sender_name ?? 'sin nombre'} <${c.smtp_admin_email ?? ''}>)` : 'no (se envía desde Supabase)');

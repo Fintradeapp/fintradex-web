@@ -1,5 +1,7 @@
 # Correos de FintradeX (alta, contraseña y cambio de email)
 
+Diseño minimalista: fondo blanco, logo, «FintradeX App», un solo botón y un recuadro de ayuda («¿No te aclaras? Vuelve a la web, pulsa Entrar y escribe tu correo y tu contraseña»). Vista previa: `supabase/emails/vista-previa-confirmacion.png`.
+
 Los correos de la cuenta los envía **Supabase Auth**. Para que salgan con la marca FintradeX y funcionen bien hay que configurar 3 cosas en Supabase. Este repositorio trae todo lo necesario:
 
 | Archivo | Para qué |
@@ -8,7 +10,8 @@ Los correos de la cuenta los envía **Supabase Auth**. Para que salgan con la ma
 | `supabase/emails/recuperar.html` | Correo para cambiar la contraseña |
 | `supabase/emails/cambio-email.html` | Correo para confirmar un correo nuevo |
 | `supabase/emails/ASUNTOS.txt` | Asuntos de los tres correos |
-| `public/email/logo-fintradex.png` | Logo que se muestra en los correos (se publica en `https://fintradex-web.vercel.app/email/logo-fintradex.png`) |
+| `public/email/logo-libro.png` | Logo que se muestra en los correos (se publica en `https://fintradex-web.vercel.app/email/logo-libro.png`) |
+| `scripts/generar-correos.mjs` | Vuelve a generar los tres HTML con el mismo diseño (`node scripts/generar-correos.mjs`) |
 | `scripts/configurar-correos-supabase.mjs` | Aplica los pasos 1 y 2 automáticamente con un token de Supabase |
 
 ## Paso 1 · Direcciones (imprescindible)
@@ -65,6 +68,6 @@ La contraseña SMTP se escribe solo en Supabase. No la pongas en el código ni l
 1. Regístrate en `https://fintradex-web.vercel.app/registro` con un correo que no esté ya registrado.
 2. Comprueba el correo que llega:
    - el remitente es FintradeX (tras el paso 3);
-   - lleva el logo;
+   - lleva el logo y el nombre «FintradeX App»;
    - el botón «Activar mi cuenta» lleva a `fintradex-web.vercel.app/auth/confirmado` y muestra «¡Bienvenido a FintradeX!».
 3. Si ves «El enlace ha caducado o ya se usó», entra con tu contraseña o pide un correo nuevo desde esa misma página.
