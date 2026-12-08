@@ -16,7 +16,7 @@ export default function Cookies() {
         <li>tu navegador se conecta con TradingView, que recibe tu dirección IP y puede guardar sus propias cookies o datos según su <a href="https://www.tradingview.com/privacy-policy/" target="_blank" rel="noopener noreferrer">política de privacidad</a> y su <a href="https://www.tradingview.com/cookies-policy/" target="_blank" rel="noopener noreferrer">política de cookies</a>.</li>
       </ul>
       <p>Puedes retirar el permiso con «Desactivar TradingView en este navegador». Las cookies que ya haya guardado TradingView se borran desde la configuración de tu navegador.</p>
-      <p>El Radar guarda en este navegador, sin cookies, tus preferencias de alertas, la hora de tu última visita a las alertas y, si lo eliges, que no quieres ver las imágenes de las fuentes (clave <code>fintradex.radar.imagenes</code>). Las imágenes de las noticias se cargan desde los servidores de cada fuente, que pueden aplicar sus propias políticas.</p>
+      <p>El Radar guarda en este navegador, sin cookies, tus preferencias de alertas y la hora de tu última visita a las alertas. El Radar no carga imágenes ni otros contenidos de los servidores de los medios.</p>
       <p>El almacenamiento técnico anterior es necesario para prestar el servicio que pides y está exento de consentimiento (art. 22.2 LSSI). Si en el futuro añadimos analítica, te pediremos permiso antes y podrás rechazarla con la misma facilidad.</p>
     </PaginaLegal>
   );

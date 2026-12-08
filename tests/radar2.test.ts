@@ -75,3 +75,19 @@ describe('catálogo de fuentes', () => {
     }
   });
 });
+
+describe('medios: solo titular, fuente, hora y enlace', () => {
+  test('soloLoPermitido quita extracto, imagen y traducción de los medios y conserva los de fuentes oficiales', async () => {
+    const { soloLoPermitido } = await import('@/lib/servidor/radar');
+    const base = { id: 'x', titular: 'T', enlace: 'https://www.cnbc.com/a', fecha: '2026-12-07T10:00:00Z', resumen: 'Extracto del medio', imagen: 'https://img/a.jpg', traduccion: { titular: 't', resumen: 'r' } };
+    const medio = soloLoPermitido({ ...base, fuente: { id: 'cnbc_top', nombre: 'CNBC', oficial: false } } as never);
+    expect(medio.resumen).toBe('');
+    expect(medio.traduccion).toBeNull();
+    expect('imagen' in medio).toBe(false);
+    expect(medio.titular).toBe('T');
+    const oficial = soloLoPermitido({ ...base, fuente: { id: 'bce', nombre: 'BCE', oficial: true } } as never);
+    expect(oficial.resumen).toBe('Extracto del medio');
+    expect(oficial.traduccion).toEqual({ titular: 't', resumen: 'r' });
+    expect('imagen' in oficial).toBe(false);
+  });
+});

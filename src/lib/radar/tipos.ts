@@ -17,11 +17,9 @@ export interface Noticia {
   /** Sección del Radar (Bolsa, Economía, Forex…), estimada con reglas. */
   seccion: Seccion;
   idioma: 'es' | 'en';
-  /** Imagen que la fuente incluye en su canal RSS (se enlaza, no se copia). */
-  imagen: string;
   /** Primera vez que el servidor de FintradeX leyó la noticia en la fuente (ISO). Nunca se modifica. Null si no se pudo guardar. */
   recibida: string | null;
-  /** Traducción automática fiel al español (solo si la fuente está en inglés y la IA está activada). */
+  /** Traducción automática fiel al español (solo fuentes oficiales en inglés y con la IA activada). */
   traduccion?: { titular: string; resumen: string } | null;
   /** Otras fuentes que informan del mismo acontecimiento (cada una con su enlace). */
   tambien?: { fuente: string; enlace: string; fecha: string }[];

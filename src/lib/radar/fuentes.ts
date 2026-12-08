@@ -22,13 +22,17 @@ export interface FuenteNoticias {
   /** Dominios válidos para los enlaces: una noticia cuyo enlace no es de la fuente no se publica. */
   dominios: string[];
   /** Mostrar la imagen que la propia fuente incluye en su canal RSS (enlazada, no copiada). */
-  imagenes: boolean;
   /** Filtra elementos que no aportan (p. ej. warrants vencidos). */
   descartar?: RegExp;
 }
 
-const oficial = (f: Omit<FuenteNoticias, 'cadaMinutos' | 'imagenes'>): FuenteNoticias => ({ ...f, cadaMinutos: 10, imagenes: false });
-const medio = (f: Omit<FuenteNoticias, 'cadaMinutos' | 'tipo' | 'imagenes'> & { imagenes?: boolean }): FuenteNoticias => ({ imagenes: true, ...f, tipo: 'medio', cadaMinutos: 2 });
+const oficial = (f: Omit<FuenteNoticias, 'cadaMinutos'>): FuenteNoticias => ({ ...f, cadaMinutos: 10 });
+/*
+ * Medios de comunicación: por prudencia legal (derecho de los editores de prensa, art. 15 de la Directiva (UE) 2019/790,
+ * derechos de autor de textos y fotografías) de los medios solo se muestran el titular, la fuente, la hora y el enlace.
+ * Nunca su extracto, su imagen ni una traducción. Las fuentes oficiales sí conservan su resumen.
+ */
+const medio = (f: Omit<FuenteNoticias, 'cadaMinutos' | 'tipo'>): FuenteNoticias => ({ ...f, tipo: 'medio', cadaMinutos: 2 });
 const cnbc = (id: string, nombre: string, canal: string, seccion: Seccion) => medio({ id, nombre: `CNBC · ${nombre}`, organismo: 'CNBC', url: `https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=${canal}`, web: 'https://www.cnbc.com/', region: 'us', idioma: 'en', seccion, dominios: ['cnbc.com'] });
 const mw = (canal: string, nombre: string, seccion: Seccion) => medio({ id: `mw_${canal}`, nombre: `MarketWatch · ${nombre}`, organismo: 'MarketWatch', url: `https://feeds.content.dowjones.io/public/rss/mw_${canal}`, web: 'https://www.marketwatch.com/', region: 'us', idioma: 'en', seccion, dominios: ['marketwatch.com'] });
 const bbg = (canal: string, nombre: string, seccion: Seccion) => medio({ id: `bloomberg_${canal}`, nombre: `Bloomberg · ${nombre}`, organismo: 'Bloomberg', url: `https://feeds.bloomberg.com/${canal}/news.rss`, web: 'https://www.bloomberg.com/', region: 'global', idioma: 'en', seccion, dominios: ['bloomberg.com'] });

@@ -68,7 +68,8 @@ export async function leerFuente(f: FuenteNoticias, ahora = Date.now()): Promise
     if (t > ahora + 5 * 60_000) continue; // fechas futuras: no son noticias publicadas
     if (ahora - t > dias * 86_400_000) continue;
     if (f.descartar?.test(`${e.titulo} ${e.descripcion}`)) continue;
-    let resumen = extracto(e.descripcion, e.titulo);
+    const texto = extracto(e.descripcion, e.titulo); // solo para clasificar; de los medios no se muestra
+    let resumen = f.tipo === 'medio' ? '' : texto;
     let titular = e.titulo;
     if (f.tipo === 'emisores') {
       // CNMV: el título es solo la empresa; el tipo de comunicación va en la descripción («14:31 07/12/2026 Otra información relevante …»).
@@ -80,8 +81,8 @@ export async function leerFuente(f: FuenteNoticias, ahora = Date.now()): Promise
       titular, fuente: { id: f.id, nombre: f.organismo, oficial: f.tipo !== 'medio' }, enlace: e.enlace,
       fecha: new Date(t).toISOString(), fechaOriginal: e.fecha,
       estado: ahora - t <= HORAS_RECIENTE * 3_600_000 ? 'retrasada' : 'historica',
-      seccion: seccionDe(titular, resumen, f), idioma: f.idioma, imagen: f.imagenes ? e.imagen : '', recibida: null,
-      resumen, ...clasificar(f.tipo === 'emisores' ? e.titulo : titular, resumen, f),
+      seccion: seccionDe(titular, texto, f), idioma: f.idioma, recibida: null,
+      resumen, ...clasificar(f.tipo === 'emisores' ? e.titulo : titular, texto, f),
     });
   }
   return lista;
@@ -104,6 +105,15 @@ async function consultarFuentes(fuentes: FuenteNoticias[], ahora: number) {
   return { noticias, estados };
 }
 
+/**
+ * De los medios solo se publica titular, fuente, hora y enlace (sin extracto, imagen ni traducción),
+ * aunque la base de datos guarde datos anteriores a esta regla.
+ */
+export function soloLoPermitido(n: Noticia & { imagen?: unknown }): Noticia {
+  const { imagen: _imagen, ...resto } = n; // eslint-disable-line @typescript-eslint/no-unused-vars
+  return n.fuente.oficial ? resto : { ...resto, resumen: '', traduccion: null };
+}
+
 /** Quita repetidos: la misma noticia en dos canales de una fuente (mismo enlace) y el mismo acontecimiento en varias fuentes. */
 export function prepararLista(lista: Noticia[], ahora = Date.now()): Noticia[] {
   const limpio = (u: string) => u.replace(/[?#].*$/, '').replace(/\/$/, '').toLowerCase();
@@ -112,7 +122,7 @@ export function prepararLista(lista: Noticia[], ahora = Date.now()): Noticia[] {
     const dias = n.fuente.oficial ? DIAS_OFICIALES : DIAS_MEDIOS;
     if (ahora - Date.parse(n.fecha) > dias * 86_400_000) continue;
     const k = limpio(n.enlace);
-    if (!porEnlace.has(k)) porEnlace.set(k, n);
+    if (!porEnlace.has(k)) porEnlace.set(k, soloLoPermitido(n));
   }
   return agrupar([...porEnlace.values()]).map((n) => ({ ...n, estado: ahora - Date.parse(n.fecha) <= HORAS_RECIENTE * 3_600_000 ? 'retrasada' : 'historica' }));
 }

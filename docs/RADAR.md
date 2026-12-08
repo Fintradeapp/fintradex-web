@@ -20,14 +20,20 @@ Lo que cambia respecto a la versión mínima (las secciones siguientes describen
 - **Historial en la base de datos** (`supabase/007_radar.sql`): cada noticia se guarda la primera vez que se lee. Así hay **hora de publicación** (la de la fuente, que no se modifica) y **hora de recepción en Radar**, y si una fuente falla se siguen viendo sus últimas noticias con su fecha real.
 - **Verificación**: solo se publica una noticia con titular, fecha válida (no futura) y enlace al dominio de la propia fuente. Los medios se muestran hasta 7 días; las fuentes oficiales, 30.
 - **Duplicados**: el mismo enlace en dos canales se muestra una vez; si varias fuentes cuentan lo mismo (titulares muy parecidos, menos de 12 h de diferencia), se muestra la primera publicada con «También informan: …» y el enlace de cada una.
-- **Imágenes**: solo la que la propia fuente incluye en su canal RSS, enlazada (no se copia), con el crédito de la fuente. Si no hay, la noticia se muestra sin imagen. No se generan imágenes. Se pueden ocultar al final del Radar. Para desactivarlas en una fuente, `imagenes: false` en su entrada.
-- **Extracto**: como mucho 300 caracteres del resumen que publica la fuente; nunca el artículo completo.
-- **IA (opcional)**: si el servidor tiene `ANTHROPIC_API_KEY`, traduce al español los titulares y extractos en inglés, con instrucciones de fidelidad, y descarta la traducción si las cifras no coinciden con el original. Siempre se puede ver el original. Sin clave, las noticias en inglés se muestran en inglés con la marca «EN». La IA no crea noticias, ni resúmenes nuevos, ni imágenes.
+- **Medios de comunicación: solo titular, fuente, hora y enlace.** No se muestra su extracto, ni su imagen, ni una traducción, y el navegador no carga nada de sus servidores. Su descripción del RSS solo se usa internamente para asignar la categoría y no se guarda para mostrarla.
+- **Fuentes oficiales**: además del titular, un extracto de como mucho 300 caracteres del resumen que publican; nunca el documento completo.
+- **IA (opcional)**: si el servidor tiene `ANTHROPIC_API_KEY`, traduce al español **solo las noticias de fuentes oficiales** en inglés, con instrucciones de fidelidad, y descarta la traducción si las cifras no coinciden con el original. Siempre se puede ver el original. Los titulares de medios en inglés se muestran tal cual, con la marca «EN». La IA no crea noticias, ni resúmenes nuevos, ni imágenes.
 - **Fuentes caídas**: se anotan en los registros del servidor (`[radar] la fuente … no está disponible`) y en la pestaña Fuentes, con la última vez que respondieron. Nunca se sustituyen por otro contenido.
 
 ### Licencias y uso de los canales RSS
 
-Radar muestra lo que cada fuente publica en su canal RSS público para que se enlace (titular, extracto breve, imagen y enlace). **Antes de un uso comercial, revisa las condiciones de cada medio**: varios limitan sus RSS al uso personal o no comercial. Cada fuente se puede quitar de la lista o dejar sin imágenes sin tocar el resto.
+Criterio prudente aplicado (no es asesoramiento jurídico; confírmalo con un abogado de propiedad intelectual):
+
+- **Enlazar** a contenido de libre acceso no infringe derechos (TJUE, asunto Svensson, C-466/12).
+- **Medios**: el derecho de los editores de prensa (art. 15 de la Directiva (UE) 2019/790, incorporado en España en 2021) solo deja libres las palabras sueltas y los extractos muy breves. Por eso de los medios solo se muestra el titular con su fuente y su enlace. Sin extractos ni fotos (que tienen derechos de autor propios) ni traducciones (que son una transformación de la obra).
+- **Fuentes oficiales** (bancos centrales, organismos estadísticos y supervisores): publican sus notas para difundirlas; se citan con la fuente y el enlace.
+- **Condiciones de cada RSS**: varios medios limitan sus canales al uso personal o no comercial. Antes de un uso comercial de FintradeX, revísalas o pide permiso por escrito; cualquier fuente se puede quitar de `src/lib/radar/fuentes.ts` sin tocar el resto. Para mostrar extractos o imágenes de medios hace falta una licencia (Reuters Connect, AP Media API o una API de noticias que incluya esos derechos).
+- Proyectos que ya tenían el Radar: ejecutar `supabase/008_radar_medios.sql`, que borra los extractos, imágenes y traducciones de medios ya guardados.
 
 ## 1. Versión mínima viable
 

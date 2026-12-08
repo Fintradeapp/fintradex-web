@@ -23,7 +23,6 @@ const TIPOS_ALERTA: [TipoAlerta, string, string][] = [
 ];
 const CLAVE_PREF = 'fintradex.radar.alertas';
 const CLAVE_VISTO = 'fintradex.radar.visto';
-const CLAVE_IMAGENES = 'fintradex.radar.imagenes';
 const ZONA = 'Europe/Madrid';
 
 const horaMadrid = (iso: string, conHora = true) => new Date(iso).toLocaleString('es-ES', {
@@ -133,37 +132,21 @@ function EstadoConexion({ r, ahora, irAFuentes }: { r: ReturnType<typeof useRada
   );
 }
 
-function Imagen({ n, grande = false }: { n: Noticia; grande?: boolean }) {
-  const [fallo, setFallo] = useState(false);
-  const sinImagenes = useAlmacen(CLAVE_IMAGENES) === 'no';
-  if (!n.imagen || fallo || sinImagenes) return null;
-  return (
-    <div className={`relative overflow-hidden bg-niebla ${grande ? 'aspect-[16/9] lg:aspect-auto lg:h-full lg:min-h-80' : 'aspect-[16/9]'}`}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- imagen de la propia fuente, enlazada (no se copia a nuestro servidor) */}
-      <img src={n.imagen} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFallo(true)}
-        className="h-full w-full object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.02]" />
-      <span className="absolute bottom-2 left-2 rounded bg-marino/70 px-1.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-sm">Imagen: {n.fuente.nombre}</span>
-    </div>
-  );
-}
-
 function Tarjeta({ n, ahora, nueva, destacada = false, traduccionActiva }: { n: Noticia; ahora: number; nueva?: boolean; destacada?: boolean; traduccionActiva?: boolean }) {
   const [original, setOriginal] = useState(false);
   const traducida = Boolean(n.traduccion) && !original;
   const titular = traducida ? n.traduccion!.titular : n.titular;
   const resumen = traducida ? n.traduccion!.resumen : n.resumen;
   const reciente = ahora - Date.parse(n.fecha) <= MIN_NUEVA * 60_000;
-  const conImagen = Boolean(n.imagen);
   return (
     <article data-testid="noticia"
-      className={`group flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-linea/70 transition-shadow duration-300 hover:shadow-[0_8px_30px_rgba(11,31,58,0.08)] ${nueva ? 'motion-safe:animate-[aparece_0.6s_ease-out] ring-oro/70' : ''} ${destacada && conImagen ? 'lg:col-span-full lg:grid lg:grid-cols-5' : ''} ${destacada && !conImagen ? 'sm:col-span-full' : ''}`}>
-      <div className={destacada && conImagen ? 'lg:col-span-3' : ''}><Imagen n={n} grande={destacada} /></div>
-      <div className={`flex flex-1 flex-col p-5 sm:p-6 ${destacada && conImagen ? 'lg:col-span-2 lg:justify-center lg:p-10' : ''}`}>
+      className={`group flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-linea/70 transition-shadow duration-300 hover:shadow-[0_8px_30px_rgba(11,31,58,0.08)] ${nueva ? 'motion-safe:animate-[aparece_0.6s_ease-out] ring-oro/70' : ''} ${destacada ? 'sm:col-span-full' : ''}`}>
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold uppercase tracking-[0.12em]">
           <span className="text-oro-oscuro">{NOMBRE_SECCION[n.seccion]}</span>
           {reciente && <span className="inline-flex items-center gap-1.5 text-marino"><span className="h-1.5 w-1.5 rounded-full bg-oro" />Reciente</span>}
           {n.fuente.oficial && <span className="text-texto-2">Fuente oficial</span>}
-          {n.idioma === 'en' && !n.traduccion && <span className="text-texto-2" title={traduccionActiva ? 'En inglés. La traducción automática estará disponible en unos minutos.' : 'Noticia en inglés, tal como la publica la fuente.'}>EN</span>}
+          {n.idioma === 'en' && !n.traduccion && <span className="text-texto-2" title={traduccionActiva && n.fuente.oficial ? 'En inglés. La traducción automática estará disponible en unos minutos.' : 'Noticia en inglés, tal como la publica la fuente.'}>EN</span>}
         </div>
         <h3 className={`font-semibold leading-snug tracking-tight text-marino ${destacada ? 'text-2xl sm:text-3xl' : 'text-lg'}`}>
           <a href={n.enlace} target="_blank" rel="noopener noreferrer" className="hover:underline hover:decoration-oro hover:decoration-2 hover:underline-offset-4">{titular}</a>
@@ -195,19 +178,6 @@ function Tarjeta({ n, ahora, nueva, destacada = false, traduccionActiva }: { n: 
         </div>
       </div>
     </article>
-  );
-}
-
-/** Las imágenes se cargan desde el servidor de cada fuente (que recibe la dirección IP). Se pueden ocultar. */
-function BotonImagenes() {
-  const v = useAlmacen(CLAVE_IMAGENES);
-  if (v === SIN_NAVEGADOR) return null;
-  const ocultas = v === 'no';
-  return (
-    <button className="mt-2 underline decoration-linea underline-offset-4 hover:text-marino" data-testid="alternar-imagenes"
-      onClick={() => { if (ocultas) localStorage.removeItem(CLAVE_IMAGENES); else localStorage.setItem(CLAVE_IMAGENES, 'no'); avisar(); }}>
-      {ocultas ? 'Mostrar las imágenes de las fuentes' : 'Ocultar las imágenes de las fuentes (se cargan desde sus servidores)'}
-    </button>
   );
 }
 
@@ -245,10 +215,9 @@ function Noticias({ r, ahora }: { r: ReturnType<typeof useRadar>; ahora: number 
       )}
       {lista.length > max && <div className="mt-10 text-center"><button className="rounded-full px-5 py-2.5 text-sm font-semibold text-marino ring-1 ring-linea transition hover:ring-marino" onClick={() => setMax(max + 24)}>Ver más noticias</button></div>}
       <p className="mx-auto mt-14 max-w-3xl text-center text-xs leading-relaxed text-texto-2" data-testid="radar-nota">
-        Radar muestra el titular, un extracto breve y el enlace a cada noticia, tal como los publica su fuente en su canal RSS, y una imagen solo si la fuente la incluye en ese canal.
-        Nunca crea noticias. La categoría la asigna un sistema automático de palabras clave{datos.traduccion ? '; la traducción al español la hace una IA a partir del texto original, que siempre puedes consultar' : ''}.
+        De los medios de comunicación, Radar muestra solo el titular, la fuente, la hora y el enlace a la noticia en su web, sin copiar su texto ni sus imágenes.
+        De las fuentes oficiales muestra además un resumen breve tal como lo publican. Nunca crea noticias. La categoría la asigna un sistema automático de palabras clave{datos.traduccion ? '; la traducción al español de las fuentes oficiales la hace una IA a partir del texto original, que siempre puedes consultar' : ''}.
         La hora de publicación es la de la fuente; la de recepción, la primera vez que Radar la leyó. No es asesoramiento financiero.
-        <br /><BotonImagenes />
       </p>
     </div>
   );
