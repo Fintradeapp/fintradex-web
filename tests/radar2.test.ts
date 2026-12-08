@@ -100,9 +100,18 @@ describe('medios: solo titular, fuente, hora y enlace', () => {
     expect(medio.traduccion).toBeNull();
     expect('imagen' in medio).toBe(false);
     expect(medio.titular).toBe('T');
-    const oficial = soloLoPermitido({ ...base, fuente: { id: 'bce', nombre: 'BCE', oficial: true } } as never);
+    const oficial = soloLoPermitido({ ...base, fuente: { id: 'fed', nombre: 'Fed', oficial: true } } as never);
     expect(oficial.resumen).toBe('Extracto del medio');
     expect(oficial.traduccion).toEqual({ titular: 't', resumen: 'r' });
     expect('imagen' in oficial).toBe(false);
+  });
+});
+
+describe('traducción solo de fuentes de dominio público', () => {
+  test('quita la traducción de fuentes oficiales que exigen reproducción fiel', async () => {
+    const { soloLoPermitido } = await import('@/lib/servidor/radar');
+    const base = { id: 'x', titular: 'T', enlace: 'https://x', fecha: '2026-12-07T10:00:00Z', resumen: 'r', traduccion: { titular: 't', resumen: 'r' } };
+    expect(soloLoPermitido({ ...base, fuente: { id: 'bce', nombre: 'BCE', oficial: true } } as never).traduccion).toBeNull();
+    expect(soloLoPermitido({ ...base, fuente: { id: 'fed', nombre: 'Fed', oficial: true } } as never).traduccion).toEqual({ titular: 't', resumen: 'r' });
   });
 });

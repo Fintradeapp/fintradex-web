@@ -2,7 +2,7 @@ import 'server-only';
 // Radar de noticias: consulta las fuentes (oficiales y medios), guarda cada noticia con su hora de recepción y las sirve de la más reciente a la más antigua.
 import { createHash } from 'node:crypto';
 import { after } from 'next/server';
-import { FUENTES_NOTICIAS, FUENTES_CALENDARIO, type FuenteNoticias } from '@/lib/radar/fuentes';
+import { FUENTES_NOTICIAS, FUENTES_CALENDARIO, TRADUCIBLES, type FuenteNoticias } from '@/lib/radar/fuentes';
 import { seccionDe, agrupar } from '@/lib/radar/secciones';
 import { rpc } from './db';
 import { iaDisponible, traducirNoticias } from './ia';
@@ -113,7 +113,8 @@ const ACTIVAS = new Set(FUENTES_NOTICIAS.map((f) => f.id));
 
 export function soloLoPermitido(n: Noticia & { imagen?: unknown }): Noticia {
   const { imagen: _imagen, ...resto } = n; // eslint-disable-line @typescript-eslint/no-unused-vars
-  return n.fuente.oficial ? resto : { ...resto, resumen: '', traduccion: null };
+  if (!n.fuente.oficial) return { ...resto, resumen: '', traduccion: null };
+  return TRADUCIBLES.has(n.fuente.id) ? resto : { ...resto, traduccion: null };
 }
 
 /** Quita repetidos: la misma noticia en dos canales de una fuente (mismo enlace) y el mismo acontecimiento en varias fuentes. */
@@ -189,7 +190,7 @@ export async function noticiasRadar(): Promise<RespuestaNoticias> {
 
 /** Traduce al español las noticias en inglés todavía sin traducir (como mucho 20 por ronda). */
 async function traducirPendientes() {
-  const pendientes = await rpc<{ id: string; titular: string; resumen: string }[]>('fx_radar_pendientes', { p_limite: 20 });
+  const pendientes = await rpc<{ id: string; titular: string; resumen: string }[]>('fx_radar_pendientes', { p_limite: 20, p_fuentes: [...TRADUCIBLES] });
   if (!pendientes.length) return;
   const hechas = await traducirNoticias(pendientes);
   if (hechas.length) await rpc('fx_radar_traducir', { p_items: hechas });

@@ -4,7 +4,7 @@ import { Aviso, Cargando } from '@/components/ui';
 import { EtiquetaTV, PermisoTV, RetirarTV, WidgetTV, useConsentimientoTV } from '@/components/TradingView';
 import { usarDatos } from '@/lib/cliente/usarDatos';
 import { api } from '@/lib/cliente/api';
-import { ALTERNATIVAS, FUENTES_CALENDARIO, FUENTES_NOTICIAS } from '@/lib/radar/fuentes';
+import { ALTERNATIVAS, FUENTES_CALENDARIO, FUENTES_NOTICIAS, TRADUCIBLES } from '@/lib/radar/fuentes';
 import {
   NOMBRE_SECCION,
   type Categoria, type EstadoFuente, type Evento, type Importancia, type Noticia, type RespuestaCalendario, type RespuestaNoticias, type Seccion,
@@ -146,7 +146,7 @@ function Tarjeta({ n, ahora, nueva, destacada = false, traduccionActiva }: { n: 
           <span className="text-oro-oscuro">{NOMBRE_SECCION[n.seccion]}</span>
           {reciente && <span className="inline-flex items-center gap-1.5 text-marino"><span className="h-1.5 w-1.5 rounded-full bg-oro" />Reciente</span>}
           {n.fuente.oficial && <span className="text-texto-2">Fuente oficial</span>}
-          {n.idioma === 'en' && !n.traduccion && <span className="text-texto-2" title={traduccionActiva && n.fuente.oficial ? 'En inglés. La traducción automática estará disponible en unos minutos.' : 'Noticia en inglés, tal como la publica la fuente.'}>EN</span>}
+          {n.idioma === 'en' && !n.traduccion && <span className="text-texto-2" title={traduccionActiva && TRADUCIBLES.has(n.fuente.id) ? 'En inglés. La traducción automática estará disponible en unos minutos.' : 'Noticia en inglés, tal como la publica la fuente.'}>EN</span>}
         </div>
         <h3 className={`font-semibold leading-snug tracking-tight text-marino ${destacada ? 'text-2xl sm:text-3xl' : 'text-lg'}`}>
           <a href={n.enlace} target="_blank" rel="noopener noreferrer" className="hover:underline hover:decoration-oro hover:decoration-2 hover:underline-offset-4">{titular}</a>
@@ -215,7 +215,7 @@ function Noticias({ r, ahora }: { r: ReturnType<typeof useRadar>; ahora: number 
       )}
       {lista.length > max && <div className="mt-10 text-center"><button className="rounded-full px-5 py-2.5 text-sm font-semibold text-marino ring-1 ring-linea transition hover:ring-marino" onClick={() => setMax(max + 24)}>Ver más noticias</button></div>}
       <p className="mx-auto mt-14 max-w-3xl text-center text-xs leading-relaxed text-texto-2" data-testid="radar-nota">
-        Radar muestra las notas que publican bancos centrales, supervisores y organismos oficiales: el titular, un resumen breve tal como lo publican y el enlace al original. Nunca crea noticias. La categoría la asigna un sistema automático de palabras clave{datos.traduccion ? '; la traducción al español la hace una IA a partir del texto original, que siempre puedes consultar' : ''}.
+        Radar muestra las notas que publican bancos centrales, supervisores y organismos oficiales: el titular, un resumen breve tal como lo publican y el enlace al original. Nunca crea noticias. La categoría la asigna un sistema automático de palabras clave{datos.traduccion ? '; las notas de la Reserva Federal, la SEC y la BEA (de dominio público) las traduce al español una IA a partir del texto original, que siempre puedes consultar; las demás se muestran en su idioma original' : ''}.
         La hora de publicación es la de la fuente; la de recepción, la primera vez que Radar la leyó. No es asesoramiento financiero.
       </p>
     </div>

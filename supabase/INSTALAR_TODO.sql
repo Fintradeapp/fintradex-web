@@ -1530,9 +1530,10 @@ create or replace function public.fx_radar_leer(p_desde timestamptz, p_limite in
 $$;
 
 -- Noticias en inglés de las últimas 48 horas todavía sin traducir.
-create or replace function public.fx_radar_pendientes(p_limite int) returns jsonb language sql stable as $$
+create or replace function public.fx_radar_pendientes(p_limite int, p_fuentes text[]) returns jsonb language sql stable as $$
   select coalesce(jsonb_agg(jsonb_build_object('id', id, 'titular', datos->>'titular', 'resumen', datos->>'resumen') order by publicada desc), '[]')
-  from (select * from fx.radar_noticias where traduccion is null and (datos->>'idioma') = 'en' and (datos->'fuente'->>'oficial') = 'true' and publicada > now() - interval '48 hours'
+  from (select * from fx.radar_noticias where traduccion is null and (datos->>'idioma') = 'en' and fuente = any(coalesce(p_fuentes, '{}'))
+        and publicada > now() - interval '48 hours'
         order by publicada desc limit least(greatest(p_limite, 1), 50)) x
 $$;
 
