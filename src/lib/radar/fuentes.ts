@@ -42,6 +42,7 @@ const ft = (canal: string, nombre: string, seccion: Seccion) => medio({ id: `ft_
  * Reuters y Associated Press no ofrecen un canal RSS público oficial: sus noticias se distribuyen con licencia
  * (Reuters Connect, AP Media API). Por eso no están en la lista; ver ALTERNATIVAS.
  */
+/** Fuentes que Radar consulta y muestra: solo organismos oficiales, que publican sus notas para su difusión. */
 export const FUENTES_NOTICIAS: FuenteNoticias[] = [
   oficial({ id: 'bce', nombre: 'BCE · Notas de prensa', organismo: 'Banco Central Europeo', url: 'https://www.ecb.europa.eu/rss/press.html', web: 'https://www.ecb.europa.eu/press/html/index.es.html', region: 'ue', idioma: 'en', seccion: 'bancos_centrales', dominios: ['ecb.europa.eu'], tipo: 'banco_central' }),
   oficial({ id: 'fed', nombre: 'Reserva Federal · Notas de prensa', organismo: 'Reserva Federal (EE. UU.)', url: 'https://www.federalreserve.gov/feeds/press_all.xml', web: 'https://www.federalreserve.gov/newsevents/pressreleases.htm', region: 'us', idioma: 'en', seccion: 'bancos_centrales', dominios: ['federalreserve.gov'], tipo: 'banco_central' }),
@@ -53,7 +54,14 @@ export const FUENTES_NOTICIAS: FuenteNoticias[] = [
   oficial({ id: 'cnmv', nombre: 'CNMV · Notas de prensa', organismo: 'Comisión Nacional del Mercado de Valores', url: 'https://www.cnmv.es/portal/RSS/RSS.asmx/GetDatos?iID=1', web: 'https://www.cnmv.es/portal/aldia/notas-prensa', region: 'es', idioma: 'es', seccion: 'bolsa', dominios: ['cnmv.es'], tipo: 'regulador' }),
   oficial({ id: 'cnmv_ip', nombre: 'CNMV · Información privilegiada', organismo: 'Emisores cotizados en España (vía CNMV)', url: 'https://www.cnmv.es/portal/informacion-privilegiada/RSS.asmx/GetNoticiasCNMV', web: 'https://www.cnmv.es/Portal/Informacion-privilegiada/AlDia-IP.aspx', region: 'es', idioma: 'es', seccion: 'empresas', dominios: ['cnmv.es'], tipo: 'emisores' }),
   oficial({ id: 'cnmv_oir', nombre: 'CNMV · Otra información relevante', organismo: 'Emisores cotizados en España (vía CNMV)', url: 'https://www.cnmv.es/portal/Otra-Informacion-Relevante/RSS.asmx/GetNoticiasCNMV', web: 'https://www.cnmv.es/Portal/Otra-Informacion-Relevante/AlDia-OIR.aspx', region: 'es', idioma: 'es', seccion: 'empresas', dominios: ['cnmv.es'], tipo: 'emisores', descartar: /warrant|knock-?out|certificad|turbo|bonus cap/i }),
-  // Medios de comunicación (canales RSS públicos)
+];
+
+/*
+ * Medios de comunicación: DESACTIVADOS. FintradeX tiene uso comercial y estos canales RSS no lo autorizan
+ * sin permiso (varios los limitan al uso personal o no comercial). Para activar uno, consigue antes su licencia
+ * o permiso por escrito y pásalo a FUENTES_NOTICIAS. Nunca se consultan ni se muestran mientras estén aquí.
+ */
+export const MEDIOS_SIN_LICENCIA: FuenteNoticias[] = [
   cnbc('cnbc_top', 'Última hora', '100003114', 'bolsa'),
   cnbc('cnbc_mercados', 'Mercados', '15839069', 'bolsa'),
   cnbc('cnbc_economia', 'Economía', '20910258', 'economia'),

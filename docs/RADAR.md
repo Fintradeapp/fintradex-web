@@ -15,7 +15,7 @@ Propuesta y manual del Radar de noticias económicas y financieras de FintradeX.
 Lo que cambia respecto a la versión mínima (las secciones siguientes describen la primera versión):
 
 - **Diseño** minimalista con la identidad de FintradeX (marino, blanco y oro): titular grande, mucho espacio en blanco, tarjetas limpias, una noticia destacada y filtros por categoría (**Todas, Última hora, Bolsa, Economía, Forex, Criptomonedas, Empresas, Materias primas, Bancos centrales, Tecnología**). Última hora = publicadas en las últimas 2 horas.
-- **Fuentes**: además de las oficiales, los canales RSS públicos de **CNBC, MarketWatch, Bloomberg, Financial Times, CoinDesk, Expansión y Cinco Días** (`src/lib/radar/fuentes.ts`). **Reuters y Associated Press no ofrecen RSS público**: necesitan licencia (Reuters Connect, AP Media API).
+- **Fuentes**: solo organismos oficiales. Los canales de **CNBC, MarketWatch, Bloomberg, Financial Times, CoinDesk, Expansión y Cinco Días** están preparados pero desactivados hasta tener licencia (ver «Licencias»). **Reuters y Associated Press no ofrecen RSS público**: necesitan licencia (Reuters Connect, AP Media API).
 - **Actualización automática**: el navegador pregunta cada minuto sin recargar la página. El servidor consulta cada medio como mucho cada 2 minutos y cada fuente oficial cada 10. Las noticias nuevas aparecen arriba con una animación suave. Indicador de conexión y hora de la última consulta.
 - **Historial en la base de datos** (`supabase/007_radar.sql`): cada noticia se guarda la primera vez que se lee. Así hay **hora de publicación** (la de la fuente, que no se modifica) y **hora de recepción en Radar**, y si una fuente falla se siguen viendo sus últimas noticias con su fecha real.
 - **Verificación**: solo se publica una noticia con titular, fecha válida (no futura) y enlace al dominio de la propia fuente. Los medios se muestran hasta 7 días; las fuentes oficiales, 30.
@@ -27,13 +27,12 @@ Lo que cambia respecto a la versión mínima (las secciones siguientes describen
 
 ### Licencias y uso de los canales RSS
 
-Criterio prudente aplicado (no es asesoramiento jurídico; confírmalo con un abogado de propiedad intelectual):
+Criterio aplicado (no es asesoramiento jurídico; confírmalo con un abogado de propiedad intelectual):
 
+- **FintradeX tiene uso comercial**, así que **los medios de comunicación están desactivados** (`MEDIOS_SIN_LICENCIA` en `src/lib/radar/fuentes.ts`): ni se consultan ni se muestran, y sus noticias guardadas se borraron (`supabase/009_radar_sin_medios.sql`). Sus RSS no autorizan el uso comercial sin permiso, y el derecho de los editores de prensa (art. 15 de la Directiva (UE) 2019/790, incorporado en España en 2021) protege sus publicaciones.
+- **Para activar un medio**: consigue antes su licencia o permiso por escrito (o contrata Reuters Connect, la AP Media API o una API de noticias con derechos de redistribución comercial) y pasa su entrada a `FUENTES_NOTICIAS`. Aun con medios activos, el código solo muestra su titular, fuente, hora y enlace, sin extracto, imagen ni traducción, salvo que la licencia permita más.
+- **Fuentes oficiales** (BCE, Reserva Federal, Banco de Inglaterra, Banco de España, BEA, SEC, ESMA, CNMV): publican sus notas para su difusión. Se citan con la fuente y el enlace. Conviene confirmar la política de reutilización de cada organismo: la del gobierno de EE. UU. es de dominio público, y la UE permite reutilizar, también con fines comerciales, citando la fuente.
 - **Enlazar** a contenido de libre acceso no infringe derechos (TJUE, asunto Svensson, C-466/12).
-- **Medios**: el derecho de los editores de prensa (art. 15 de la Directiva (UE) 2019/790, incorporado en España en 2021) solo deja libres las palabras sueltas y los extractos muy breves. Por eso de los medios solo se muestra el titular con su fuente y su enlace. Sin extractos ni fotos (que tienen derechos de autor propios) ni traducciones (que son una transformación de la obra).
-- **Fuentes oficiales** (bancos centrales, organismos estadísticos y supervisores): publican sus notas para difundirlas; se citan con la fuente y el enlace.
-- **Condiciones de cada RSS**: varios medios limitan sus canales al uso personal o no comercial. Antes de un uso comercial de FintradeX, revísalas o pide permiso por escrito; cualquier fuente se puede quitar de `src/lib/radar/fuentes.ts` sin tocar el resto. Para mostrar extractos o imágenes de medios hace falta una licencia (Reuters Connect, AP Media API o una API de noticias que incluya esos derechos).
-- Proyectos que ya tenían el Radar: ejecutar `supabase/008_radar_medios.sql`, que borra los extractos, imágenes y traducciones de medios ya guardados.
 
 ## 1. Versión mínima viable
 

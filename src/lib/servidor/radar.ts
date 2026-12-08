@@ -109,6 +109,8 @@ async function consultarFuentes(fuentes: FuenteNoticias[], ahora: number) {
  * De los medios solo se publica titular, fuente, hora y enlace (sin extracto, imagen ni traducción),
  * aunque la base de datos guarde datos anteriores a esta regla.
  */
+const ACTIVAS = new Set(FUENTES_NOTICIAS.map((f) => f.id));
+
 export function soloLoPermitido(n: Noticia & { imagen?: unknown }): Noticia {
   const { imagen: _imagen, ...resto } = n; // eslint-disable-line @typescript-eslint/no-unused-vars
   return n.fuente.oficial ? resto : { ...resto, resumen: '', traduccion: null };
@@ -122,6 +124,7 @@ export function prepararLista(lista: Noticia[], ahora = Date.now()): Noticia[] {
     const dias = n.fuente.oficial ? DIAS_OFICIALES : DIAS_MEDIOS;
     if (ahora - Date.parse(n.fecha) > dias * 86_400_000) continue;
     const k = limpio(n.enlace);
+    if (!ACTIVAS.has(n.fuente.id)) continue; // fuentes desactivadas (medios sin licencia): nunca se muestran
     if (!porEnlace.has(k)) porEnlace.set(k, soloLoPermitido(n));
   }
   return agrupar([...porEnlace.values()]).map((n) => ({ ...n, estado: ahora - Date.parse(n.fecha) <= HORAS_RECIENTE * 3_600_000 ? 'retrasada' : 'historica' }));

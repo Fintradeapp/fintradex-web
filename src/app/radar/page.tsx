@@ -215,8 +215,7 @@ function Noticias({ r, ahora }: { r: ReturnType<typeof useRadar>; ahora: number 
       )}
       {lista.length > max && <div className="mt-10 text-center"><button className="rounded-full px-5 py-2.5 text-sm font-semibold text-marino ring-1 ring-linea transition hover:ring-marino" onClick={() => setMax(max + 24)}>Ver más noticias</button></div>}
       <p className="mx-auto mt-14 max-w-3xl text-center text-xs leading-relaxed text-texto-2" data-testid="radar-nota">
-        De los medios de comunicación, Radar muestra solo el titular, la fuente, la hora y el enlace a la noticia en su web, sin copiar su texto ni sus imágenes.
-        De las fuentes oficiales muestra además un resumen breve tal como lo publican. Nunca crea noticias. La categoría la asigna un sistema automático de palabras clave{datos.traduccion ? '; la traducción al español de las fuentes oficiales la hace una IA a partir del texto original, que siempre puedes consultar' : ''}.
+        Radar muestra las notas que publican bancos centrales, supervisores y organismos oficiales: el titular, un resumen breve tal como lo publican y el enlace al original. Nunca crea noticias. La categoría la asigna un sistema automático de palabras clave{datos.traduccion ? '; la traducción al español la hace una IA a partir del texto original, que siempre puedes consultar' : ''}.
         La hora de publicación es la de la fuente; la de recepción, la primera vez que Radar la leyó. No es asesoramiento financiero.
       </p>
     </div>
@@ -348,7 +347,7 @@ function TablaEstado({ fuentes, titulo, urls }: { fuentes: EstadoFuente[] | unde
 function Fuentes({ n, c }: { n: RespuestaNoticias | null; c: RespuestaCalendario | null }) {
   return (
     <div>
-      <p className="mb-3 text-sm text-texto-2">Radar usa los canales RSS públicos de bancos centrales, organismos oficiales y medios financieros. Cada noticia enlaza al original. Si una fuente falla, se indica aquí y Radar sigue con las demás: nunca rellena huecos con noticias inventadas. Reuters y Associated Press no ofrecen canal RSS público; requieren licencia.</p>
+      <p className="mb-3 text-sm text-texto-2">Radar usa los canales RSS públicos de bancos centrales y organismos oficiales. Los medios de comunicación (Reuters, Bloomberg, CNBC, Expansión…) solo se añadirán con licencia o permiso del medio. Cada noticia enlaza al original. Si una fuente falla, se indica aquí y Radar sigue con las demás: nunca rellena huecos con noticias inventadas.</p>
       <TablaEstado titulo="Noticias" fuentes={n?.fuentes} urls={FUENTES_NOTICIAS.map((f) => ({ id: f.id, url: f.web, organismo: f.organismo }))} />
       <TablaEstado titulo="Calendario" fuentes={c?.fuentes} urls={FUENTES_CALENDARIO.map((f) => ({ id: f.id, url: f.url, organismo: f.organismo }))} />
       <h3 className="subtitulo mb-2">Comparativa de fuentes y costes</h3>

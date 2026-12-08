@@ -76,6 +76,21 @@ describe('catálogo de fuentes', () => {
   });
 });
 
+describe('medios desactivados', () => {
+  test('ningún medio de comunicación está entre las fuentes que se consultan', async () => {
+    const { MEDIOS_SIN_LICENCIA } = await import('@/lib/radar/fuentes');
+    expect(FUENTES_NOTICIAS.some((f) => f.tipo === 'medio')).toBe(false);
+    expect(MEDIOS_SIN_LICENCIA.length).toBeGreaterThan(0);
+  });
+  test('prepararLista descarta noticias guardadas de fuentes desactivadas', async () => {
+    const { prepararLista } = await import('@/lib/servidor/radar');
+    const ahora = Date.parse('2026-12-07T12:00:00Z');
+    const n = (id: string, oficial: boolean, enlace: string) => ({ id, titular: `Titular ${id}`, enlace, fecha: '2026-12-07T10:00:00Z', resumen: 'r', fuente: { id, nombre: id, oficial } });
+    const r = prepararLista([n('cnbc_top', false, 'https://www.cnbc.com/a'), n('bce', true, 'https://www.ecb.europa.eu/a')] as never, ahora);
+    expect(r.map((x) => x.fuente.id)).toEqual(['bce']);
+  });
+});
+
 describe('medios: solo titular, fuente, hora y enlace', () => {
   test('soloLoPermitido quita extracto, imagen y traducción de los medios y conserva los de fuentes oficiales', async () => {
     const { soloLoPermitido } = await import('@/lib/servidor/radar');
