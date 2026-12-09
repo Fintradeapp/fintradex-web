@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "radar:probar": "NODE_USE_ENV_PROXY=1 RADAR_RED=1 vitest run tests/radar.red.test.ts --silent=false"
+    "radar:probar": "NODE_USE_ENV_PROXY=1 RADAR_RED=1 vitest run tests/radar.red.test.ts --silent=false",
+    "materiales:importar": "node scripts/importar-materiales.mjs ../FINTRADEX"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",

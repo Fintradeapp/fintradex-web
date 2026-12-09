@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { Titulo, Aviso } from '@/components/ui';
+import { MATERIALES } from '@/lib/materiales';
 
 const LECCIONES: { t: string; p: string[] }[] = [
   { t: '1. Cómo funciona FintradeX', p: [
@@ -49,6 +50,25 @@ export default function Aprende() {
     <div className="mx-auto max-w-4xl space-y-4">
       <Titulo sub="Contenido educativo propio de FintradeX. No es asesoramiento financiero.">Aprende</Titulo>
       <Aviso>Operar con productos apalancados en la vida real implica un alto riesgo de perder dinero. Lo que practiques aquí no garantiza resultados reales.</Aviso>
+      <section aria-labelledby="materiales" className="space-y-3">
+        <h2 id="materiales" className="subtitulo">Materiales de formación</h2>
+        <div className="grid gap-3 sm:grid-cols-2" data-testid="materiales">
+          {MATERIALES.map((m) => (
+            <article key={m.id} className="flex flex-col rounded-xl border border-linea bg-white p-5 transition hover:border-oro hover:shadow-sm">
+              <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-oro-oscuro">{m.tipo}</p>
+              <h3 className="mt-1 text-lg font-bold text-marino">{m.titulo}</h3>
+              <p className="mt-2 flex-1 text-sm">{m.descripcion}</p>
+              <p className="mt-2 text-xs text-texto-2">{m.paginas}</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Link className="boton-primario" href={`/aprende/${m.id}`}>{m.id === 'prompts' ? 'Abrir la biblioteca' : 'Leer'}</Link>
+                <a className="boton" href={m.pdf} download>PDF</a>
+              </div>
+            </article>
+          ))}
+        </div>
+        <p className="text-xs text-texto-2">Orden recomendado: el ebook para la base, los casos prácticos para aplicarla, y el curso de Claude con la biblioteca de prompts para estudiar con ayuda de la IA. La rutina diaria que los une está en el capítulo 20 del curso.</p>
+      </section>
+      <h2 className="subtitulo pt-2">Guía rápida del simulador</h2>
       {LECCIONES.map((l) => (
         <details key={l.t} className="tarjeta" open={l.t.startsWith('1.')}>
           <summary className="cursor-pointer font-bold text-marino">{l.t}</summary>
