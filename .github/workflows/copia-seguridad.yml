@@ -1,0 +1,76 @@
+# Copia de seguridad semanal de la base de datos de FintradeX (Supabase).
+# El repositorio es PÚBLICO: la copia se cifra (AES-256) ANTES de guardarse y nunca se sube al código.
+# Se guarda 90 días como «artifact» de GitHub Actions. Sin la contraseña de cifrado nadie puede leerla.
+# Secretos necesarios (Settings › Secrets and variables › Actions):
+#   SUPABASE_DB_URL     cadena «Session pooler» de Supabase, con la contraseña de la base de datos
+#   BACKUP_PASSPHRASE   contraseña larga para cifrar la copia (guárdala también en tu gestor de contraseñas)
+name: Copia de seguridad
+
+on:
+  schedule:
+    - cron: '17 3 * * 0' # domingos a las 03:17 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: copia-seguridad
+  cancel-in-progress: false
+
+jobs:
+  copia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Comprobar secretos
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$DB" ] || [ -z "$PASS" ]; then
+            echo "::error::Faltan los secretos SUPABASE_DB_URL y/o BACKUP_PASSPHRASE. Añádelos en Settings › Secrets and variables › Actions."
+            exit 1
+          fi
+          if [ "${#PASS}" -lt 20 ]; then echo "::error::BACKUP_PASSPHRASE debe tener al menos 20 caracteres."; exit 1; fi
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Volcar roles, esquema y datos
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          umask 077
+          mkdir copia
+          supabase db dump --db-url "$DB" -f copia/roles.sql --role-only
+          supabase db dump --db-url "$DB" -f copia/schema.sql
+          supabase db dump --db-url "$DB" -f copia/data.sql --use-copy --data-only -x "storage.buckets_vectors" -x "storage.vector_indexes"
+          for f in roles schema data; do test -s "copia/$f.sql" || { echo "::error::copia/$f.sql está vacío"; exit 1; }; done
+          grep -q 'fx\.' copia/schema.sql || { echo "::error::El esquema no contiene las tablas de FintradeX (fx)."; exit 1; }
+          date -u +%FT%TZ > copia/fecha.txt
+          ls -l copia
+
+      - name: Cifrar
+        env:
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          umask 077
+          NOMBRE="fintradex-bd-$(date -u +%F)"
+          echo "NOMBRE=$NOMBRE" >> "$GITHUB_ENV"
+          tar -czf copia.tar.gz copia
+          printf '%s' "$PASS" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+            --symmetric --cipher-algo AES256 --s2k-digest-algo SHA512 --s2k-count 65011712 \
+            -o "$NOMBRE.tar.gz.gpg" copia.tar.gz
+          # comprobación: se puede descifrar y coincide
+          printf '%s' "$PASS" | gpg --batch --quiet --pinentry-mode loopback --passphrase-fd 0 -d "$NOMBRE.tar.gz.gpg" | cmp - copia.tar.gz
+          shred -u copia.tar.gz copia/*.sql
+          ls -l "$NOMBRE.tar.gz.gpg"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NOMBRE }}
+          path: ${{ env.NOMBRE }}.tar.gz.gpg
+          retention-days: 90
+          if-no-files-found: error
