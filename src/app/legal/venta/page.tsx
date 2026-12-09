@@ -7,7 +7,7 @@ export default function Venta() {
     <PaginaLegal titulo="Condiciones de venta y devoluciones">
       <p className="rounded-lg border border-linea bg-niebla p-3 text-xs"><strong>Estado:</strong> el pack de materiales todavía no está a la venta. Estas condiciones se aplicarán cuando se abra la venta y pueden cambiar antes de esa fecha.</p>
       <h2>1. Quién vende</h2>
-      <p><Titular />. Si la compra se hace a través de una plataforma de pago que actúa como vendedor registrado (merchant of record), esa plataforma es quien te cobra, te emite la factura y declara los impuestos, y sus propias condiciones se aplican también al pago. La página de compra indica siempre qué plataforma se usa.</p>
+      <p><Titular />. Los pagos se gestionan con Payhip (Payhip Ltd., Reino Unido), y el cobro con tarjeta lo procesa Stripe o PayPal. En las compras desde la Unión Europea y el Reino Unido, Payhip actúa como revendedor del contenido digital: cobra el IVA que corresponde a tu país y lo declara. En ese caso se aplican también las condiciones de Payhip, que puedes consultar en la página de pago.</p>
       <h2>2. Qué compras</h2>
       <p>Contenido digital educativo en español, sin soporte material: los PDF del pack de materiales (ebook «Trading desde cero», curso «Claude para trading», biblioteca de prompts y casos prácticos) y el acceso a su lectura completa en la web de FintradeX con la cuenta asociada al correo de la compra. La descripción y el número de páginas de cada material están en la <Link className="enlace" href="/pack">página del pack</Link>. No incluye asesoramiento financiero, señales de trading ni conexión con brókeres.</p>
       <h2>3. Formato y requisitos técnicos</h2>
@@ -15,7 +15,7 @@ export default function Venta() {
       <h2>4. Quién puede comprar y cómo se contrata</h2>
       <ul>
         <li>Para comprar tienes que ser mayor de edad o contar con el permiso de tus padres o tutores.</li>
-        <li>Pasos: eliges el producto en la página del pack, pasas a la página de pago de la plataforma, revisas el resumen del pedido (producto, precio con impuestos y correo de entrega), aceptas estas condiciones y la entrega inmediata, y pagas. Antes de pagar puedes corregir cualquier dato o volver atrás.</li>
+        <li>Pasos: eliges el producto en la página del pack, pasas a la página de pago de Payhip, revisas el resumen del pedido (producto, precio con impuestos y correo de entrega), aceptas estas condiciones y la entrega inmediata, y pagas. Antes de pagar puedes corregir cualquier dato o volver atrás.</li>
         <li>El contrato se celebra en español. Tras el pago recibes en tu correo la confirmación de la compra con el recibo, que te sirve de copia del contrato. Conservamos el registro de la compra para gestionar el acceso, las devoluciones y las obligaciones fiscales.</li>
       </ul>
       <h2>5. Precio y pago</h2>
