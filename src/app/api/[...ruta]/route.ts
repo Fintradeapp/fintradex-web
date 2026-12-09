@@ -9,6 +9,7 @@ import { VERSION_LEGAL } from '@/lib/legal';
 import { consultarIA, iaDisponible } from '@/lib/servidor/ia';
 import { resumenIA } from '@/lib/findix';
 import { nuevaClave, hashClave } from '@/lib/servidor/mcp';
+import { esLibro, exigirAccesoMateriales, indice } from '@/lib/servidor/contenido';
 
 type Ctx = { req: Request; url: URL; partes: string[]; uid: string | null; email: string | null; meta: Record<string, unknown>; cuenta: string | null };
 type Manejador = (c: Ctx) => Promise<unknown>;
@@ -389,6 +390,26 @@ const R: Record<string, Partial<Record<'GET' | 'POST' | 'PATCH' | 'DELETE', Mane
   },
   'conector/claves/:id': {
     DELETE: async (c) => { await rpc('fx_mcp_revocar', { p_uid: requiere(c), p_id: num(c.partes[2], 'la clave') }); return { ok: true }; },
+  },
+
+  // Materiales de formación: el texto completo solo para quien tiene acceso (hoy, usuarios registrados).
+  'lectura/prompts': {
+    GET: async (c) => {
+      await exigirAccesoMateriales(c.uid);
+      const t = await rpc<string | null>('fx_material', { p_libro: 'prompts', p_seccion: 'biblioteca' });
+      if (!t) throw new ErrorApp('material', 'La biblioteca de prompts no está disponible ahora mismo.', 503);
+      return JSON.parse(t);
+    },
+  },
+  'lectura/:libro/:seccion': {
+    GET: async (c) => {
+      await exigirAccesoMateriales(c.uid);
+      const [, libro, seccion] = c.partes;
+      if (!esLibro(libro) || !indice(libro).some((e) => e.id === seccion)) throw new ErrorApp('material', 'Esa sección no existe.', 404);
+      const html = await rpc<string | null>('fx_material', { p_libro: libro, p_seccion: seccion });
+      if (!html) throw new ErrorApp('material', 'Esta sección no está disponible ahora mismo.', 503);
+      return { html };
+    },
   },
 
   ia: {

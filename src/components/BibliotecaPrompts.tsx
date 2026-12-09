@@ -1,9 +1,11 @@
 'use client';
 // Biblioteca de prompts de FintradeX: buscar, filtrar, leer la ficha completa y copiar el prompt.
+import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import type { Categoria, Prompt } from '@/lib/servidor/contenido';
+import type { Categoria, CategoriaResumen, Prompt, PromptResumen } from '@/lib/materiales';
 
 const NIVELES = ['Principiante', 'Intermedio', 'Avanzado'] as const;
+const completo = (p: Prompt | PromptResumen): p is Prompt => 'prompt' in p;
 const sinTildes = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 function Lista({ titulo, items }: { titulo: string; items: string[] }) {
@@ -11,9 +13,9 @@ function Lista({ titulo, items }: { titulo: string; items: string[] }) {
   return <div><h4 className="text-xs font-bold uppercase tracking-widest text-marino">{titulo}</h4><ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm">{items.map((x) => <li key={x}>{x}</li>)}</ul></div>;
 }
 
-function Ficha({ p }: { p: Prompt }) {
+function Ficha({ p }: { p: Prompt | PromptResumen }) {
   const [copiado, setCopiado] = useState<'' | 'ok' | 'error'>('');
-  const copiar = () => navigator.clipboard.writeText(p.prompt).then(() => { setCopiado('ok'); setTimeout(() => setCopiado(''), 2000); }, () => setCopiado('error'));
+  const copiar = () => completo(p) && navigator.clipboard.writeText(p.prompt).then(() => { setCopiado('ok'); setTimeout(() => setCopiado(''), 2000); }, () => setCopiado('error'));
   return (
     <details className="group rounded-xl border border-linea bg-white open:border-oro" id={p.id} data-testid="prompt">
       <summary className="flex cursor-pointer list-none items-start gap-3 p-4 [&::-webkit-details-marker]:hidden">
@@ -22,7 +24,11 @@ function Ficha({ p }: { p: Prompt }) {
         <span className="hidden shrink-0 rounded-full bg-niebla px-2 py-0.5 text-xs text-marino sm:block">{p.nivel}</span>
         <span className="shrink-0 text-oro-oscuro transition group-open:rotate-90" aria-hidden>›</span>
       </summary>
-      <div className="space-y-4 border-t border-linea p-4">
+      {!completo(p) ? (
+        <div className="border-t border-linea p-4 text-sm">
+          El prompt completo, con cuándo usarlo, los datos que necesitas, un ejemplo, sus limitaciones y advertencias, es para usuarios registrados. <Link href="/registro" className="enlace font-semibold">Regístrate gratis</Link> o <Link href="/entrar" className="enlace font-semibold">entra</Link>.
+        </div>
+      ) : <div className="space-y-4 border-t border-linea p-4">
         <p className="text-sm"><strong className="text-marino">Cuándo usarlo.</strong> {p.cuando}</p>
         <div className="rounded-lg border border-[#E6D9A8] border-l-4 border-l-oro bg-[#FBF7EA] p-3">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -40,18 +46,18 @@ function Ficha({ p }: { p: Prompt }) {
           </div>
         )}
         <div className="rounded-lg border-l-4 border-oro-oscuro bg-[#FBF7EA] p-3"><Lista titulo="Advertencias" items={p.advertencias} /></div>
-      </div>
+      </div>}
     </details>
   );
 }
 
-export default function BibliotecaPrompts({ categorias }: { categorias: Categoria[] }) {
+export default function BibliotecaPrompts({ categorias }: { categorias: (Categoria | CategoriaResumen)[] }) {
   const [q, setQ] = useState(''); const [cat, setCat] = useState('todas'); const [nivel, setNivel] = useState('todos');
   const filtradas = useMemo(() => {
     const t = sinTildes(q.trim());
     return categorias.filter((c) => cat === 'todas' || String(c.id) === cat).map((c) => ({
       ...c,
-      prompts: c.prompts.filter((p) => (nivel === 'todos' || p.nivel.includes(nivel)) && (!t || sinTildes(`${p.id} ${p.nombre} ${p.objetivo} ${p.cuando} ${p.prompt}`).includes(t))),
+      prompts: c.prompts.filter((p) => (nivel === 'todos' || p.nivel.includes(nivel)) && (!t || sinTildes(`${p.id} ${p.nombre} ${p.objetivo} ${completo(p) ? `${p.cuando} ${p.prompt}` : ''}`).includes(t))),
     })).filter((c) => c.prompts.length);
   }, [categorias, q, cat, nivel]);
   const total = filtradas.reduce((s, c) => s + c.prompts.length, 0);

@@ -1,17 +1,22 @@
-// Contenido de los libros (solo en el servidor: no se envía al navegador salvo la sección que se lee).
+// Contenido de los libros. En el repositorio (público) solo hay el índice: títulos y estructura.
+// El texto completo y los PDF están en la base de datos y solo se sirven a quien tiene acceso.
 import 'server-only';
-import ebook from '@/contenido/ebook.json';
-import curso from '@/contenido/curso-claude.json';
-import casos from '@/contenido/casos.json';
-import prompts from '@/contenido/prompts.json';
+import indices from '@/contenido/indices.json';
+import { ErrorApp } from './db';
 import type { IdLibro } from '../materiales';
+import type { CategoriaResumen, Entrada } from '../materiales';
 
-export interface Seccion { id: string; titulo: string; parte: string | null; num: string | null; tipo: string; html: string }
-export interface Prompt { id: string; numero: number; nombre: string; nivel: string; objetivo: string; cuando: string; prompt: string; datos: string[]; ejemplo: { tipo: string; codigo: string; texto: string } | null; limitaciones: string[]; advertencias: string[] }
-export interface Categoria { id: number; nombre: string; intro: string; prompts: Prompt[] }
+const IND = indices as unknown as Record<IdLibro, Entrada[]> & { prompts: { version: string; fecha: string; categorias: CategoriaResumen[] } };
+export const esLibro = (x: string): x is IdLibro => x === 'ebook' || x === 'curso-claude' || x === 'casos';
+export const indice = (l: IdLibro): Entrada[] => IND[l];
+export const resumenPrompts = () => IND.prompts;
 
-const LIBROS: Record<IdLibro, Seccion[]> = { ebook: ebook as Seccion[], 'curso-claude': curso as Seccion[], casos: casos as Seccion[] };
-export const esLibro = (x: string): x is IdLibro => x in LIBROS;
-export const secciones = (l: IdLibro) => LIBROS[l];
-export const indice = (l: IdLibro) => LIBROS[l].map((s) => ({ id: s.id, titulo: s.titulo, parte: s.parte, num: s.num, tipo: s.tipo }));
-export const biblioteca = () => prompts as { version: string; fecha: string; categorias: Categoria[] };
+/**
+ * Único punto que decide quién puede leer los materiales completos.
+ * Hoy: cualquier usuario registrado con la sesión abierta. Si se añade un plan de pago,
+ * se comprueba aquí y la API responde 403 con codigo 'plan'.
+ */
+export async function exigirAccesoMateriales(uid: string | null): Promise<string> {
+  if (!uid) throw new ErrorApp('registro', 'Los materiales de formación completos son para usuarios registrados. Regístrate gratis o entra con tu cuenta.', 401);
+  return uid;
+}

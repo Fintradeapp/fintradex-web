@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Titulo, Aviso } from '@/components/ui';
 import { MATERIALES } from '@/lib/materiales';
+import { BotonPdf } from '@/components/MaterialesPrivados';
 
 const LECCIONES: { t: string; p: string[] }[] = [
   { t: '1. Cómo funciona FintradeX', p: [
@@ -61,12 +62,12 @@ export default function Aprende() {
               <p className="mt-2 text-xs text-texto-2">{m.paginas}</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link className="boton-primario" href={`/aprende/${m.id}`}>{m.id === 'prompts' ? 'Abrir la biblioteca' : 'Leer'}</Link>
-                <a className="boton" href={m.pdf} download>PDF</a>
+                <BotonPdf material={m} texto="PDF" />
               </div>
             </article>
           ))}
         </div>
-        <p className="text-xs text-texto-2">Orden recomendado: el ebook para la base, los casos prácticos para aplicarla, y el curso de Claude con la biblioteca de prompts para estudiar con ayuda de la IA. La rutina diaria que los une está en el capítulo 20 del curso.</p>
+        <p className="text-xs text-texto-2">Los índices son públicos; el texto completo y los PDF son para usuarios registrados (registrarse es gratis). Orden recomendado: el ebook para la base, los casos prácticos para aplicarla, y el curso de Claude con la biblioteca de prompts para estudiar con ayuda de la IA. La rutina diaria que los une está en el capítulo 20 del curso.</p>
       </section>
       <h2 className="subtitulo pt-2">Guía rápida del simulador</h2>
       {LECCIONES.map((l) => (

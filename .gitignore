@@ -41,3 +41,6 @@ yarn-error.log*
 next-env.d.ts
 
 !.env.example
+
+# Materiales formativos completos: solo en la base de datos, nunca en el repositorio público
+/.materiales/

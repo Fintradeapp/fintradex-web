@@ -1,8 +1,6 @@
 // Índice de un libro, agrupado por partes (preliminares, partes, anexos).
 import Link from 'next/link';
-import type { IdLibro } from '@/lib/materiales';
-
-type Entrada = { id: string; titulo: string; parte: string | null; num: string | null; tipo: string };
+import type { Entrada, IdLibro } from '@/lib/materiales';
 
 export function grupos(ind: Entrada[], libro: IdLibro) {
   const out: { nombre: string; entradas: Entrada[] }[] = [];

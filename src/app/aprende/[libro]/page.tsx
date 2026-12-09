@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { MATERIAL } from '@/lib/materiales';
 import { esLibro, indice } from '@/lib/servidor/contenido';
 import IndiceLibro from '@/components/IndiceLibro';
+import { BotonPdf } from '@/components/MaterialesPrivados';
 
 export const generateStaticParams = () => ['ebook', 'curso-claude', 'casos'].map((libro) => ({ libro }));
 export async function generateMetadata({ params }: { params: Promise<{ libro: string }> }) {
@@ -26,11 +27,11 @@ export default async function Portada({ params }: { params: Promise<{ libro: str
         <p className="mt-1 text-xs text-slate-300">{m.paginas} · {m.detalle}</p>
         <div className="mt-5 flex flex-wrap gap-2">
           <Link className="boton-oro" href={`/aprende/${libro}/${primero.id}`}>Empezar a leer</Link>
-          <a className="boton border-white/40 bg-transparent text-white hover:bg-white/10" href={m.pdf} download>Descargar PDF</a>
+          <BotonPdf material={m} className="boton border-white/40 bg-transparent text-white hover:bg-white/10" />
         </div>
       </header>
       <section className="tarjeta"><h2 className="subtitulo mb-3">Índice</h2><IndiceLibro libro={libro} indice={ind} /></section>
-      <p className="text-xs text-texto-2">Material educativo de FintradeX. No es asesoramiento financiero. Los ejemplos con datos simulados o ficticios lo indican expresamente.</p>
+      <p className="text-xs text-texto-2">El índice es público; el texto completo y el PDF son para usuarios registrados (es gratis). Material educativo de FintradeX. No es asesoramiento financiero. Los ejemplos con datos simulados o ficticios lo indican expresamente.</p>
     </div>
   );
 }

@@ -1,5 +1,9 @@
 // Importa los materiales de FintradeX (ebook, curso de Claude, casos prácticos y biblioteca de prompts)
-// desde sus ediciones HTML/JSON a la app: src/contenido/*.json y public/materiales/ (PDF y fuentes).
+// desde sus ediciones HTML/JSON.
+//   · src/contenido/indices.json  → solo títulos (público: es el índice que ve cualquiera)
+//   · .materiales/                → contenido completo y PDF (NO se sube al repositorio, que es público)
+// Después, scripts/subir-materiales.mjs lo carga en la base de datos, donde solo lo lee el servidor
+// para usuarios con sesión.
 // Uso: node scripts/importar-materiales.mjs /ruta/a/FINTRADEX
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,8 +12,11 @@ const ORIGEN = path.resolve(process.argv[2] ?? '../FINTRADEX');
 const RAIZ = path.resolve(import.meta.dirname, '..');
 const DESTINO = path.join(RAIZ, 'src/contenido');
 const PUBLICO = path.join(RAIZ, 'public/materiales');
+const PRIVADO = path.join(RAIZ, '.materiales');
 fs.mkdirSync(DESTINO, { recursive: true });
 fs.mkdirSync(path.join(PUBLICO, 'fuentes'), { recursive: true });
+fs.mkdirSync(PRIVADO, { recursive: true });
+const indices = {}, contenido = {};
 
 const texto = (h) => h.replace(/<span class="mk">[\s\S]*?<\/span>/g, '').replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 const h1 = (h) => { const m = h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/); return m ? texto(m[1]) : ''; };
@@ -68,16 +75,21 @@ const LIBROS = [
 
 for (const L of LIBROS) {
   const caps = libro(L);
-  fs.writeFileSync(path.join(DESTINO, `${L.libroId}.json`), JSON.stringify(caps));
-  fs.copyFileSync(path.join(ORIGEN, L.pdf[0]), path.join(PUBLICO, L.pdf[1]));
+  indices[L.libroId] = caps.map(({ html: _h, ...c }) => c);
+  contenido[L.libroId] = caps;
+  fs.copyFileSync(path.join(ORIGEN, L.pdf[0]), path.join(PRIVADO, `${L.libroId}.pdf`));
   console.log(`${L.libroId}: ${caps.length} secciones · ${caps.map((c) => c.id).join(' ')}`);
   for (const c of caps) if (!c.titulo) console.warn(`  ⚠ ${L.libroId}/${c.id} sin título`);
 }
 
 // Biblioteca de prompts: el JSON ya es estructurado.
 const bib = JSON.parse(fs.readFileSync(path.join(ORIGEN, 'biblioteca_prompts/FintradeX_Biblioteca_de_prompts.json'), 'utf8'));
-fs.writeFileSync(path.join(DESTINO, 'prompts.json'), JSON.stringify(bib));
-fs.copyFileSync(path.join(ORIGEN, 'biblioteca_prompts/FintradeX_Biblioteca_de_prompts.pdf'), path.join(PUBLICO, 'FintradeX_Biblioteca_de_prompts.pdf'));
+contenido.prompts = bib;
+indices.prompts = { version: bib.version, fecha: bib.fecha, categorias: bib.categorias.map((c) => ({ id: c.id, nombre: c.nombre, intro: c.intro, prompts: c.prompts.map((p) => ({ id: p.id, nombre: p.nombre, nivel: p.nivel, objetivo: p.objetivo })) })) };
+fs.copyFileSync(path.join(ORIGEN, 'biblioteca_prompts/FintradeX_Biblioteca_de_prompts.pdf'), path.join(PRIVADO, 'prompts.pdf'));
+fs.writeFileSync(path.join(DESTINO, 'indices.json'), JSON.stringify(indices));
+fs.writeFileSync(path.join(PRIVADO, 'contenido.json'), JSON.stringify(contenido));
+console.log('índices públicos →', path.relative(RAIZ, path.join(DESTINO, 'indices.json')), '· contenido privado →', path.relative(RAIZ, PRIVADO));
 console.log(`prompts: ${bib.categorias.length} categorías · ${bib.categorias.reduce((s, c) => s + c.prompts.length, 0)} prompts`);
 
 // Fuente de lectura Literata (SIL OFL 1.1)

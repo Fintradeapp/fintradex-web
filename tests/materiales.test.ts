@@ -1,32 +1,32 @@
-// Materiales formativos importados: completos, seguros de incrustar y coherentes con el catálogo.
+// Materiales formativos: el repositorio solo lleva índices públicos; el texto completo vive en la base de datos.
 import { describe, expect, it } from 'vitest';
-import { biblioteca, indice, secciones } from '@/lib/servidor/contenido';
-import { MATERIALES } from '@/lib/materiales';
 import fs from 'node:fs';
+import { esLibro, exigirAccesoMateriales, indice, resumenPrompts } from '@/lib/servidor/contenido';
+import { MATERIALES } from '@/lib/materiales';
 
 describe('materiales', () => {
-  it.each([['ebook', 36, 28], ['curso-claude', 28, 20], ['casos', 12, 9]] as const)('%s: secciones, títulos y capítulos', (l, total, numerados) => {
-    const s = secciones(l);
+  it.each([['ebook', 36, 28], ['curso-claude', 28, 20], ['casos', 12, 9]] as const)('%s: índice completo y sin texto', (l, total, numerados) => {
+    const s = indice(l);
     expect(s).toHaveLength(total);
     expect(s.filter((x) => x.num)).toHaveLength(numerados);
     expect(new Set(s.map((x) => x.id)).size).toBe(total);
-    for (const x of s) {
-      expect(x.titulo.length).toBeGreaterThan(3);
-      expect(x.html.length).toBeGreaterThan(500);
-      expect(x.html).not.toMatch(/<script|\son\w+=|javascript:/i);
-      expect(x.html).not.toMatch(/src="assets\//);
-    }
-    expect(indice(l)[0]).not.toHaveProperty('html');
+    for (const x of s) { expect(x.titulo.length).toBeGreaterThan(3); expect(Object.keys(x).sort()).toEqual(['id', 'num', 'parte', 'tipo', 'titulo']); }
   });
-  it('biblioteca: 6 categorías y 40 prompts completos', () => {
-    const b = biblioteca();
-    expect(b.categorias).toHaveLength(6);
-    const ps = b.categorias.flatMap((c) => c.prompts);
+  it('prompts: 40 fichas públicas sin el texto del prompt', () => {
+    const ps = resumenPrompts().categorias.flatMap((c) => c.prompts);
+    expect(resumenPrompts().categorias).toHaveLength(6);
     expect(ps).toHaveLength(40);
-    expect(new Set(ps.map((p) => p.id)).size).toBe(40);
-    for (const p of ps) { expect(p.prompt.length).toBeGreaterThan(100); expect(p.advertencias.length).toBeGreaterThan(0); }
+    for (const p of ps) expect(Object.keys(p).sort()).toEqual(['id', 'nivel', 'nombre', 'objetivo']);
   });
-  it('los PDF del catálogo existen', () => {
-    for (const m of MATERIALES) expect(fs.existsSync(`public${m.pdf}`)).toBe(true);
+  it('el repositorio no lleva el contenido completo ni los PDF', () => {
+    expect(fs.readdirSync('src/contenido')).toEqual(['indices.json']);
+    expect(fs.existsSync('public/materiales')).toBe(false || fs.readdirSync('public/materiales').every((f) => !f.endsWith('.pdf')));
+    expect(fs.readFileSync('src/contenido/indices.json', 'utf8')).not.toMatch(/<p|"html"|"prompt":/);
+    expect(MATERIALES.every((m) => /^FintradeX_\w+\.pdf$/.test(m.pdf))).toBe(true);
+  });
+  it('solo con sesión hay acceso', async () => {
+    await expect(exigirAccesoMateriales(null)).rejects.toMatchObject({ estado: 401, codigo: 'registro' });
+    await expect(exigirAccesoMateriales('u1')).resolves.toBe('u1');
+    expect(esLibro('ebook')).toBe(true); expect(esLibro('prompts')).toBe(false); expect(esLibro('__proto__')).toBe(false);
   });
 });
