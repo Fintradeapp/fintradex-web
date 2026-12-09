@@ -11,6 +11,7 @@ import { resumenIA } from '@/lib/findix';
 import { nuevaClave, hashClave } from '@/lib/servidor/mcp';
 import { esLibro, exigirAccesoMateriales, indice, tieneAccesoMateriales } from '@/lib/servidor/contenido';
 import { esMuestra, VERSION_LISTA } from '@/lib/materiales';
+import { createHash } from 'node:crypto';
 
 type Ctx = { req: Request; url: URL; partes: string[]; uid: string | null; email: string | null; meta: Record<string, unknown>; cuenta: string | null };
 type Manejador = (c: Ctx) => Promise<unknown>;
@@ -396,6 +397,23 @@ const R: Record<string, Partial<Record<'GET' | 'POST' | 'PATCH' | 'DELETE', Mane
   // Materiales de formación: muestras para registrados; el texto completo, solo con acceso de compra.
   'lectura/acceso': {
     GET: async (c) => ({ sesion: !!c.uid, acceso: await tieneAccesoMateriales(c.uid) }),
+  },
+  // Formulario de contacto: abierto a todos; tamaños validados aquí y en la base de datos, y límite por IP.
+  contacto: {
+    POST: async (c) => {
+      const b = await cuerpo<{ nombre?: unknown; email?: unknown; asunto?: unknown; mensaje?: unknown; acepto?: unknown; web?: unknown }>(c.req);
+      if (typeof b.web === 'string' && b.web) return { ok: true }; // campo trampa para robots
+      const nombre = String(b.nombre ?? '').trim(), email = String(b.email ?? '').trim(), mensaje = String(b.mensaje ?? '').trim();
+      const asunto = ['general', 'privacidad', 'pack', 'contenido', 'error'].includes(String(b.asunto)) ? String(b.asunto) : 'general';
+      if (!nombre || nombre.length > 80) throw new ErrorApp('nombre', 'Escribe tu nombre (máximo 80 caracteres).');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) throw new ErrorApp('email', 'Escribe un correo electrónico válido.');
+      if (mensaje.length < 10 || mensaje.length > 3000) throw new ErrorApp('mensaje', 'El mensaje debe tener entre 10 y 3.000 caracteres.');
+      if (b.acepto !== true) throw new ErrorApp('consentimiento', 'Tienes que aceptar la política de privacidad para que podamos responderte.');
+      const ip = (c.req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'desconocida';
+      const huella = createHash('sha256').update(`contacto:${ip}`).digest('hex').slice(0, 32);
+      await rpc('fx_contacto', { p_nombre: nombre, p_email: email, p_asunto: asunto, p_mensaje: mensaje, p_uid: c.uid, p_huella: huella });
+      return { ok: true };
+    },
   },
   // Lista de espera del pack: solo usuarios registrados y con consentimiento expreso.
   'pack/lista': {

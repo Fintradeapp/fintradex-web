@@ -17,8 +17,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="es" suppressHydrationWarning>
       <head>
-        {/* Si la intro ya se vio en esta sesión, se oculta antes de pintar nada (sin parpadeo). */}
-        <script dangerouslySetInnerHTML={{ __html: `try{if(sessionStorage.getItem('${CLAVE_INTRO}'))document.documentElement.classList.add('sin-intro')}catch(e){}` }} />
+        {/* La intro no se muestra si ya se vio en esta sesión, si se llega desde un anuncio o una campaña (gclid, utm_…), en las páginas de aterrizaje y legales, ni a los robots. Se decide antes de pintar nada (sin parpadeo). */}
+        <script dangerouslySetInnerHTML={{ __html: `try{if(sessionStorage.getItem('${CLAVE_INTRO}')||/[?&](gclid|gbraid|wbraid|utm_[a-z]+)=/.test(location.search)||/^\\/(empieza|pack|sobre-fintradex|contacto|legal)(\\/|$)/.test(location.pathname)||/bot|crawl|spider|Google-|AdsBot|Lighthouse/i.test(navigator.userAgent))document.documentElement.classList.add('sin-intro')}catch(e){}` }} />
         <link rel="preload" href="/intro-logo.webp" as="image" type="image/webp" fetchPriority="high" />
       </head>
       <body className="flex min-h-screen flex-col">
