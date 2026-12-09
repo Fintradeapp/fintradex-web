@@ -67,7 +67,7 @@ export default function Aprende() {
             </article>
           ))}
         </div>
-        <p className="text-xs text-texto-2">Los índices son públicos. Con una cuenta gratuita lees las secciones de muestra; el texto completo y los PDF forman parte del pack de materiales, que todavía no está a la venta. Orden recomendado: el ebook para la base, los casos prácticos para aplicarla, y el curso de Claude con la biblioteca de prompts para estudiar con ayuda de la IA. La rutina diaria que los une está en el capítulo 20 del curso.</p>
+        <p className="text-xs text-texto-2">Los índices son públicos. Con una cuenta gratuita lees las secciones de muestra; el texto completo y los PDF forman parte del pack de materiales, que todavía no está a la venta (<Link className="enlace" href="/pack">lista de espera y recurso gratuito</Link>). Orden recomendado: el ebook para la base, los casos prácticos para aplicarla, y el curso de Claude con la biblioteca de prompts para estudiar con ayuda de la IA. La rutina diaria que los une está en el capítulo 20 del curso.</p>
       </section>
       <h2 className="subtitulo pt-2">Guía rápida del simulador</h2>
       {LECCIONES.map((l) => (

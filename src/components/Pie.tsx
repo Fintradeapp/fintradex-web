@@ -16,6 +16,7 @@ export default function Pie() {
             <li><Link href="/retos" className="hover:text-white">Retos</Link></li>
             <li><Link href="/comunidad" className="hover:text-white">Lista de inversores</Link></li>
             <li><Link href="/aprende" className="hover:text-white">Aprende a invertir</Link></li>
+            <li><Link href="/pack" className="hover:text-white">Pack de materiales</Link></li>
           </ul>
         </div>
         <div>
@@ -25,6 +26,8 @@ export default function Pie() {
             <li><Link href="/legal/privacidad" className="hover:text-white">Política de privacidad</Link></li>
             <li><Link href="/legal/condiciones" className="hover:text-white">Condiciones de uso</Link></li>
             <li><Link href="/legal/cookies" className="hover:text-white">Cookies y almacenamiento</Link></li>
+            <li><Link href="/legal/venta" className="hover:text-white">Condiciones de venta</Link></li>
+            <li><Link href="/legal/riesgos" className="hover:text-white">Aviso de riesgos</Link></li>
           </ul>
         </div>
       </div>

@@ -48,3 +48,17 @@ describe('materiales', () => {
     expect(esMuestra('ebook', 'c01')).toBe(true); expect(esMuestra('ebook', 'c16')).toBe(false); expect(esMuestra('casos', 'caso2')).toBe(false);
   });
 });
+
+describe('recurso gratuito y lista de espera', () => {
+  it('el PDF del recurso gratuito está en recursos/ y es un PDF', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { RECURSO_GRATIS } = await import('@/lib/materiales');
+    const b = readFileSync(`recursos/${RECURSO_GRATIS.pdf}`);
+    expect(b.subarray(0, 5).toString()).toBe('%PDF-');
+  });
+  it('el texto de consentimiento de la lista tiene versión', async () => {
+    const { VERSION_LISTA, TEXTO_CONSENTIMIENTO_LISTA } = await import('@/lib/materiales');
+    expect(VERSION_LISTA).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(TEXTO_CONSENTIMIENTO_LISTA).toMatch(/baja/);
+  });
+});

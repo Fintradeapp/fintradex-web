@@ -10,7 +10,7 @@ import { consultarIA, iaDisponible } from '@/lib/servidor/ia';
 import { resumenIA } from '@/lib/findix';
 import { nuevaClave, hashClave } from '@/lib/servidor/mcp';
 import { esLibro, exigirAccesoMateriales, indice, tieneAccesoMateriales } from '@/lib/servidor/contenido';
-import { esMuestra } from '@/lib/materiales';
+import { esMuestra, VERSION_LISTA } from '@/lib/materiales';
 
 type Ctx = { req: Request; url: URL; partes: string[]; uid: string | null; email: string | null; meta: Record<string, unknown>; cuenta: string | null };
 type Manejador = (c: Ctx) => Promise<unknown>;
@@ -396,6 +396,17 @@ const R: Record<string, Partial<Record<'GET' | 'POST' | 'PATCH' | 'DELETE', Mane
   // Materiales de formación: muestras para registrados; el texto completo, solo con acceso de compra.
   'lectura/acceso': {
     GET: async (c) => ({ sesion: !!c.uid, acceso: await tieneAccesoMateriales(c.uid) }),
+  },
+  // Lista de espera del pack: solo usuarios registrados y con consentimiento expreso.
+  'pack/lista': {
+    GET: async (c) => ({ sesion: !!c.uid, apuntado: c.uid ? await rpc<boolean>('fx_lista_espera', { p_uid: c.uid, p_accion: 'estado' }) : false }),
+    POST: async (c) => {
+      const uid = requiere(c);
+      const b = await cuerpo<{ consentir?: boolean }>(c.req);
+      if (b.consentir !== true) throw new ErrorApp('consentimiento', 'Para apuntarte tienes que aceptar que te escribamos sobre el pack.');
+      return { apuntado: await rpc<boolean>('fx_lista_espera', { p_uid: uid, p_accion: 'alta', p_version: VERSION_LISTA }) };
+    },
+    DELETE: async (c) => ({ apuntado: await rpc<boolean>('fx_lista_espera', { p_uid: requiere(c), p_accion: 'baja', p_version: VERSION_LISTA }) }),
   },
   'lectura/prompts': {
     GET: async (c) => {

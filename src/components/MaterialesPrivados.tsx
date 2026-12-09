@@ -32,6 +32,7 @@ export function SoloCompradores({ libro = 'ebook' }: { libro?: IdLibro }) {
       <div className="mt-5 flex flex-wrap justify-center gap-2">
         <Link href={`/aprende/${libro}/${MUESTRA[libro].at(-1)}`} className="boton-oro">Leer una muestra</Link>
         <Link href="/simulador" className="boton-primario">Ir al simulador</Link>
+        <Link href="/pack" className="boton">Lista de espera</Link>
       </div>
     </div>
   );

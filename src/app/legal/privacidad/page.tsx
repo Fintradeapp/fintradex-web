@@ -19,6 +19,7 @@ export default function Privacidad() {
         <li>Prestar el servicio (cuenta, simulador, retos, rankings, perfil, foros y avisos): ejecución de las condiciones de uso (art. 6.1.b RGPD).</li>
         <li>Seguridad, prevención de abusos y moderación: interés legítimo (art. 6.1.f).</li>
         <li>Novedades por correo: solo con tu consentimiento, que puedes retirar en Mi cuenta (art. 6.1.a).</li>
+        <li>Lista de espera del pack de materiales (si te apuntas): avisarte por correo de la apertura de la venta. Base: tu consentimiento (art. 6.1.a), que puedes retirar en cualquier momento en la página del pack. Si te das de baja, borramos tu inscripción y guardamos solo el registro de que diste y retiraste el consentimiento.</li>
         <li>Modo avanzado de FindiX AI (si se activa): consentimiento; se envía un resumen de la cuenta virtual sin tu correo ni tu diario.</li>
         <li>Cumplir obligaciones legales (art. 6.1.c).</li>
       </ul>

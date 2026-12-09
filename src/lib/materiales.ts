@@ -32,3 +32,10 @@ export const MUESTRA: Record<IdLibro, readonly string[]> = { ebook: ['pri', 'uso
 export const esMuestra = (libro: IdLibro, seccion: string) => MUESTRA[libro].includes(seccion);
 /** Texto que se muestra a los usuarios registrados sin acceso de compra. Sin enlace de compra: aún no hay venta. */
 export const TEXTO_SIN_ACCESO = 'El texto completo y los PDF forman parte del pack de materiales de FintradeX, que todavía no está a la venta. Mientras tanto puedes leer las secciones de muestra y usar el simulador gratis.';
+
+/** Lista de espera del pack: versión del texto de consentimiento (cámbiala si cambia el texto). */
+export const VERSION_LISTA = '2026-12-09';
+export const TEXTO_CONSENTIMIENTO_LISTA = 'Acepto que FintradeX me escriba al correo de mi cuenta para avisarme de la apertura de la venta del pack de materiales y de su precio. Puedo darme de baja cuando quiera desde la página del pack.';
+/** Recurso gratuito (lead magnet): lo descarga cualquier usuario registrado. */
+export const RECURSO_GRATIS = { id: 'checklist', titulo: 'Antes de abrir una operación', paginas: '4 páginas', pdf: 'FintradeX_Antes_de_abrir_una_operacion.pdf',
+  descripcion: 'Checklist de 10 puntos, cálculo del tamaño de la posición y plantilla de diario, extraídos del ebook «Trading desde cero» (capítulos 16 y 19, anexo A).' } as const;

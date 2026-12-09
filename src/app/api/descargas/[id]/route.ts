@@ -1,6 +1,8 @@
 // Descarga de los PDF de los materiales: solo para quien tiene acceso. El archivo se guarda en
 // la base de datos en partes y se envía en streaming, sin pasar entero por la memoria.
-import { MATERIAL, type Libro } from '@/lib/materiales';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { MATERIAL, RECURSO_GRATIS, type Libro } from '@/lib/materiales';
 import { rpc, usuarioDeToken, ErrorApp } from '@/lib/servidor/db';
 import { exigirAccesoMateriales } from '@/lib/servidor/contenido';
 
@@ -14,6 +16,12 @@ const error = (e: unknown) => {
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await ctx.params;
+    if (id === RECURSO_GRATIS.id) {
+      // Recurso gratuito: basta con tener cuenta. El archivo va en el repositorio (recursos/).
+      if (!(await usuarioDeToken(req.headers.get('authorization')?.replace(/^Bearer /, '') ?? null))) throw new ErrorApp('registro', 'Regístrate gratis o entra con tu cuenta para descargar el recurso.', 401);
+      const pdf = await readFile(path.join(process.cwd(), 'recursos', RECURSO_GRATIS.pdf));
+      return new Response(new Uint8Array(pdf), { headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${RECURSO_GRATIS.pdf}"`, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
+    }
     const m = (MATERIAL as Record<string, Libro | undefined>)[id];
     if (!m || !Object.hasOwn(MATERIAL, id)) throw new ErrorApp('material', 'Ese material no existe.', 404);
     const token = req.headers.get('authorization')?.replace(/^Bearer /, '') ?? null;
