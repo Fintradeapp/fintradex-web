@@ -4,6 +4,8 @@ import './globals.css';
 import ProveedorSesion from '@/components/Sesion';
 import Cabecera from '@/components/Cabecera';
 import Pie from '@/components/Pie';
+import Intro from '@/components/Intro';
+import { CLAVE_INTRO } from '@/lib/intro';
 
 export const metadata: Metadata = {
   title: { default: 'FintradeX · Simulador de bolsa gratuito', template: '%s · FintradeX' },
@@ -13,8 +15,14 @@ export const viewport: Viewport = { themeColor: '#0B1F3A', width: 'device-width'
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es">
+    <html lang="es" suppressHydrationWarning>
+      <head>
+        {/* Si la intro ya se vio en esta sesión, se oculta antes de pintar nada (sin parpadeo). */}
+        <script dangerouslySetInnerHTML={{ __html: `try{if(sessionStorage.getItem('${CLAVE_INTRO}'))document.documentElement.classList.add('sin-intro')}catch(e){}` }} />
+        <link rel="preload" href="/intro-logo.webp" as="image" type="image/webp" fetchPriority="high" />
+      </head>
       <body className="flex min-h-screen flex-col">
+        <Intro />
         <ProveedorSesion>
           <a href="#contenido" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-oro focus:px-3 focus:py-2 focus:text-marino">Saltar al contenido</a>
           <Suspense fallback={<div className="h-16 bg-marino" />}><Cabecera /></Suspense>
