@@ -11,3 +11,16 @@ describe('errorAuth', () => {
   });
   it('cuenta sin activar', () => expect(errorAuth({ code: 'email_not_confirmed' })).toMatch(/no está activada/));
 });
+
+import { segundosError, textoBoton } from '@/lib/cliente/reenvio';
+describe('reenvío del correo', () => {
+  it('lee los segundos de espera de Supabase', () => {
+    expect(segundosError('For security purposes, you can only request this after 37 seconds.')).toBe(37);
+    expect(segundosError('email rate limit exceeded')).toBeNull();
+  });
+  it('el botón muestra la cuenta atrás', () => {
+    expect(textoBoton(42, false)).toBe('Reenviar el correo (42 s)');
+    expect(textoBoton(0, false)).toBe('Reenviar el correo');
+    expect(textoBoton(0, true)).toBe('Enviando…');
+  });
+});

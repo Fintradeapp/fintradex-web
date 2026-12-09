@@ -5,28 +5,28 @@ import { useSesion } from '@/components/Sesion';
 import { Aviso, Cargando } from '@/components/ui';
 import Mascota from '@/components/Mascota';
 import { useEnlaceAuth } from '@/lib/cliente/enlaceAuth';
-import { supabase, errorAuth, urlSitio } from '@/lib/cliente/supabase';
+import { NOTA_REENVIO, textoBoton, useReenvio } from '@/lib/cliente/reenvio';
 
 function Reenviar() {
   const [email, setEmail] = useState('');
-  const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
-  const [enviando, setEnviando] = useState(false);
+  const [aviso, setAviso] = useState('');
+  const r = useReenvio(email);
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!/^\S+@\S+\.\S+$/.test(email)) return setMsg({ ok: false, t: 'Introduce un correo electrónico válido.' });
-    setEnviando(true);
-    const { error } = await supabase().auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: urlSitio('/auth/confirmado') } });
-    setEnviando(false);
-    setMsg(error ? { ok: false, t: errorAuth(error) } : { ok: true, t: 'Si la cuenta está pendiente de activar, te hemos enviado un correo nuevo. Revisa también la carpeta de spam.' });
+    if (!/^\S+@\S+\.\S+$/.test(email)) return setAviso('Introduce un correo electrónico válido.');
+    setAviso('');
+    await r.enviar('Si la cuenta está pendiente de activar, te hemos enviado un correo nuevo. Revisa también la carpeta de spam.');
   };
   return (
     <form onSubmit={enviar} className="mt-4 space-y-2 text-left" noValidate>
       <label className="etiqueta" htmlFor="c-email">¿Aún no has activado la cuenta? Pide un correo nuevo</label>
       <div className="flex gap-2">
         <input id="c-email" type="email" className="campo" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="tu@correo.com" data-testid="c-email" />
-        <button className="boton" disabled={enviando} data-testid="c-reenviar">{enviando ? 'Enviando…' : 'Reenviar'}</button>
+        <button className="boton shrink-0" disabled={r.enviando || r.restante > 0} data-testid="c-reenviar">{textoBoton(r.restante, r.enviando, 'Reenviar')}</button>
       </div>
-      {msg && <Aviso tipo={msg.ok ? 'ok' : 'error'}>{msg.t}</Aviso>}
+      <p className="text-xs text-texto-2">{NOTA_REENVIO}</p>
+      {aviso && <Aviso tipo="error">{aviso}</Aviso>}
+      {r.msg && <Aviso tipo={r.msg.ok ? 'ok' : 'error'}>{r.msg.t}</Aviso>}
     </form>
   );
 }

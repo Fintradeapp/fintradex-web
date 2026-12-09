@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { supabase, errorAuth, urlSitio } from '@/lib/cliente/supabase';
+import { marcarEnvio, NOTA_REENVIO, textoBoton, useReenvio } from '@/lib/cliente/reenvio';
 import { PAISES, validarPassword, validarUsuario } from '@/lib/paises';
 import { VERSION_LEGAL } from '@/lib/legal';
 import Consentimientos from '@/components/Consentimientos';
@@ -11,18 +12,12 @@ import AccesoSocial from '@/components/AccesoSocial';
 import BarraCapital, { CAPITAL_DEFECTO, type Moneda } from '@/components/BarraCapital';
 
 function ReenviarAlta({ email }: { email: string }) {
-  const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
-  const [enviando, setEnviando] = useState(false);
-  const reenviar = async () => {
-    setEnviando(true);
-    const { error } = await supabase().auth.resend({ type: 'signup', email, options: { emailRedirectTo: urlSitio('/auth/confirmado') } });
-    setEnviando(false);
-    setMsg(error ? { ok: false, t: errorAuth(error) } : { ok: true, t: 'Te hemos enviado otro correo de activación.' });
-  };
+  const r = useReenvio(email);
   return (
     <div className="mt-3 space-y-2">
-      <button type="button" className="boton" onClick={reenviar} disabled={enviando} data-testid="r-reenviar">{enviando ? 'Enviando…' : 'Reenviar el correo'}</button>
-      {msg && <Aviso tipo={msg.ok ? 'ok' : 'error'}>{msg.t}</Aviso>}
+      <button type="button" className="boton" onClick={() => r.enviar()} disabled={r.enviando || r.restante > 0} data-testid="r-reenviar">{textoBoton(r.restante, r.enviando)}</button>
+      <p className="text-xs text-texto-2" data-testid="r-nota">{NOTA_REENVIO}</p>
+      {r.msg && <Aviso tipo={r.msg.ok ? 'ok' : 'error'}>{r.msg.t}</Aviso>}
     </div>
   );
 }
@@ -67,6 +62,7 @@ export default function Registro() {
     if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
       return setError('Ya existe una cuenta con ese correo. Entra con tu contraseña o, si la has olvidado, recupérala.');
     }
+    marcarEnvio(f.email);
     setHecho(true);
   };
 
@@ -75,7 +71,7 @@ export default function Registro() {
       <Mascota tam={90} animo="feliz" />
       <h1 className="subtitulo mt-2">Revisa tu correo</h1>
       <p className="mt-2 text-sm">Te hemos enviado un correo a <strong>{f.email}</strong> con el enlace de activación de cuenta. Pulsa el enlace para activarla y después <Link href="/entrar" className="enlace">entra</Link>.</p>
-      <p className="mt-2 text-xs text-texto-2">Si no lo ves en unos minutos, mira en la carpeta de spam o pide otro.</p>
+      <p className="mt-2 text-xs text-texto-2">Si no lo ves en unos minutos, mira en la carpeta de spam o pide otro con el botón de abajo.</p>
       <ReenviarAlta email={f.email.trim()} />
     </div>
   );
