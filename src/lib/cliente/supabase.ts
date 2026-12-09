@@ -28,7 +28,10 @@ export function errorAuth(e: { message?: string; code?: string } | null | undefi
   if (c === 'email_not_confirmed' || m.includes('not confirmed')) return 'Atención, tu cuenta aún no está activada. Revisa tu correo y pulsa el enlace de activación.';
   if (c === 'user_already_exists' || m.includes('already registered')) return 'Ya existe una cuenta con ese correo.';
   if (c === 'weak_password' || m.includes('password should')) return 'La contraseña es demasiado débil.';
-  if (c === 'over_email_send_rate_limit' || m.includes('rate limit')) return 'Se han enviado demasiados correos. Espera unos minutos y vuelve a intentarlo.';
+  // Supabase limita los envíos: uno por minuto a la misma dirección y un máximo por hora para toda la app.
+  const seg = m.match(/after (\d+) seconds?/)?.[1];
+  if (seg) return `Ya te hemos enviado un correo hace un momento. Revisa tu bandeja de entrada y la carpeta de spam; si no ha llegado, podrás pedir otro en ${seg} segundos.`;
+  if (c === 'over_email_send_rate_limit' || m.includes('rate limit')) return 'Ahora mismo no podemos enviar más correos. Revisa tu bandeja de entrada y la carpeta de spam por si ya te llegó, o inténtalo de nuevo en unos minutos.';
   if (c === 'otp_expired' || m.includes('expired') || m.includes('invalid or has expired')) return 'El enlace ha caducado o ya se usó.';
   if (c === 'same_password') return 'La nueva contraseña debe ser distinta de la actual.';
   if (m.includes('failed to fetch') || m.includes('network')) return 'No se ha podido conectar. Revisa tu conexión.';
