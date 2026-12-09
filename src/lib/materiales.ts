@@ -26,3 +26,9 @@ export const MATERIALES: Libro[] = [
     detalle: 'Con plantilla para tus propios casos.', pdf: 'FintradeX_Casos_practicos.pdf' },
 ];
 export const MATERIAL = Object.fromEntries(MATERIALES.map((m) => [m.id, m])) as Record<Libro['id'], Libro>;
+
+/** Secciones de muestra: las lee cualquier usuario registrado. El resto, solo quien tiene acceso de compra. */
+export const MUESTRA: Record<IdLibro, readonly string[]> = { ebook: ['pri', 'uso', 'c01'], 'curso-claude': ['pri', 'uso', 'c01'], casos: ['metodo', 'caso1'] };
+export const esMuestra = (libro: IdLibro, seccion: string) => MUESTRA[libro].includes(seccion);
+/** Texto que se muestra a los usuarios registrados sin acceso de compra. Sin enlace de compra: aún no hay venta. */
+export const TEXTO_SIN_ACCESO = 'El texto completo y los PDF forman parte del pack de materiales de FintradeX, que todavía no está a la venta. Mientras tanto puedes leer las secciones de muestra y usar el simulador gratis.';

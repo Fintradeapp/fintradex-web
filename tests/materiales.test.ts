@@ -1,8 +1,15 @@
 // Materiales formativos: el repositorio solo lleva índices públicos; el texto completo vive en la base de datos.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+// Acceso de compra simulado: solo 'comprador' lo tiene.
+const rpcs: [string, Record<string, unknown>][] = [];
+vi.mock('@/lib/servidor/db', async (orig) => ({
+  ...(await orig<typeof import('@/lib/servidor/db')>()),
+  rpc: async (fn: string, args: Record<string, unknown>) => { rpcs.push([fn, args]); return fn === 'fx_acceso_materiales' ? args.p_uid === 'comprador' : null; },
+}));
 import fs from 'node:fs';
 import { esLibro, exigirAccesoMateriales, indice, resumenPrompts } from '@/lib/servidor/contenido';
-import { MATERIALES } from '@/lib/materiales';
+import { esMuestra, MATERIALES, MUESTRA } from '@/lib/materiales';
 
 describe('materiales', () => {
   it.each([['ebook', 36, 28], ['curso-claude', 28, 20], ['casos', 12, 9]] as const)('%s: índice completo y sin texto', (l, total, numerados) => {
@@ -24,9 +31,20 @@ describe('materiales', () => {
     expect(fs.readFileSync('src/contenido/indices.json', 'utf8')).not.toMatch(/<p|"html"|"prompt":/);
     expect(MATERIALES.every((m) => /^FintradeX_\w+\.pdf$/.test(m.pdf))).toBe(true);
   });
-  it('solo con sesión hay acceso', async () => {
+  it('sin sesión: 401; muestras para registrados; el resto solo con acceso de compra', async () => {
     await expect(exigirAccesoMateriales(null)).rejects.toMatchObject({ estado: 401, codigo: 'registro' });
-    await expect(exigirAccesoMateriales('u1')).resolves.toBe('u1');
+    await expect(exigirAccesoMateriales(null, { muestra: true })).rejects.toMatchObject({ estado: 401, codigo: 'registro' });
+    await expect(exigirAccesoMateriales('u1', { muestra: true })).resolves.toBe('u1');
+    await expect(exigirAccesoMateriales('u1')).rejects.toMatchObject({ estado: 403, codigo: 'compra' });
+    await expect(exigirAccesoMateriales('comprador')).resolves.toBe('comprador');
+    expect(rpcs).toContainEqual(['fx_acceso_materiales', { p_uid: 'u1' }]);
     expect(esLibro('ebook')).toBe(true); expect(esLibro('prompts')).toBe(false); expect(esLibro('__proto__')).toBe(false);
+  });
+  it('las muestras existen en los índices y son pocas', () => {
+    for (const l of ['ebook', 'curso-claude', 'casos'] as const) {
+      for (const id of MUESTRA[l]) expect(indice(l).some((e) => e.id === id)).toBe(true);
+      expect(MUESTRA[l].length).toBeLessThanOrEqual(3);
+    }
+    expect(esMuestra('ebook', 'c01')).toBe(true); expect(esMuestra('ebook', 'c16')).toBe(false); expect(esMuestra('casos', 'caso2')).toBe(false);
   });
 });

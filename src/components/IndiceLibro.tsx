@@ -1,6 +1,6 @@
 // Índice de un libro, agrupado por partes (preliminares, partes, anexos).
 import Link from 'next/link';
-import type { Entrada, IdLibro } from '@/lib/materiales';
+import { esMuestra, type Entrada, type IdLibro } from '@/lib/materiales';
 
 export function grupos(ind: Entrada[], libro: IdLibro) {
   const out: { nombre: string; entradas: Entrada[] }[] = [];
@@ -25,6 +25,7 @@ export default function IndiceLibro({ libro, indice, actual }: { libro: IdLibro;
                   className={`flex gap-2 rounded px-2 py-1 leading-snug hover:bg-niebla ${e.id === actual ? 'bg-marino font-semibold text-white hover:bg-marino' : 'text-marino'}`}>
                   {e.num && <span className={`w-6 shrink-0 tabular-nums ${e.id === actual ? 'text-oro' : 'text-oro-oscuro'}`}>{e.num}</span>}
                   <span>{e.titulo}</span>
+                  {esMuestra(libro, e.id) && <span className={`ml-auto shrink-0 self-start rounded-full px-1.5 text-[10px] font-semibold uppercase tracking-wide ${e.id === actual ? 'bg-oro text-marino' : 'bg-oro-claro text-marino'}`}>Muestra</span>}
                 </Link>
               </li>
             ))}

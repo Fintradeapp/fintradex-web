@@ -26,7 +26,7 @@ function Ficha({ p }: { p: Prompt | PromptResumen }) {
       </summary>
       {!completo(p) ? (
         <div className="border-t border-linea p-4 text-sm">
-          El prompt completo, con cuándo usarlo, los datos que necesitas, un ejemplo, sus limitaciones y advertencias, es para usuarios registrados. <Link href="/registro" className="enlace font-semibold">Regístrate gratis</Link> o <Link href="/entrar" className="enlace font-semibold">entra</Link>.
+          El prompt completo, con cuándo usarlo, los datos que necesitas, un ejemplo, sus limitaciones y advertencias, forma parte del pack de materiales, que todavía no está a la venta. Mientras tanto, prueba el <Link href="/simulador" className="enlace font-semibold">simulador gratis</Link>.
         </div>
       ) : <div className="space-y-4 border-t border-linea p-4">
         <p className="text-sm"><strong className="text-marino">Cuándo usarlo.</strong> {p.cuando}</p>

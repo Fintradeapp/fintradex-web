@@ -9,7 +9,8 @@ import { VERSION_LEGAL } from '@/lib/legal';
 import { consultarIA, iaDisponible } from '@/lib/servidor/ia';
 import { resumenIA } from '@/lib/findix';
 import { nuevaClave, hashClave } from '@/lib/servidor/mcp';
-import { esLibro, exigirAccesoMateriales, indice } from '@/lib/servidor/contenido';
+import { esLibro, exigirAccesoMateriales, indice, tieneAccesoMateriales } from '@/lib/servidor/contenido';
+import { esMuestra } from '@/lib/materiales';
 
 type Ctx = { req: Request; url: URL; partes: string[]; uid: string | null; email: string | null; meta: Record<string, unknown>; cuenta: string | null };
 type Manejador = (c: Ctx) => Promise<unknown>;
@@ -392,7 +393,10 @@ const R: Record<string, Partial<Record<'GET' | 'POST' | 'PATCH' | 'DELETE', Mane
     DELETE: async (c) => { await rpc('fx_mcp_revocar', { p_uid: requiere(c), p_id: num(c.partes[2], 'la clave') }); return { ok: true }; },
   },
 
-  // Materiales de formación: el texto completo solo para quien tiene acceso (hoy, usuarios registrados).
+  // Materiales de formación: muestras para registrados; el texto completo, solo con acceso de compra.
+  'lectura/acceso': {
+    GET: async (c) => ({ sesion: !!c.uid, acceso: await tieneAccesoMateriales(c.uid) }),
+  },
   'lectura/prompts': {
     GET: async (c) => {
       await exigirAccesoMateriales(c.uid);
@@ -403,9 +407,9 @@ const R: Record<string, Partial<Record<'GET' | 'POST' | 'PATCH' | 'DELETE', Mane
   },
   'lectura/:libro/:seccion': {
     GET: async (c) => {
-      await exigirAccesoMateriales(c.uid);
       const [, libro, seccion] = c.partes;
       if (!esLibro(libro) || !indice(libro).some((e) => e.id === seccion)) throw new ErrorApp('material', 'Esa sección no existe.', 404);
+      await exigirAccesoMateriales(c.uid, { muestra: esMuestra(libro, seccion) });
       const html = await rpc<string | null>('fx_material', { p_libro: libro, p_seccion: seccion });
       if (!html) throw new ErrorApp('material', 'Esta sección no está disponible ahora mismo.', 503);
       return { html };
