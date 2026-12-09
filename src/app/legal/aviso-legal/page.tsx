@@ -12,7 +12,9 @@ export default function AvisoLegal() {
       <h2>Cotizaciones</h2>
       <p>Mientras no se indique otra fuente, los precios son <strong>simulados</strong> por FintradeX y las empresas e índices son ficticios. Las divisas, materias primas y criptomonedas usan nombres reales, pero sus precios en el simulador no son cotizaciones reales.</p>
       <h2>Propiedad intelectual</h2>
-      <p>La marca FintradeX, su logotipo, su mascota FindiX AI, el diseño y el código son de su titular. Los mensajes publicados por los usuarios son responsabilidad de sus autores.</p>
+      <p>La marca FintradeX, su logotipo, su mascota FindiX AI, el diseño y el código son de su titular. Los materiales de formación (ebook, curso, biblioteca de prompts, casos prácticos y recursos gratuitos) son obra protegida por derechos de autor: no se pueden copiar, distribuir ni publicar, total o parcialmente, sin autorización por escrito, salvo el uso personal que permitan las <a className="enlace" href="/legal/venta">condiciones de venta</a>. Los mensajes publicados por los usuarios son responsabilidad de sus autores.</p>
+      <h2>Ley aplicable</h2>
+      <p>Este sitio se rige por la ley española. Si eres consumidor, puedes acudir a los tribunales de tu domicilio.</p>
     </PaginaLegal>
   );
 }

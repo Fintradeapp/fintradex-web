@@ -17,12 +17,12 @@ El PDF del recurso gratuito está en el repositorio, que es público: cualquiera
 
 ## Lo que tiene que hacer el titular (en este orden)
 
-1. **Datos del titular** en Vercel → proyecto *fintradex-web* → Settings → Environment Variables: `NEXT_PUBLIC_TITULAR_NOMBRE`, `NEXT_PUBLIC_TITULAR_NIF`, `NEXT_PUBLIC_TITULAR_DIRECCION`, `NEXT_PUBLIC_EMAIL_PRIVACIDAD`. Después, *Redeploy*. Desaparece el aviso «Borrador pendiente de completar».
-2. **Revisión legal** de `/legal/venta`, `/legal/riesgos`, `/legal/privacidad` y `/legal/condiciones` por un profesional. Decide si mantienes la garantía voluntaria de 14 días (apartado 6 de las condiciones de venta).
+1. **Datos del titular** en Vercel → proyecto *fintradex-web* → Settings → Environment Variables: `NEXT_PUBLIC_TITULAR_NOMBRE`, `NEXT_PUBLIC_TITULAR_NIF`, `NEXT_PUBLIC_TITULAR_DIRECCION`, `NEXT_PUBLIC_EMAIL_PRIVACIDAD` y, solo si vendes como sociedad, `NEXT_PUBLIC_TITULAR_REGISTRO` (datos del Registro Mercantil). Después, *Redeploy*. Desaparece el aviso «Borrador pendiente de completar».
+2. **Revisión legal** de `/legal/venta`, `/legal/riesgos`, `/legal/privacidad` y `/legal/condiciones` por un profesional. Decide si mantienes la garantía voluntaria de 14 días (apartado 8 de las condiciones de venta).
 3. **Alta en Hacienda** (modelo 036/037) con un asesor.
 4. **Plan de Vercel**: el plan Hobby es solo para uso no comercial. Antes de vender, pasa a Pro (20 $/mes) o confirma con Vercel que tu uso está permitido.
 5. **Cuenta de Gumroad** (gumroad.com): créala tú, con tus datos y tu cuenta bancaria. Nunca compartas la contraseña ni las claves con nadie.
-6. **Productos en Gumroad**: crea los dos con la ficha de abajo y sube los 4 PDF. Activa la casilla de consentimiento para el contenido digital si Gumroad la ofrece; si no, añade el texto del apartado 5 de `/legal/venta` en la descripción.
+6. **Productos en Gumroad**: crea los dos con la ficha de abajo y sube los 4 PDF. Activa la casilla de consentimiento para el contenido digital si Gumroad la ofrece; si no, añade el texto del apartado 7 de `/legal/venta` en la descripción.
 7. **Compra de prueba** con tu propia tarjeta y reembolso desde el panel de Gumroad. Comprueba que llega el correo con los PDF.
 8. **Avisar a la lista de espera** (ver abajo) y cambiar en la web el texto «todavía no está a la venta» por el enlace de compra (lo puedo hacer yo cuando me pases la URL pública del producto).
 
@@ -68,3 +68,20 @@ order by l.creado;
 ```
 
 Importa el resultado en Brevo (plan gratuito) indicando que los contactos dieron su consentimiento en FintradeX, con la fecha. Solo escribe a quien está en esta lista y añade siempre un enlace de baja.
+
+La política de privacidad dice que la lista se conserva como máximo 12 meses después de abrir la venta. Pasado ese plazo, bórrala:
+
+```sql
+delete from fx.lista_espera;
+```
+
+## Revisión propia de los textos legales (9-12-2026)
+
+No sustituye la revisión de un profesional. Añadido tras comparar los textos con la información obligatoria:
+
+- Condiciones de venta: formato y requisitos técnicos (art. 97 TRLGDCU), quién puede comprar y pasos de la contratación, idioma y confirmación por correo (art. 27 LSSI), garantía legal de conformidad de dos años para contenido digital de suministro único, y que la confirmación recoge el consentimiento a la entrega inmediata.
+- Privacidad: compras (qué datos llegan de la plataforma, base jurídica y conservación), plazo de conservación de la lista de espera y la plataforma de pago como destinataria.
+- Aviso legal: derechos de autor de los materiales, datos registrales si el titular es una sociedad y ley aplicable.
+- Condiciones de uso: los materiales completos son de pago y remiten a las condiciones de venta.
+
+Preguntas para el profesional: ¿basta la casilla de Gumroad para el consentimiento del art. 103.m? ¿Mantener la garantía voluntaria de 14 días? ¿Edad mínima para comprar? ¿Hace falta un aviso específico por la guía de la CNMV sobre finfluencers en las redes sociales?

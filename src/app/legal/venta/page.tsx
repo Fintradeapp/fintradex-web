@@ -10,21 +10,29 @@ export default function Venta() {
       <p><Titular />. Si la compra se hace a través de una plataforma de pago que actúa como vendedor registrado (merchant of record), esa plataforma es quien te cobra, te emite la factura y declara los impuestos, y sus propias condiciones se aplican también al pago. La página de compra indica siempre qué plataforma se usa.</p>
       <h2>2. Qué compras</h2>
       <p>Contenido digital educativo en español, sin soporte material: los PDF del pack de materiales (ebook «Trading desde cero», curso «Claude para trading», biblioteca de prompts y casos prácticos) y el acceso a su lectura completa en la web de FintradeX con la cuenta asociada al correo de la compra. La descripción y el número de páginas de cada material están en la <Link className="enlace" href="/pack">página del pack</Link>. No incluye asesoramiento financiero, señales de trading ni conexión con brókeres.</p>
-      <h2>3. Precio y pago</h2>
+      <h2>3. Formato y requisitos técnicos</h2>
+      <p>Los materiales se entregan en archivos PDF, en español. Para leerlos necesitas un lector de PDF (los navegadores actuales lo incluyen) en ordenador, tableta o móvil. La lectura en la web necesita un navegador actualizado y una cuenta gratuita de FintradeX. Los archivos no llevan protección anticopia (DRM).</p>
+      <h2>4. Quién puede comprar y cómo se contrata</h2>
+      <ul>
+        <li>Para comprar tienes que ser mayor de edad o contar con el permiso de tus padres o tutores.</li>
+        <li>Pasos: eliges el producto en la página del pack, pasas a la página de pago de la plataforma, revisas el resumen del pedido (producto, precio con impuestos y correo de entrega), aceptas estas condiciones y la entrega inmediata, y pagas. Antes de pagar puedes corregir cualquier dato o volver atrás.</li>
+        <li>El contrato se celebra en español. Tras el pago recibes en tu correo la confirmación de la compra con el recibo, que te sirve de copia del contrato. Conservamos el registro de la compra para gestionar el acceso, las devoluciones y las obligaciones fiscales.</li>
+      </ul>
+      <h2>5. Precio y pago</h2>
       <p>El precio es el que aparece en la página de compra en el momento de pagar, con los impuestos incluidos. Es un pago único, sin suscripción ni renovaciones.</p>
-      <h2>4. Entrega</h2>
+      <h2>6. Entrega</h2>
       <p>Tras el pago recibes por correo el enlace de descarga. El acceso a la lectura completa en la web se activa para la cuenta de FintradeX con el mismo correo; si usas otro, escríbenos a {TITULAR.email}.</p>
-      <h2>5. Derecho de desistimiento</h2>
-      <p>Al tratarse de contenido digital sin soporte material, antes de pagar te pediremos que aceptes expresamente que la entrega empiece de inmediato y que reconozcas que, por ello, pierdes el derecho de desistimiento de 14 días (art. 103.m del texto refundido de la Ley General para la Defensa de los Consumidores y Usuarios).</p>
-      <h2>6. Garantía voluntaria de devolución</h2>
+      <h2>7. Derecho de desistimiento</h2>
+      <p>Al tratarse de contenido digital sin soporte material, antes de pagar te pediremos que aceptes expresamente que la entrega empiece de inmediato y que reconozcas que, por ello, pierdes el derecho de desistimiento de 14 días (art. 103.m del texto refundido de la Ley General para la Defensa de los Consumidores y Usuarios). La confirmación de la compra que recibes por correo recoge ese consentimiento. Si no lo das, no se puede completar la compra.</p>
+      <h2>8. Garantía voluntaria de devolución</h2>
       <p>Aun así, si el pack no te resulta útil, puedes pedir la devolución del importe en los 14 días naturales siguientes a la compra escribiendo a {TITULAR.email} con el correo usado en la compra. No hace falta que des un motivo. Devolveremos el importe por el mismo medio de pago y retiraremos el acceso a la lectura completa. Esta garantía es voluntaria y no limita tus derechos legales.</p>
-      <h2>7. Conformidad</h2>
-      <p>Si algún archivo no se descarga, está dañado o no corresponde con la descripción, escríbenos y lo corregiremos o te devolveremos el importe, conforme a la normativa de consumidores. Las correcciones de erratas de cada material se publican sin coste para quien lo compró.</p>
-      <h2>8. Licencia de uso</h2>
+      <h2>9. Garantía legal de conformidad</h2>
+      <p>Respondemos de cualquier falta de conformidad de los materiales que se manifieste en los dos años siguientes a la entrega, conforme a la normativa de consumidores. Si algún archivo no se descarga, está dañado o no corresponde con la descripción, escríbenos: lo corregiremos y, si no es posible, te devolveremos el importe. Las correcciones de erratas de cada material se publican sin coste para quien lo compró.</p>
+      <h2>10. Licencia de uso</h2>
       <p>Los materiales son obra protegida por derechos de autor. La compra te da una licencia personal e intransferible para leerlos e imprimirlos para tu uso. No está permitido revenderlos, compartir los archivos ni publicarlos, total o parcialmente, sin autorización por escrito.</p>
-      <h2>9. Contenido educativo</h2>
+      <h2>11. Contenido educativo</h2>
       <p>Los materiales tienen fines formativos y no son asesoramiento financiero. Lee el <Link className="enlace" href="/legal/riesgos">aviso de riesgos</Link>.</p>
-      <h2>10. Reclamaciones y ley aplicable</h2>
+      <h2>12. Reclamaciones y ley aplicable</h2>
       <p>Puedes escribirnos a {TITULAR.email}; te responderemos en el plazo máximo de un mes. Estas condiciones se rigen por la ley española. Si eres consumidor, puedes acudir a los tribunales de tu domicilio y a los servicios de consumo de tu comunidad autónoma.</p>
     </PaginaLegal>
   );

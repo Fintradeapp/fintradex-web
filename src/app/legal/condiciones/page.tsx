@@ -5,7 +5,7 @@ export default function Condiciones() {
   return (
     <PaginaLegal titulo="Condiciones de uso">
       <h2>1. Servicio</h2>
-      <p>FintradeX ofrece gratuitamente un simulador de bolsa con dinero virtual, retos entre usuarios, rankings, foros y contenidos educativos. El dinero virtual no tiene valor, no se puede canjear y no puede transferirse.</p>
+      <p>FintradeX ofrece gratuitamente un simulador de bolsa con dinero virtual, retos entre usuarios, rankings, foros y contenidos educativos gratuitos. Los materiales de formación completos son de pago y su compra se rige además por las <a className="enlace" href="/legal/venta">condiciones de venta</a>. El dinero virtual no tiene valor, no se puede canjear y no puede transferirse.</p>
       <h2>2. Requisitos</h2>
       <ul><li>Tener al menos 14 años. Si tienes entre 14 y 17 años, te recomendamos usar FintradeX con conocimiento de tus padres o tutores.</li><li>Facilitar un correo válido y mantener la contraseña en secreto.</li><li>Una cuenta por persona.</li></ul>
       <h2>3. Normas de la comunidad</h2>

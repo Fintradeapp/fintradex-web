@@ -11,4 +11,4 @@ export function PaginaLegal({ titulo, children }: { titulo: string; children: Re
     </article>
   );
 }
-export const Titular = () => <>{TITULAR.nombre}, con NIF {TITULAR.nif} y domicilio en {TITULAR.direccion}. Contacto: {TITULAR.email}</>;
+export const Titular = () => <>{TITULAR.nombre}, con NIF {TITULAR.nif} y domicilio en {TITULAR.direccion}. Contacto: {TITULAR.email}{TITULAR.registro ? `. ${TITULAR.registro}` : ''}</>;
