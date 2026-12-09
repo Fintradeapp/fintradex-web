@@ -8,6 +8,7 @@ import { cambioCuenta, cotizaciones, cotizar, velasDe, ORIGENES } from '@/lib/se
 import { VERSION_LEGAL } from '@/lib/legal';
 import { consultarIA, iaDisponible } from '@/lib/servidor/ia';
 import { resumenIA } from '@/lib/findix';
+import { nuevaClave, hashClave } from '@/lib/servidor/mcp';
 
 type Ctx = { req: Request; url: URL; partes: string[]; uid: string | null; email: string | null; meta: Record<string, unknown>; cuenta: string | null };
 type Manejador = (c: Ctx) => Promise<unknown>;
@@ -372,6 +373,22 @@ const R: Record<string, Partial<Record<'GET' | 'POST' | 'PATCH' | 'DELETE', Mane
       return { entrada: await rpc('fx_diario_nuevo', { p_uid: uid, p_texto: b.texto, p_emocion: b.emocion ?? null, p_operacion: num(b.operacion_id, 'la operación', true) }) };
     },
     DELETE: async (c) => { await rpc('fx_diario_borrar', { p_uid: requiere(c), p_id: num(c.url.searchParams.get('id'), 'la entrada') }); return { ok: true }; },
+  },
+
+  // ---------- Conector MCP de solo lectura (claves personales) ----------
+  'conector/claves': {
+    GET: async (c) => ({ claves: await rpc('fx_mcp_claves', { p_uid: requiere(c) }) }),
+    POST: async (c) => {
+      const uid = requiere(c);
+      const b = await cuerpo<{ nombre?: string }>(c.req);
+      const clave = nuevaClave();
+      const k = await rpc<{ id: number; prefijo: string; nombre: string; creada: string }>('fx_mcp_crear', { p_uid: uid, p_hash: hashClave(clave), p_prefijo: clave.slice(0, 12), p_nombre: String(b.nombre ?? '') });
+      // La clave completa solo se devuelve ahora: en la base de datos se guarda su hash.
+      return { clave: { ...k, valor: clave } };
+    },
+  },
+  'conector/claves/:id': {
+    DELETE: async (c) => { await rpc('fx_mcp_revocar', { p_uid: requiere(c), p_id: num(c.partes[2], 'la clave') }); return { ok: true }; },
   },
 
   ia: {

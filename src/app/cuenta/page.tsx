@@ -9,6 +9,7 @@ import { supabase, errorAuth, urlSitio } from '@/lib/cliente/supabase';
 import { din, dinero } from '@/lib/cliente/formato';
 import BarraCapital, { CAPITAL_DEFECTO, type Moneda } from '@/components/BarraCapital';
 import { PAISES, validarPassword } from '@/lib/paises';
+import ConectorClaude from '@/components/ConectorClaude';
 
 type Msg = { t: 'ok' | 'error'; m: string } | null;
 function Bloque({ id, titulo, children }: { id?: string; titulo: string; children: ReactNode }) {
@@ -110,6 +111,11 @@ function Cuenta() {
         </div>
         {a5.msg && <Aviso tipo={a5.msg.t}>{a5.msg.m}</Aviso>}
       </>}
+      </Bloque>
+
+      <Bloque id="claude" titulo="Conectar con Claude (solo lectura)">
+        {!yo!.principal && <p className="text-xs text-texto-2">El conector lee siempre tu cuenta principal, no la cartera del reto que estás viendo.</p>}
+        <ConectorClaude />
       </Bloque>
 
       <Bloque titulo="Mis datos (RGPD)">
