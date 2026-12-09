@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Logo from './Logo';
+import EnlacePack from './EnlacePack';
 
 export default function Pie() {
   return (
@@ -16,7 +17,7 @@ export default function Pie() {
             <li><Link href="/retos" className="hover:text-white">Retos</Link></li>
             <li><Link href="/comunidad" className="hover:text-white">Lista de inversores</Link></li>
             <li><Link href="/aprende" className="hover:text-white">Aprende a invertir</Link></li>
-            <li><Link href="/pack" className="hover:text-white">Pack de materiales</Link></li>
+            <EnlacePack className="hover:text-white" />
             <li><Link href="/sobre-fintradex" className="hover:text-white">Sobre FintradeX</Link></li>
             <li><Link href="/contacto" className="hover:text-white">Contacto</Link></li>
           </ul>
