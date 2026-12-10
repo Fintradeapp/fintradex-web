@@ -85,7 +85,7 @@ export default function Registro() {
           <li>✔ Acciones, índices, divisas, materias primas y criptomonedas (precios simulados)</li>
           <li>✔ Órdenes condicionales, stop loss, stop profit y CFD</li>
           <li>✔ Retos contra tus amigos con ranking privado</li>
-          <li>✔ FindiX AI, tu tutor robot que revisa tu forma de operar</li>
+          <li>✔ FindiX AI, tu tutor que revisa tu forma de operar</li>
         </ul>
         <p className="mt-6 text-xs text-white/70">Dinero virtual. No se piden datos bancarios. Edad mínima: 14 años.</p>
       </section>
