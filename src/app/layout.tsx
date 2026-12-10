@@ -7,9 +7,13 @@ import Pie from '@/components/Pie';
 import Intro from '@/components/Intro';
 import { CLAVE_INTRO } from '@/lib/intro';
 
+// Identificador público de editor de Google AdSense (no es un secreto: aparece en el código de cualquier web con anuncios).
+const ADSENSE_CLIENTE = 'ca-pub-7085905182923301';
+
 export const metadata: Metadata = {
   title: { default: 'FintradeX · Simulador de bolsa gratuito', template: '%s · FintradeX' },
   description: 'Simulador de bolsa educativo y gratuito: aprende a invertir con el capital virtual que elijas (de 500 a 100.000 € o $), retos contra tus amigos y FindiX AI. Precios simulados, sin dinero real.',
+  other: { 'google-adsense-account': ADSENSE_CLIENTE },
 };
 export const viewport: Viewport = { themeColor: '#0B1F3A', width: 'device-width', initialScale: 1 };
 
@@ -19,6 +23,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         {/* La intro no se muestra si ya se vio en esta sesión, si se llega desde un anuncio o una campaña (gclid, utm_…), en las páginas de aterrizaje y legales, ni a los robots. Se decide antes de pintar nada (sin parpadeo). */}
         <script dangerouslySetInnerHTML={{ __html: `try{if(sessionStorage.getItem('${CLAVE_INTRO}')||/[?&](gclid|gbraid|wbraid|utm_[a-z]+)=/.test(location.search)||/^\\/(empieza|pack|sobre-fintradex|contacto|legal)(\\/|$)/.test(location.pathname)||/bot|crawl|spider|Google-|AdsBot|Lighthouse/i.test(navigator.userAgent))document.documentElement.classList.add('sin-intro')}catch(e){}` }} />
+        {/* Código de Google AdSense. El mensaje de consentimiento (RGPD) lo muestra la propia etiqueta cuando se configura en AdSense → Privacidad y mensajes. */}
+        <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENTE}`} crossOrigin="anonymous" />
         <link rel="preload" href="/intro-logo.webp" as="image" type="image/webp" fetchPriority="high" />
       </head>
       <body className="flex min-h-screen flex-col">
