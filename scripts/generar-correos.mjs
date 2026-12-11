@@ -2,7 +2,7 @@
 // Uso: node scripts/generar-correos.mjs
 import { writeFileSync } from 'node:fs';
 
-const WEB = 'https://fintradex-web.vercel.app';
+const WEB = 'https://www.fintradexapp.com';
 const F = "font-family:'Segoe UI',Arial,Helvetica,sans-serif;";
 
 function plantilla({ titulo, resumen, texto, boton, enlace, ayuda, pie }) {

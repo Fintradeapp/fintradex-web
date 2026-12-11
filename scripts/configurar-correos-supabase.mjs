@@ -1,11 +1,11 @@
 // Aplica en Supabase Auth la configuración de correos de FintradeX:
 // URL del sitio, URL de redirección permitidas, asuntos y plantillas HTML con el logo.
-// Uso: SUPABASE_ACCESS_TOKEN=sbp_... node scripts/configurar-correos-supabase.mjs https://fintradex-web.vercel.app
+// Uso: SUPABASE_ACCESS_TOKEN=sbp_... node scripts/configurar-correos-supabase.mjs https://www.fintradexapp.com
 // El token personal se crea en supabase.com → Account → Access Tokens. No lo subas nunca al repositorio.
 import { readFileSync } from 'node:fs';
 
 const REF = process.env.SUPABASE_PROJECT_REF ?? 'vyiydiydzjvehhzpyrky';
-const SITIO = (process.argv[2] ?? 'https://fintradex-web.vercel.app').replace(/\/+$/, '');
+const SITIO = (process.argv[2] ?? 'https://www.fintradexapp.com').replace(/\/+$/, '');
 const token = process.env.SUPABASE_ACCESS_TOKEN;
 const leer = (f) => readFileSync(new URL(`../supabase/emails/${f}`, import.meta.url), 'utf8');
 

@@ -29,7 +29,7 @@ update fx.contacto set atendido = true where id = 1; -- tras responder
 
 ## Cómo hacer los anuncios para no tener problemas
 
-- **URL final:** `https://fintradex-web.vercel.app/empieza`.
+- **URL final:** `https://www.fintradexapp.com/empieza`.
 - **Anuncia el simulador educativo y el recurso gratuito, no el trading.** Google restringe los anuncios de CFD, forex y productos especulativos complejos (exigen licencia y certificación) y prohíbe los de señales o consejos de trading. Los cursos que solo enseñan conceptos quedan fuera, según guías de terceros, pero no hay confirmación oficial: no menciones CFD, forex, apalancamiento ni cripto en los anuncios.
 - **Sin promesas de dinero:** nada de «gana», «ingresos», «rentabilidad», «hazte rico», «libertad financiera».
 - **Ejemplos de anuncio que cumplen:**

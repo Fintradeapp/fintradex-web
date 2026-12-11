@@ -31,8 +31,8 @@ No devuelve el email.
 
 ## Dirección
 
-- `POST https://fintradex-web.vercel.app/api/mcp` con `Authorization: Bearer <clave>` (Claude Code).
-- `POST https://fintradex-web.vercel.app/api/mcp/<clave>` para clientes que solo admiten una URL
+- `POST https://www.fintradexapp.com/api/mcp` con `Authorization: Bearer <clave>` (Claude Code).
+- `POST https://www.fintradexapp.com/api/mcp/<clave>` para clientes que solo admiten una URL
   (conectores personalizados de Claude). Riesgo: la clave forma parte de la URL y puede quedar en
   registros de acceso; por eso es de solo lectura, revocable y limitada.
 
@@ -46,7 +46,7 @@ nombre «FintradeX», URL con la clave, sin OAuth.
 
 **Claude Code:**
 ```bash
-claude mcp add --transport http fintradex https://fintradex-web.vercel.app/api/mcp --header "Authorization: Bearer <clave>"
+claude mcp add --transport http fintradex https://www.fintradexapp.com/api/mcp --header "Authorization: Bearer <clave>"
 ```
 
 ## Pruebas realizadas (9/12/2026, entorno local)

@@ -10,7 +10,7 @@ Los correos de la cuenta los envía **Supabase Auth**. Para que salgan con la ma
 | `supabase/emails/recuperar.html` | Correo para cambiar la contraseña |
 | `supabase/emails/cambio-email.html` | Correo para confirmar un correo nuevo |
 | `supabase/emails/ASUNTOS.txt` | Asuntos de los tres correos |
-| `public/email/logo-libro.png` | Logo que se muestra en los correos (se publica en `https://fintradex-web.vercel.app/email/logo-libro.png`) |
+| `public/email/logo-libro.png` | Logo que se muestra en los correos (se publica en `https://www.fintradexapp.com/email/logo-libro.png`) |
 | `scripts/generar-correos.mjs` | Vuelve a generar los tres HTML con el mismo diseño (`node scripts/generar-correos.mjs`) |
 | `scripts/configurar-correos-supabase.mjs` | Aplica los pasos 1 y 2 automáticamente con un token de Supabase |
 
@@ -18,8 +18,8 @@ Los correos de la cuenta los envía **Supabase Auth**. Para que salgan con la ma
 
 En Supabase, abre **Authentication → URL Configuration**:
 
-- **Site URL:** `https://fintradex-web.vercel.app`
-- **Redirect URLs:** añade `https://fintradex-web.vercel.app/**`. Para pruebas en tu ordenador, añade también `http://localhost:3000/**`.
+- **Site URL:** `https://www.fintradexapp.com`
+- **Redirect URLs:** añade `https://www.fintradexapp.com/**`. Para pruebas en tu ordenador, añade también `http://localhost:3000/**`.
 
 Pulsa **Save**.
 
@@ -47,7 +47,7 @@ Las plantillas llevan a la web con un enlace `token_hash`. Así la cuenta se act
 1. Crea un token en supabase.com → **Account → Access Tokens**.
 2. Ejecuta:
    ```bash
-   SUPABASE_ACCESS_TOKEN=sbp_tu_token node scripts/configurar-correos-supabase.mjs https://fintradex-web.vercel.app
+   SUPABASE_ACCESS_TOKEN=sbp_tu_token node scripts/configurar-correos-supabase.mjs https://www.fintradexapp.com
    ```
 3. Borra el token después. Da acceso completo a tu cuenta de Supabase.
 
@@ -67,9 +67,9 @@ La contraseña SMTP se escribe solo en Supabase. No la pongas en el código ni l
 
 ## Comprobar
 
-1. Regístrate en `https://fintradex-web.vercel.app/registro` con un correo que no esté ya registrado.
+1. Regístrate en `https://www.fintradexapp.com/registro` con un correo que no esté ya registrado.
 2. Comprueba el correo que llega:
    - el remitente es FintradeX (tras el paso 3);
    - lleva el logo y el nombre «FintradeX App»;
-   - el botón «Activar mi cuenta» lleva a `fintradex-web.vercel.app/auth/confirmado` y muestra «¡Bienvenido a FintradeX!».
+   - el botón «Activar mi cuenta» lleva a `www.fintradexapp.com/auth/confirmado` y muestra «¡Bienvenido a FintradeX!».
 3. Si ves «El enlace ha caducado o ya se usó», entra con tu contraseña o pide un correo nuevo desde esa misma página.

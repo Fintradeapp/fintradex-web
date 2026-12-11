@@ -37,11 +37,11 @@ El PDF del recurso gratuito está en el repositorio, que es público: cualquiera
 > - Biblioteca de prompts: 40 prompts en 6 categorías (PDF de 53 páginas), cada uno con objetivo, datos necesarios, ejemplo, limitaciones y advertencias.
 > - Casos prácticos: un método de 17 puntos aplicado a 9 casos con datos simulados, incluidos los casos en que el análisis falla (PDF de 15 páginas).
 >
-> Puedes leer muestras gratis en fintradex-web.vercel.app/pack antes de comprar.
+> Puedes leer muestras gratis en www.fintradexapp.com/pack antes de comprar.
 >
 > Qué no es: no es asesoramiento financiero, no incluye señales y no promete ganancias. Operar en los mercados, y en especial con CFD, puede suponer la pérdida de todo el capital.
 >
-> Contenido digital de entrega inmediata. Condiciones de venta y devoluciones: fintradex-web.vercel.app/legal/venta
+> Contenido digital de entrega inmediata. Condiciones de venta y devoluciones: www.fintradexapp.com/legal/venta
 
 **Producto 2 · Ebook «Trading desde cero»** · precio previsto 19 €: el mismo texto, solo con el primer punto.
 
