@@ -1,5 +1,6 @@
+import { metaPagina } from '@/lib/seo';
 import { PaginaLegal } from '@/components/Legal';
-export const metadata = { title: 'Cookies y almacenamiento' };
+export const metadata = metaPagina('/legal/cookies', 'Cookies y almacenamiento', 'Qué cookies y almacenamiento local usa FintradeX y cómo gestionar tu consentimiento.');
 export default function Cookies() {
   return (
     <PaginaLegal titulo="Cookies y almacenamiento local">

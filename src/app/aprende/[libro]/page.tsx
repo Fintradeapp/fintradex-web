@@ -1,3 +1,4 @@
+import { metaPagina } from '@/lib/seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { MATERIAL } from '@/lib/materiales';
@@ -8,7 +9,7 @@ import { BotonPdf } from '@/components/MaterialesPrivados';
 export const generateStaticParams = () => ['ebook', 'curso-claude', 'casos'].map((libro) => ({ libro }));
 export async function generateMetadata({ params }: { params: Promise<{ libro: string }> }) {
   const { libro } = await params;
-  return esLibro(libro) ? { title: MATERIAL[libro].titulo, description: MATERIAL[libro].descripcion } : {};
+  return esLibro(libro) ? metaPagina(`/aprende/${libro}`, MATERIAL[libro].titulo, MATERIAL[libro].descripcion) : {};
 }
 
 export default async function Portada({ params }: { params: Promise<{ libro: string }> }) {

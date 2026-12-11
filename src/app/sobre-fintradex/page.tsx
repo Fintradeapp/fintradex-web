@@ -1,6 +1,7 @@
+import { metaPagina } from '@/lib/seo';
 import Link from 'next/link';
 import { Titular } from '@/components/Legal';
-export const metadata = { title: 'Sobre FintradeX', description: 'Qué es FintradeX, qué es gratis, qué es de pago, de dónde salen los datos y qué no hacemos.' };
+export const metadata = metaPagina('/sobre-fintradex', 'Sobre FintradeX', 'Qué es FintradeX, qué es gratis, qué es de pago, de dónde salen los datos y qué no hacemos.');
 export default function Sobre() {
   return (
     <article className="tarjeta mx-auto max-w-3xl space-y-4 text-sm leading-relaxed [&_h2]:mt-6 [&_h2]:text-base [&_h2]:font-bold [&_li]:ml-5 [&_li]:list-disc">

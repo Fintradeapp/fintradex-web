@@ -1,7 +1,8 @@
+import { metaPagina } from '@/lib/seo';
 import Link from 'next/link';
 import FormularioContacto from '@/components/FormularioContacto';
 import { Titular } from '@/components/Legal';
-export const metadata = { title: 'Contacto', description: 'Escribe a FintradeX: dudas sobre el simulador, el pack de materiales, la privacidad o errores de la web.' };
+export const metadata = metaPagina('/contacto', 'Contacto', 'Escribe a FintradeX: dudas sobre el simulador, el pack de materiales, la privacidad o errores de la web.');
 export default function Contacto() {
   return (
     <div className="mx-auto max-w-2xl space-y-4">

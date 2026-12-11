@@ -1,7 +1,8 @@
+import { metaPagina } from '@/lib/seo';
 import Link from 'next/link';
 import { PaginaLegal, Titular } from '@/components/Legal';
 import { TITULAR } from '@/lib/legal';
-export const metadata = { title: 'Condiciones de venta y devoluciones' };
+export const metadata = metaPagina('/legal/venta', 'Condiciones de venta y devoluciones', 'Condiciones de venta y devoluciones de los materiales de pago de FintradeX.');
 export default function Venta() {
   return (
     <PaginaLegal titulo="Condiciones de venta y devoluciones">

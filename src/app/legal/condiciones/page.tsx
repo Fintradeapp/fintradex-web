@@ -1,6 +1,7 @@
+import { metaPagina } from '@/lib/seo';
 import { PaginaLegal } from '@/components/Legal';
 import { TITULAR } from '@/lib/legal';
-export const metadata = { title: 'Condiciones de uso' };
+export const metadata = metaPagina('/legal/condiciones', 'Condiciones de uso', 'Condiciones de uso de FintradeX, el simulador de bolsa educativo con dinero virtual.');
 export default function Condiciones() {
   return (
     <PaginaLegal titulo="Condiciones de uso">

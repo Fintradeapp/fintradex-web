@@ -1,6 +1,7 @@
+import { metaPagina } from '@/lib/seo';
 import Link from 'next/link';
 import { PaginaLegal } from '@/components/Legal';
-export const metadata = { title: 'Aviso de riesgos' };
+export const metadata = metaPagina('/legal/riesgos', 'Aviso de riesgos', 'Aviso de riesgos: FintradeX es contenido educativo con dinero virtual y no es asesoramiento financiero.');
 export default function Riesgos() {
   return (
     <PaginaLegal titulo="Aviso de riesgos">

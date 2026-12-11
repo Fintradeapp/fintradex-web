@@ -1,6 +1,7 @@
+import { metaPagina } from '@/lib/seo';
 import Link from 'next/link';
 import { RECURSO_GRATIS } from '@/lib/materiales';
-export const metadata = { title: 'Aprende a invertir sin arriesgar dinero', description: 'Simulador de bolsa gratuito con dinero virtual, retos con amigos y un PDF gratis para practicar con método. Contenido educativo, sin dinero real.' };
+export const metadata = metaPagina('/empieza', 'Aprende a invertir sin arriesgar dinero', 'Simulador de bolsa gratuito con dinero virtual, retos con amigos y un PDF gratis para practicar con método. Contenido educativo, sin dinero real.');
 const PASOS: [string, string][] = [
   ['Crea tu cuenta gratis', 'Solo necesitas un correo. Sin tarjeta y sin datos bancarios.'],
   ['Elige tu capital virtual', 'De 500 a 100.000 € o $. Es dinero de práctica: no se puede ingresar ni retirar dinero real.'],

@@ -1,5 +1,6 @@
+import { metaPagina } from '@/lib/seo';
 import { PaginaLegal, Titular } from '@/components/Legal';
-export const metadata = { title: 'Aviso legal' };
+export const metadata = metaPagina('/legal/aviso-legal', 'Aviso legal', 'Aviso legal de FintradeX: titular del sitio, objeto de la web, cotizaciones, propiedad intelectual y ley aplicable.');
 export default function AvisoLegal() {
   return (
     <PaginaLegal titulo="Aviso legal">

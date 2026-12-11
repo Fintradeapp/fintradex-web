@@ -1,6 +1,7 @@
+import { metaPagina } from '@/lib/seo';
 import { PaginaLegal, Titular } from '@/components/Legal';
 import { TITULAR } from '@/lib/legal';
-export const metadata = { title: 'Política de privacidad' };
+export const metadata = metaPagina('/legal/privacidad', 'Política de privacidad', 'Política de privacidad de FintradeX: qué datos tratamos, para qué y cuáles son tus derechos.');
 export default function Privacidad() {
   return (
     <PaginaLegal titulo="Política de privacidad">

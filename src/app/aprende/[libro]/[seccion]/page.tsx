@@ -1,3 +1,4 @@
+import { metaPagina } from '@/lib/seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { MATERIAL } from '@/lib/materiales';
@@ -11,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ libro: st
   const { libro, seccion } = await params;
   if (!esLibro(libro)) return {};
   const s = indice(libro).find((x) => x.id === seccion);
-  return s ? { title: `${s.titulo} · ${MATERIAL[libro].titulo}` } : {};
+  return s ? metaPagina(`/aprende/${libro}/${seccion}`, `${s.titulo} · ${MATERIAL[libro].titulo}`, MATERIAL[libro].descripcion) : {};
 }
 
 export default async function Lectura({ params }: { params: Promise<{ libro: string; seccion: string }> }) {

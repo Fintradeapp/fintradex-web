@@ -1,8 +1,9 @@
+import { metaPagina } from '@/lib/seo';
 import Link from 'next/link';
 import { MATERIALES, MUESTRA, RECURSO_GRATIS } from '@/lib/materiales';
 import { ListaEspera, DescargaRecurso } from '@/components/Pack';
 
-export const metadata = { title: 'Pack de materiales', description: 'Ebook, curso de Claude, biblioteca de prompts y casos prácticos de FintradeX. Todavía no está a la venta: apúntate a la lista de espera.' };
+export const metadata = metaPagina('/pack', 'Pack de materiales', 'Ebook, curso de Claude, biblioteca de prompts y casos prácticos de FintradeX. Todavía no está a la venta: apúntate a la lista de espera.');
 
 // Páginas de cada PDF, comprobadas en los archivos generados.
 const PAGINAS_PDF: Record<string, number> = { ebook: 91, 'curso-claude': 35, prompts: 53, casos: 15 };

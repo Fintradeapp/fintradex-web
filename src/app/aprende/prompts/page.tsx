@@ -1,9 +1,10 @@
+import { metaPagina } from '@/lib/seo';
 import Link from 'next/link';
 import { MATERIAL } from '@/lib/materiales';
 import { resumenPrompts } from '@/lib/servidor/contenido';
 import { BotonPdf, PromptsCompletos } from '@/components/MaterialesPrivados';
 
-export const metadata = { title: 'Biblioteca de prompts', description: MATERIAL.prompts.descripcion };
+export const metadata = metaPagina('/aprende/prompts', 'Biblioteca de prompts', MATERIAL.prompts.descripcion);
 
 export default function Prompts() {
   const b = resumenPrompts(), m = MATERIAL.prompts;
