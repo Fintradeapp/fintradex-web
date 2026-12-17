@@ -53,6 +53,8 @@ Sandbox «FintradeX pruebas», creado con la CLI de Stripe. Plan de Stripe (`str
 
 Compra con la tarjeta de prueba 4242 desde una dirección de Madrid: Checkout mostró «IVA (4 % incluido) 1,12 €» y «Vendido a través de Link», redirigió a `/pack` y el webhook (local, con `stripe listen`) recibió `checkout.session.completed` con el correo, el `payment_link` y el `payment_intent`, y registró la compra con acceso. Reembolso total con la CLI: llegó `charge.refunded` y se marcó la compra como reembolsada. La base de datos era simulada en esta prueba; falta repetirla contra la web publicada con el secreto del webhook en Vercel.
 
+Webhook del sandbox creado con la CLI hacia `https://www.fintradexapp.com/api/stripe/webhook` (los tres eventos). En Vercel (Production): `STRIPE_ENLACES_PACK` con el Payment Link del sandbox y `STRIPE_WEBHOOK_SECRET` con el secreto de ese webhook. **Antes de vender**, cambia los dos por los del modo real y vuelve a publicar.
+
 Adaptive Pricing está activado por defecto: a un comprador de fuera de la zona euro le ofrece pagar en su moneda (el importe que llega al webhook puede no ser 29 €), por eso el webhook no comprueba el importe.
 
 ## Dar acceso en la web a quien compra
