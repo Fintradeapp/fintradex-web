@@ -24,8 +24,9 @@ El PDF del recurso gratuito está en el repositorio, que es público: cualquiera
 5. **Cuenta de Stripe** (stripe.com, sin cuota): créala tú, con tus datos y tu cuenta bancaria. Nunca compartas la contraseña ni las claves secretas con nadie, tampoco en el chat.
 6. **Activar Managed Payments** en el panel de Stripe (Settings → Managed Payments). Stripe revisa si tu negocio cumple los requisitos; si tienes dudas sobre el material educativo de trading, pregúntales antes de vender. Comisión: 1,5 % + 0,25 € (tarjeta estándar del EEE) + 3,5 % de Managed Payments por venta (página de precios de Stripe, 17-12-2026).
 7. **Productos**: crea cada producto con la ficha de abajo, con el código fiscal `txcd_10302000` (Digital Books - downloaded - non subscription - with permanent rights), que está en la lista de códigos admitidos por Managed Payments. Los PDF no se suben a Stripe: se descargan desde la web. Crea un **Payment Link** por producto, con precio «impuestos incluidos», y en los ajustes de Checkout añade la URL de `/legal/venta` como condiciones y activa que el cliente tenga que aceptarlas. Comprueba que la casilla recoge el consentimiento a la entrega inmediata del apartado 7; si no lo hace, consúltalo con el profesional.
-8. **Compra de prueba** con tu propia tarjeta y reembolso desde el panel de Stripe. Comprueba que llegan el recibo y la factura de Link y que, tras dar el acceso (abajo), se descargan los PDF desde la web.
-9. **Avisar a la lista de espera** (ver abajo) y cambiar en la web el texto «todavía no está a la venta» por el enlace de compra (lo puedo hacer yo cuando me pases la URL pública del producto).
+8. **Webhook (alta automática)**: en Stripe → Developers → Webhooks → *Add endpoint*, URL `https://www.fintradexapp.com/api/stripe/webhook`, eventos `checkout.session.completed`, `checkout.session.async_payment_succeeded` y `charge.refunded`. Copia el *Signing secret* (whsec_...) y en Vercel → Settings → Environment Variables crea `STRIPE_WEBHOOK_SECRET` con ese valor y `STRIPE_ENLACES_PACK` con el id del Payment Link del pack (plink_..., en la URL del enlace dentro del panel); si hay varios, sepáralos con comas. Después, *Redeploy*. En el Payment Link, en «Después del pago», pon que redirija a `https://www.fintradexapp.com/pack`. Haz primero todo esto en el **modo de prueba** de Stripe (otro endpoint y otro secreto) y cambia a modo real al terminar.
+9. **Compra de prueba** con tu propia tarjeta y reembolso desde el panel de Stripe. Comprueba que llegan el recibo y la factura de Link, que en Supabase aparece la fila en `fx.compras` y que, entrando con el correo de la compra, se descargan los PDF desde la web. Reembolsa y comprueba que el acceso desaparece.
+10. **Avisar a la lista de espera** (ver abajo) y cambiar en la web el texto «todavía no está a la venta» por el enlace de compra (lo puedo hacer yo cuando me pases la URL pública del producto).
 
 ## Ficha de producto (Stripe)
 
@@ -48,7 +49,11 @@ El PDF del recurso gratuito está en el repositorio, que es público: cualquiera
 
 ## Dar acceso en la web a quien compra
 
-Hasta que haya una integración automática (con el webhook `checkout.session.completed` de Stripe; se hará y se probará después en modo de prueba de Stripe), el acceso se da a mano en Supabase → SQL Editor, con el correo de la compra:
+Automático desde el 17-12-2026: el webhook de Stripe (`src/app/api/stripe/webhook`) guarda cada pago en `fx.compras` y la web da acceso a la cuenta de FintradeX con ese correo, ya confirmado, también si se registra después de pagar. Solo dan acceso los Payment Links de `STRIPE_ENLACES_PACK`; las demás compras se guardan sin acceso. Un reembolso total retira el acceso; uno parcial no. Probado en local con eventos firmados simulados y en la base de datos con una compra de prueba deshecha; falta probarlo con Stripe real (paso 9).
+
+Ver las compras: `select creado, email, importe, moneda, estado, modo, da_acceso from fx.compras order by creado desc;`
+
+Si alguien pagó con otro correo, dale acceso a mano en Supabase → SQL Editor, con el correo de su cuenta:
 
 ```sql
 insert into fx.acceso_materiales (uid, origen)
