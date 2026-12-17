@@ -78,13 +78,21 @@ Si la persona pide la devolución: `delete from fx.acceso_materiales where uid =
 La web muestra «todavía no está a la venta» mientras no existan estas dos variables en Vercel (Production). Al ponerlas y volver a desplegar, aparecen el precio y el botón «Comprar el pack» en /pack, y cambian los textos de inicio, /aprende, /sobre-fintradex, la biblioteca de prompts, el aviso de acceso y el aviso de /legal/venta (se oculta).
 
 - `NEXT_PUBLIC_PACK_URL_COMPRA`: el Payment Link real, `https://buy.stripe.com/...`. Los enlaces `test_` se ignoran a propósito.
-- `NEXT_PUBLIC_PACK_PRECIO`: el precio tal como se verá, por ejemplo `29 €`.
+- `NEXT_PUBLIC_PACK_PRECIO`: el precio tal como se verá: `49,99 €`.
+- Materiales sueltos (opcional): `NEXT_PUBLIC_LIBRO_PRECIO` = `19,99 €` y un enlace real por material en `NEXT_PUBLIC_URL_COMPRA_EBOOK`, `_CURSO_CLAUDE`, `_PROMPTS` y `_CASOS`. Cada tarjeta de /pack muestra «Comprar solo este · 19,99 €» si su enlace existe.
+- Webhook: `STRIPE_ENLACES_LIBROS` = `plink_…=ebook,plink_…=curso-claude,plink_…=prompts,plink_…=casos`. Quien compra un material suelto solo accede a ese (texto completo y PDF); el pack da los cuatro.
 
 El botón añade `?prefilled_email=` con el correo de la cuenta si hay sesión, para que el pago quede ligado a esa cuenta.
 
-Antes de ponerlas, en el mismo despliegue: `STRIPE_WEBHOOK_SECRET` con el secreto del webhook en modo real y `STRIPE_ENLACES_PACK` con el `plink_` real (ahora tienen los del sandbox). Probado en local con un enlace inventado: con las variables vacías no cambia nada; con ellas aparece el botón.
+Antes de ponerlas, en el mismo despliegue: `STRIPE_WEBHOOK_SECRET` con el secreto del webhook en modo real, y `STRIPE_ENLACES_PACK` y `STRIPE_ENLACES_LIBROS` con los `plink_` reales (ahora tienen los del sandbox). Probado en local con un enlace inventado: con las variables vacías no cambia nada; con ellas aparece el botón.
 
 Para cerrar la venta, borra las dos variables y vuelve a desplegar.
+
+### Precios (decididos el 17-12-2026)
+
+Pack con los cuatro materiales: **49,99 €**. Cada material suelto: **19,99 €**. IVA incluido (en España, 4 % para libros electrónicos; en otros países, el suyo; lo calcula y declara Stripe como vendedor). Neto aproximado tras quitar el IVA del país del comprador y las comisiones de Managed Payments (3,5 %) y de tarjeta (1,5 % + 0,25 €): por pack, de unos 38,6 € (IVA del 21 %) a unos 45,3 € (IVA del 4 %); por material, de unos 15,3 € a unos 18,0 €. Antes de tus impuestos. Cifras orientativas: confírmalas en el panel de Stripe.
+
+Sandbox (17-12-2026): pack `plink_1UnlssPFlaicdyNFNHcDhGF9` (49,99 €); ebook `plink_1UnlsvPFlaicdyNF5icXUDCB`, curso `plink_1UnlsxPFlaicdyNFBFQIAbFu`, prompts `plink_1Unlt0PFlaicdyNFsqsdLpEg`, casos `plink_1Unlt2PFlaicdyNF2yinVJRu` (19,99 € cada uno). El enlace antiguo de 29 € está desactivado. Migración `019_compras_por_material`: la tabla `fx.compras` guarda `producto` (`pack` o el material).
 
 ## Exportar la lista de espera
 

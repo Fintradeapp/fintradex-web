@@ -9,7 +9,7 @@ import { VERSION_LEGAL } from '@/lib/legal';
 import { consultarIA, iaDisponible } from '@/lib/servidor/ia';
 import { resumenIA } from '@/lib/findix';
 import { nuevaClave, hashClave } from '@/lib/servidor/mcp';
-import { esLibro, exigirAccesoMateriales, indice, tieneAccesoMateriales } from '@/lib/servidor/contenido';
+import { esLibro, exigirAccesoMateriales, indice, materialesConAcceso } from '@/lib/servidor/contenido';
 import { esMuestra, VERSION_LISTA } from '@/lib/materiales';
 import { createHash } from 'node:crypto';
 
@@ -396,7 +396,7 @@ const R: Record<string, Partial<Record<'GET' | 'POST' | 'PATCH' | 'DELETE', Mane
 
   // Materiales de formación: muestras para registrados; el texto completo, solo con acceso de compra.
   'lectura/acceso': {
-    GET: async (c) => ({ sesion: !!c.uid, acceso: await tieneAccesoMateriales(c.uid) }),
+    GET: async (c) => { const m = await materialesConAcceso(c.uid); return { sesion: !!c.uid, acceso: m.length === 4, materiales: m }; },
   },
   // Formulario de contacto: abierto a todos; tamaños validados aquí y en la base de datos, y límite por IP.
   contacto: {
@@ -428,7 +428,7 @@ const R: Record<string, Partial<Record<'GET' | 'POST' | 'PATCH' | 'DELETE', Mane
   },
   'lectura/prompts': {
     GET: async (c) => {
-      await exigirAccesoMateriales(c.uid);
+      await exigirAccesoMateriales(c.uid, 'prompts');
       const t = await rpc<string | null>('fx_material', { p_libro: 'prompts', p_seccion: 'biblioteca' });
       if (!t) throw new ErrorApp('material', 'La biblioteca de prompts no está disponible ahora mismo.', 503);
       return JSON.parse(t);
@@ -438,7 +438,7 @@ const R: Record<string, Partial<Record<'GET' | 'POST' | 'PATCH' | 'DELETE', Mane
     GET: async (c) => {
       const [, libro, seccion] = c.partes;
       if (!esLibro(libro) || !indice(libro).some((e) => e.id === seccion)) throw new ErrorApp('material', 'Esa sección no existe.', 404);
-      await exigirAccesoMateriales(c.uid, { muestra: esMuestra(libro, seccion) });
+      await exigirAccesoMateriales(c.uid, libro, { muestra: esMuestra(libro, seccion) });
       const html = await rpc<string | null>('fx_material', { p_libro: libro, p_seccion: seccion });
       if (!html) throw new ErrorApp('material', 'Esta sección no está disponible ahora mismo.', 503);
       return { html };

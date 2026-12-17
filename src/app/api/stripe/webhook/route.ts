@@ -1,8 +1,9 @@
-// Webhook de Stripe: registra las compras del pack (Payment Links con Managed Payments) y los reembolsos.
+// Webhook de Stripe: registra las compras del pack o de cada material (Payment Links con Managed Payments) y los reembolsos.
 // Solo lee lo que Stripe envía; no llama a la API de Stripe ni necesita su clave secreta de API.
 // Variables de entorno (Vercel, nunca en el repositorio):
 //   STRIPE_WEBHOOK_SECRET  secreto de firma del endpoint (whsec_...), del panel de Stripe → Webhooks.
 //   STRIPE_ENLACES_PACK    ids de los Payment Links que dan acceso al pack completo (plink_...), separados por comas.
+//   STRIPE_ENLACES_LIBROS  Payment Links de cada material suelto: plink_...=ebook,plink_...=curso-claude,... (prompts, casos).
 import { rpc } from '@/lib/servidor/db';
 import { firmaValida } from '@/lib/servidor/stripe';
 
@@ -12,6 +13,19 @@ const r = (estado: number, cuerpo: Record<string, unknown>) =>
 type Sesion = { id: string; mode?: string; payment_status?: string; payment_intent?: string | null; payment_link?: string | null;
   amount_total?: number | null; currency?: string | null; customer_details?: { email?: string | null } | null; customer_email?: string | null };
 type Cargo = { payment_intent?: string | null; refunded?: boolean };
+
+const MATERIALES = ['ebook', 'curso-claude', 'prompts', 'casos'];
+/** Qué da cada Payment Link: 'pack', un material o null (se registra sin acceso). */
+function productoDeEnlace(enlace: string | null): string | null {
+  if (!enlace) return null;
+  const pack = (process.env.STRIPE_ENLACES_PACK ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  if (pack.includes(enlace)) return 'pack';
+  for (const par of (process.env.STRIPE_ENLACES_LIBROS ?? '').split(',')) {
+    const [id, mat] = par.split('=').map((x) => x.trim());
+    if (id === enlace && MATERIALES.includes(mat)) return mat;
+  }
+  return null;
+}
 
 export async function POST(req: Request) {
   const secreto = (process.env.STRIPE_WEBHOOK_SECRET ?? '').trim(); // sin espacios ni saltos de línea al pegarlo
@@ -29,12 +43,11 @@ export async function POST(req: Request) {
       if (s.mode !== 'payment' || s.payment_status !== 'paid') return r(200, { ok: true, ignorado: 'sin cobrar' });
       const email = s.customer_details?.email ?? s.customer_email ?? null;
       if (!email) { console.error(`stripe: sesión ${s.id} sin correo`); return r(200, { ok: true, ignorado: 'sin correo' }); }
-      const pack = (process.env.STRIPE_ENLACES_PACK ?? '').split(',').map((x) => x.trim()).filter(Boolean);
-      const daAcceso = !!s.payment_link && pack.includes(s.payment_link);
-      if (!daAcceso) console.warn(`stripe: la sesión ${s.id} (enlace ${s.payment_link ?? 'ninguno'}) no está en STRIPE_ENLACES_PACK; se registra sin acceso`);
+      const producto = productoDeEnlace(s.payment_link ?? null);
+      if (!producto) console.warn(`stripe: la sesión ${s.id} (enlace ${s.payment_link ?? 'ninguno'}) no está en STRIPE_ENLACES_PACK ni en STRIPE_ENLACES_LIBROS; se registra sin acceso`);
       await rpc('fx_registrar_compra', { p_sesion: s.id, p_pago: s.payment_intent ?? null, p_email: email, p_enlace: s.payment_link ?? null,
-        p_importe: s.amount_total ?? null, p_moneda: s.currency ?? null, p_da_acceso: daAcceso, p_modo: ev.livemode ? 'real' : 'prueba' });
-      return r(200, { ok: true, acceso: daAcceso });
+        p_importe: s.amount_total ?? null, p_moneda: s.currency ?? null, p_da_acceso: !!producto, p_modo: ev.livemode ? 'real' : 'prueba', p_producto: producto });
+      return r(200, { ok: true, acceso: producto });
     }
     if (ev.type === 'charge.refunded') {
       const c = obj as Cargo;

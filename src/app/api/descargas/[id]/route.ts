@@ -25,7 +25,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     const m = (MATERIAL as Record<string, Libro | undefined>)[id];
     if (!m || !Object.hasOwn(MATERIAL, id)) throw new ErrorApp('material', 'Ese material no existe.', 404);
     const token = req.headers.get('authorization')?.replace(/^Bearer /, '') ?? null;
-    await exigirAccesoMateriales((await usuarioDeToken(token))?.id ?? null);
+    await exigirAccesoMateriales((await usuarioDeToken(token))?.id ?? null, m.id);
     const partes = await rpc<number>('fx_material_pdf_partes', { p_id: id });
     if (!partes) throw new ErrorApp('material', 'Este PDF no está disponible ahora mismo.', 503);
     let n = 0;

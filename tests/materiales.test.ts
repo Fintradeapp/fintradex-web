@@ -1,14 +1,14 @@
 // Materiales formativos: el repositorio solo lleva índices públicos; el texto completo vive en la base de datos.
 import { describe, expect, it, vi } from 'vitest';
 
-// Acceso de compra simulado: solo 'comprador' lo tiene.
+// Acceso de compra simulado: 'comprador' tiene el pack; 'suelto' solo compró el ebook.
 const rpcs: [string, Record<string, unknown>][] = [];
 vi.mock('@/lib/servidor/db', async (orig) => ({
   ...(await orig<typeof import('@/lib/servidor/db')>()),
-  rpc: async (fn: string, args: Record<string, unknown>) => { rpcs.push([fn, args]); return fn === 'fx_acceso_materiales' ? args.p_uid === 'comprador' : null; },
+  rpc: async (fn: string, args: Record<string, unknown>) => { rpcs.push([fn, args]); return fn === 'fx_materiales_con_acceso' ? ({ comprador: ['ebook', 'curso-claude', 'prompts', 'casos', 'x'], suelto: ['ebook'] } as Record<string, string[]>)[String(args.p_uid)] ?? [] : null; },
 }));
 import fs from 'node:fs';
-import { esLibro, exigirAccesoMateriales, indice, resumenPrompts } from '@/lib/servidor/contenido';
+import { esLibro, exigirAccesoMateriales, indice, materialesConAcceso, resumenPrompts } from '@/lib/servidor/contenido';
 import { esMuestra, MATERIALES, MUESTRA } from '@/lib/materiales';
 
 describe('materiales', () => {
@@ -31,13 +31,18 @@ describe('materiales', () => {
     expect(fs.readFileSync('src/contenido/indices.json', 'utf8')).not.toMatch(/<p|"html"|"prompt":/);
     expect(MATERIALES.every((m) => /^FintradeX_\w+\.pdf$/.test(m.pdf))).toBe(true);
   });
-  it('sin sesión: 401; muestras para registrados; el resto solo con acceso de compra', async () => {
-    await expect(exigirAccesoMateriales(null)).rejects.toMatchObject({ estado: 401, codigo: 'registro' });
-    await expect(exigirAccesoMateriales(null, { muestra: true })).rejects.toMatchObject({ estado: 401, codigo: 'registro' });
-    await expect(exigirAccesoMateriales('u1', { muestra: true })).resolves.toBe('u1');
-    await expect(exigirAccesoMateriales('u1')).rejects.toMatchObject({ estado: 403, codigo: 'compra' });
-    await expect(exigirAccesoMateriales('comprador')).resolves.toBe('comprador');
-    expect(rpcs).toContainEqual(['fx_acceso_materiales', { p_uid: 'u1' }]);
+  it('sin sesión: 401; muestras para registrados; el resto solo con la compra de ese material o del pack', async () => {
+    await expect(exigirAccesoMateriales(null, 'ebook')).rejects.toMatchObject({ estado: 401, codigo: 'registro' });
+    await expect(exigirAccesoMateriales(null, 'ebook', { muestra: true })).rejects.toMatchObject({ estado: 401, codigo: 'registro' });
+    await expect(exigirAccesoMateriales('u1', 'ebook', { muestra: true })).resolves.toBe('u1');
+    await expect(exigirAccesoMateriales('u1', 'ebook')).rejects.toMatchObject({ estado: 403, codigo: 'compra' });
+    for (const m of ['ebook', 'curso-claude', 'prompts', 'casos'] as const) await expect(exigirAccesoMateriales('comprador', m)).resolves.toBe('comprador');
+    await expect(exigirAccesoMateriales('suelto', 'ebook')).resolves.toBe('suelto');
+    await expect(exigirAccesoMateriales('suelto', 'casos')).rejects.toMatchObject({ estado: 403, codigo: 'compra' });
+    await expect(exigirAccesoMateriales('suelto', 'prompts')).rejects.toMatchObject({ estado: 403, codigo: 'compra' });
+    expect(await materialesConAcceso('comprador')).toEqual(['ebook', 'curso-claude', 'prompts', 'casos']); // descarta valores desconocidos
+    expect(await materialesConAcceso(null)).toEqual([]);
+    expect(rpcs).toContainEqual(['fx_materiales_con_acceso', { p_uid: 'u1' }]);
     expect(esLibro('ebook')).toBe(true); expect(esLibro('prompts')).toBe(false); expect(esLibro('__proto__')).toBe(false);
   });
   it('las muestras existen en los índices y son pocas', () => {

@@ -6,7 +6,7 @@ import { useSesion } from './Sesion';
 import { api, ErrorApi } from '@/lib/cliente/api';
 import { supabase } from '@/lib/cliente/supabase';
 import { RECURSO_GRATIS, TEXTO_CONSENTIMIENTO_LISTA } from '@/lib/materiales';
-import { VENTA, urlCompra } from '@/lib/venta';
+import { VENTA, conEmail, urlCompra } from '@/lib/venta';
 
 function Registrate({ que }: { que: string }) {
   return (
@@ -97,8 +97,9 @@ export function BotonCompra() {
   const email = sesion?.user?.email ?? null;
   return (
     <div className="mt-5 space-y-2" data-testid="pack-compra">
-      <p className="text-2xl font-bold text-oro">{VENTA.precio} <span className="text-sm font-normal text-white/80">pago único · IVA incluido</span></p>
+      <p className="text-2xl font-bold text-oro">{VENTA.precio} <span className="text-sm font-normal text-white/80">los cuatro materiales · pago único · IVA incluido</span></p>
       <a href={urlCompra(email)} className="boton-oro inline-block" rel="noopener">Comprar el pack</a>
+      {VENTA.precioLibro && <p className="text-sm text-white/85">O cada material por separado, a {VENTA.precioLibro}: elige abajo.</p>}
       <p className="max-w-xl text-xs text-white/80">
         {email
           ? <>Paga con el correo de tu cuenta (<strong>{email}</strong>) y el acceso se activa solo en unos segundos.</>
@@ -107,4 +108,12 @@ export function BotonCompra() {
       </p>
     </div>
   );
+}
+
+/** Compra de un material suelto (solo si se vende por separado). Si no, nada: sin botones muertos. */
+export function BotonCompraLibro({ id, titulo, className = 'boton-primario' }: { id: string; titulo: string; className?: string }) {
+  const { sesion } = useSesion();
+  const url = VENTA.urlLibro(id);
+  if (!url) return null;
+  return <a href={conEmail(url, sesion?.user?.email ?? null)} className={className} rel="noopener" aria-label={`Comprar solo ${titulo} por ${VENTA.precioLibro}`} data-testid={`compra-${id}`}>Comprar solo este · {VENTA.precioLibro}</a>;
 }

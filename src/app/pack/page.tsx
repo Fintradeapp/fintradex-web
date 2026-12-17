@@ -1,11 +1,11 @@
 import { metaPagina } from '@/lib/seo';
 import Link from 'next/link';
 import { MATERIALES, MUESTRA, RECURSO_GRATIS } from '@/lib/materiales';
-import { ListaEspera, DescargaRecurso, BotonCompra } from '@/components/Pack';
+import { ListaEspera, DescargaRecurso, BotonCompra, BotonCompraLibro } from '@/components/Pack';
 import { VENTA } from '@/lib/venta';
 
 export const metadata = metaPagina('/pack', 'Pack de materiales', VENTA.abierta
-  ? `Ebook, curso de Claude, biblioteca de prompts y casos prácticos de FintradeX. ${VENTA.precio}, pago único.`
+  ? `Ebook, curso de Claude, biblioteca de prompts y casos prácticos de FintradeX. Pack completo por ${VENTA.precio}${VENTA.precioLibro ? ` o cada material por ${VENTA.precioLibro}` : ''}, pago único.`
   : 'Ebook, curso de Claude, biblioteca de prompts y casos prácticos de FintradeX. Todavía no está a la venta: apúntate a la lista de espera.');
 
 // Páginas de cada PDF, comprobadas en los archivos generados.
@@ -33,7 +33,10 @@ export default function Pack() {
               <h3 className="mt-1 text-lg font-bold text-marino">{m.titulo}</h3>
               <p className="mt-2 flex-1 text-sm">{m.descripcion}</p>
               <p className="mt-2 text-xs text-texto-2">{m.paginas} · PDF de {PAGINAS_PDF[m.id]} páginas</p>
-              <Link className="boton mt-3 self-start" href={muestra(m.id)}>{m.id === 'prompts' ? 'Ver el índice' : 'Leer una muestra'}</Link>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Link className="boton" href={muestra(m.id)}>{m.id === 'prompts' ? 'Ver el índice' : 'Leer una muestra'}</Link>
+                <BotonCompraLibro id={m.id} titulo={m.titulo} />
+              </div>
             </article>
           ))}
         </div>

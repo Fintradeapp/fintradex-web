@@ -6,9 +6,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSesion } from './Sesion';
 import { api, ErrorApi } from '@/lib/cliente/api';
 import { supabase } from '@/lib/cliente/supabase';
-import { esMuestra, MUESTRA, TEXTO_SIN_ACCESO, type Categoria, type CategoriaResumen, type IdLibro, type Libro } from '@/lib/materiales';
+import { esMuestra, MATERIAL, MUESTRA, textoSinAcceso, type Categoria, type CategoriaResumen, type IdLibro, type Libro } from '@/lib/materiales';
 import BibliotecaPrompts from './BibliotecaPrompts';
 import { VENTA } from '@/lib/venta';
+import { BotonCompraLibro } from './Pack';
 
 /** Invitación a registrarse para leer una sección de muestra. */
 export function SoloRegistrados({ que = 'Esta sección de muestra' }: { que?: string }) {
@@ -25,15 +26,17 @@ export function SoloRegistrados({ que = 'Esta sección de muestra' }: { que?: st
 }
 
 /** Aviso para quien no tiene acceso de compra: lleva a las muestras, al simulador y a la página del pack. */
-export function SoloCompradores({ libro = 'ebook' }: { libro?: IdLibro }) {
+export function SoloCompradores({ material }: { material: Libro['id'] }) {
+  const libro: IdLibro = material === 'prompts' ? 'ebook' : material;
   return (
     <div className="rounded-xl border border-oro bg-white p-6 text-center sm:p-10" data-testid="solo-compradores">
       <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-oro-oscuro">Incluido en el pack de materiales</p>
-      <p className="mx-auto mt-3 max-w-md text-marino">{TEXTO_SIN_ACCESO}</p>
+      <p className="mx-auto mt-3 max-w-md text-marino">{textoSinAcceso(material)}</p>
       <div className="mt-5 flex flex-wrap justify-center gap-2">
-        <Link href={`/aprende/${libro}/${MUESTRA[libro].at(-1)}`} className="boton-oro">Leer una muestra</Link>
+        {material !== 'prompts' && <Link href={`/aprende/${libro}/${MUESTRA[libro].at(-1)}`} className="boton-oro">Leer una muestra</Link>}
         <Link href="/simulador" className="boton-primario">Ir al simulador</Link>
-        <Link href="/pack" className="boton">{VENTA.abierta ? 'Comprar el pack' : 'Lista de espera'}</Link>
+        <Link href="/pack" className="boton">{VENTA.abierta ? `Comprar el pack · ${VENTA.precio}` : 'Lista de espera'}</Link>
+        <BotonCompraLibro id={material} titulo={MATERIAL[material].titulo} className="boton" />
       </div>
     </div>
   );
@@ -75,8 +78,8 @@ export function TextoSeccion({ libro, seccion }: { libro: IdLibro; seccion: stri
     document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
   }, [e]);
   if (e.tipo === 'cargando') return <Esqueleto />;
-  if (e.tipo === 'sin_acceso') return esMuestra(libro, seccion) ? <SoloRegistrados /> : <SoloCompradores libro={libro} />;
-  if (e.tipo === 'sin_compra') return <SoloCompradores libro={libro} />;
+  if (e.tipo === 'sin_acceso') return esMuestra(libro, seccion) ? <SoloRegistrados /> : <SoloCompradores material={libro} />;
+  if (e.tipo === 'sin_compra') return <SoloCompradores material={libro} />;
   if (e.tipo === 'error') return <Fallo texto={e.texto} reintentar={reintentar} />;
   return <article className={`libro libro-${libro} rounded-xl border border-linea bg-white px-4 py-6 sm:px-10 sm:py-10`} data-testid="lectura" dangerouslySetInnerHTML={{ __html: e.datos.html }} />;
 }
@@ -85,30 +88,30 @@ export function PromptsCompletos({ resumen }: { resumen: CategoriaResumen[] }) {
   const [e, reintentar] = useMaterial<{ categorias: Categoria[] }>('lectura/prompts');
   if (e.tipo === 'cargando') return <Esqueleto />;
   if (e.tipo === 'error') return <Fallo texto={e.texto} reintentar={reintentar} />;
-  if (e.tipo === 'sin_acceso' || e.tipo === 'sin_compra') return <div className="space-y-5"><SoloCompradores /><BibliotecaPrompts categorias={resumen} /></div>;
+  if (e.tipo === 'sin_acceso' || e.tipo === 'sin_compra') return <div className="space-y-5"><SoloCompradores material="prompts" /><BibliotecaPrompts categorias={resumen} /></div>;
   return <BibliotecaPrompts categorias={e.datos.categorias} />;
 }
 
-/** ¿Tiene el usuario acceso de compra? 'no' también sin sesión. */
-export function useAccesoMateriales(): 'cargando' | 'si' | 'no' {
+/** ¿Tiene el usuario acceso de compra a este material (por el pack o comprado suelto)? 'no' también sin sesión. */
+export function useAccesoMateriales(material: Libro['id']): 'cargando' | 'si' | 'no' {
   const { sesion, cargando } = useSesion();
   const [a, setA] = useState<'cargando' | 'si' | 'no'>('cargando');
   useEffect(() => {
     if (cargando) return;
     let vivo = true;
     if (!sesion) { Promise.resolve().then(() => vivo && setA('no')); return () => { vivo = false; }; }
-    api<{ acceso: boolean }>('lectura/acceso').then((r) => vivo && setA(r.acceso ? 'si' : 'no'), () => vivo && setA('no'));
+    api<{ materiales?: string[] }>('lectura/acceso').then((r) => vivo && setA(r.materiales?.includes(material) ? 'si' : 'no'), () => vivo && setA('no'));
     return () => { vivo = false; };
-  }, [sesion, cargando]);
+  }, [sesion, cargando, material]);
   return a;
 }
 
 /** Descarga del PDF: botón solo con acceso de compra; sin él, una etiqueta (no un botón que no hace nada). */
 export function BotonPdf({ material, className = 'boton', texto = 'Descargar PDF' }: { material: Libro; className?: string; texto?: string }) {
-  const acceso = useAccesoMateriales();
+  const acceso = useAccesoMateriales(material.id);
   const [estado, setEstado] = useState<'' | 'bajando' | 'error'>('');
   if (acceso === 'cargando') return null;
-  if (acceso === 'no') return <span className="inline-flex items-center self-center rounded-full border border-current px-2.5 py-0.5 text-xs opacity-80" title={TEXTO_SIN_ACCESO} data-testid={`pdf-bloqueado-${material.id}`}>🔒 PDF incluido en el pack</span>;
+  if (acceso === 'no') return <span className="inline-flex items-center self-center rounded-full border border-current px-2.5 py-0.5 text-xs opacity-80" title={textoSinAcceso(material.id)} data-testid={`pdf-bloqueado-${material.id}`}>🔒 PDF de pago</span>;
   const bajar = async () => {
     setEstado('bajando');
     try {

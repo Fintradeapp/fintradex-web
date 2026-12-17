@@ -32,10 +32,13 @@ export const MATERIAL = Object.fromEntries(MATERIALES.map((m) => [m.id, m])) as 
 /** Secciones de muestra: las lee cualquier usuario registrado. El resto, solo quien tiene acceso de compra. */
 export const MUESTRA: Record<IdLibro, readonly string[]> = { ebook: ['pri', 'uso', 'c01'], 'curso-claude': ['pri', 'uso', 'c01'], casos: ['metodo', 'caso1'] };
 export const esMuestra = (libro: IdLibro, seccion: string) => MUESTRA[libro].includes(seccion);
-/** Texto que se muestra a los usuarios registrados sin acceso de compra. */
-export const TEXTO_SIN_ACCESO = VENTA.abierta
-  ? `El texto completo y los PDF forman parte del pack de materiales de FintradeX (${VENTA.precio}, pago único). Cómpralo con el correo de tu cuenta y el acceso se activa solo. Mientras tanto puedes leer las secciones de muestra y usar el simulador gratis.`
-  : 'El texto completo y los PDF forman parte del pack de materiales de FintradeX, que todavía no está a la venta. Mientras tanto puedes leer las secciones de muestra y usar el simulador gratis.';
+/** Texto que se muestra a los usuarios registrados sin acceso de compra (al material dado, si se indica). */
+export function textoSinAcceso(material?: Libro['id']): string {
+  if (!VENTA.abierta) return 'El texto completo y los PDF forman parte del pack de materiales de FintradeX, que todavía no está a la venta. Mientras tanto puedes leer las secciones de muestra y usar el simulador gratis.';
+  const suelto = material && VENTA.urlLibro(material) ? ` o solo este material por ${VENTA.precioLibro}` : '';
+  return `El texto completo y el PDF son de pago: el pack con los cuatro materiales por ${VENTA.precio}${suelto}, pago único. Cómpralo con el correo de tu cuenta y el acceso se activa solo. Mientras tanto puedes leer las secciones de muestra y usar el simulador gratis.`;
+}
+export const TEXTO_SIN_ACCESO = textoSinAcceso();
 
 /** Lista de espera del pack: versión del texto de consentimiento (cámbiala si cambia el texto). */
 export const VERSION_LISTA = '2026-12-09';
