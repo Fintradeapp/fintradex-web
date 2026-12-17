@@ -14,7 +14,7 @@ type Sesion = { id: string; mode?: string; payment_status?: string; payment_inte
 type Cargo = { payment_intent?: string | null; refunded?: boolean };
 
 export async function POST(req: Request) {
-  const secreto = process.env.STRIPE_WEBHOOK_SECRET ?? '';
+  const secreto = (process.env.STRIPE_WEBHOOK_SECRET ?? '').trim(); // sin espacios ni saltos de línea al pegarlo
   if (!secreto) return r(503, { error: 'Webhook de Stripe sin configurar.' });
   const cuerpo = await req.text();
   if (!firmaValida(cuerpo, req.headers.get('stripe-signature'), secreto)) return r(400, { error: 'Firma no válida.' });
