@@ -73,6 +73,19 @@ on conflict (uid) do nothing;
 
 Si la persona pide la devolución: `delete from fx.acceso_materiales where uid = (select id from auth.users where email = 'CORREO');`
 
+## Abrir la venta en la web (interruptor)
+
+La web muestra «todavía no está a la venta» mientras no existan estas dos variables en Vercel (Production). Al ponerlas y volver a desplegar, aparecen el precio y el botón «Comprar el pack» en /pack, y cambian los textos de inicio, /aprende, /sobre-fintradex, la biblioteca de prompts, el aviso de acceso y el aviso de /legal/venta (se oculta).
+
+- `NEXT_PUBLIC_PACK_URL_COMPRA`: el Payment Link real, `https://buy.stripe.com/...`. Los enlaces `test_` se ignoran a propósito.
+- `NEXT_PUBLIC_PACK_PRECIO`: el precio tal como se verá, por ejemplo `29 €`.
+
+El botón añade `?prefilled_email=` con el correo de la cuenta si hay sesión, para que el pago quede ligado a esa cuenta.
+
+Antes de ponerlas, en el mismo despliegue: `STRIPE_WEBHOOK_SECRET` con el secreto del webhook en modo real y `STRIPE_ENLACES_PACK` con el `plink_` real (ahora tienen los del sandbox). Probado en local con un enlace inventado: con las variables vacías no cambia nada; con ellas aparece el botón.
+
+Para cerrar la venta, borra las dos variables y vuelve a desplegar.
+
 ## Exportar la lista de espera
 
 En Supabase → SQL Editor:

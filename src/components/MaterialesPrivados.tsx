@@ -8,6 +8,7 @@ import { api, ErrorApi } from '@/lib/cliente/api';
 import { supabase } from '@/lib/cliente/supabase';
 import { esMuestra, MUESTRA, TEXTO_SIN_ACCESO, type Categoria, type CategoriaResumen, type IdLibro, type Libro } from '@/lib/materiales';
 import BibliotecaPrompts from './BibliotecaPrompts';
+import { VENTA } from '@/lib/venta';
 
 /** Invitación a registrarse para leer una sección de muestra. */
 export function SoloRegistrados({ que = 'Esta sección de muestra' }: { que?: string }) {
@@ -23,7 +24,7 @@ export function SoloRegistrados({ que = 'Esta sección de muestra' }: { que?: st
   );
 }
 
-/** Aviso para quien no tiene acceso de compra: lleva a las muestras y al simulador, sin enlace de compra. */
+/** Aviso para quien no tiene acceso de compra: lleva a las muestras, al simulador y a la página del pack. */
 export function SoloCompradores({ libro = 'ebook' }: { libro?: IdLibro }) {
   return (
     <div className="rounded-xl border border-oro bg-white p-6 text-center sm:p-10" data-testid="solo-compradores">
@@ -32,7 +33,7 @@ export function SoloCompradores({ libro = 'ebook' }: { libro?: IdLibro }) {
       <div className="mt-5 flex flex-wrap justify-center gap-2">
         <Link href={`/aprende/${libro}/${MUESTRA[libro].at(-1)}`} className="boton-oro">Leer una muestra</Link>
         <Link href="/simulador" className="boton-primario">Ir al simulador</Link>
-        <Link href="/pack" className="boton">Lista de espera</Link>
+        <Link href="/pack" className="boton">{VENTA.abierta ? 'Comprar el pack' : 'Lista de espera'}</Link>
       </div>
     </div>
   );

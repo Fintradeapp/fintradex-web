@@ -1,6 +1,7 @@
 'use client';
 // Página de inicio: igual para usuarios con y sin sesión (solo cambian los botones).
 // Muestra lo que se consigue gratis con una cuenta; lo de pago solo aparece con la sesión iniciada.
+import { VENTA } from '@/lib/venta';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useSesion } from '@/components/Sesion';
@@ -72,9 +73,9 @@ export default function Inicio() {
 
       {sesion && (
         <section className="mx-auto max-w-5xl rounded-2xl border border-oro bg-white p-6 sm:p-8" data-testid="inicio-pack">
-          <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-oro-oscuro">Para tu cuenta · Próximamente</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-oro-oscuro">Para tu cuenta · {VENTA.abierta ? 'Ya disponible' : 'Próximamente'}</p>
           <h2 className="mt-2 text-2xl font-bold text-marino">Pack de materiales completo</h2>
-          <p className="mt-2 text-sm text-texto-2">Los ebooks, el curso de Claude, la biblioteca de prompts y los casos prácticos completos, en PDF. Todavía no está a la venta: apúntate a la lista de espera y te avisaremos.</p>
+          <p className="mt-2 text-sm text-texto-2">Los ebooks, el curso de Claude, la biblioteca de prompts y los casos prácticos completos, en PDF. {VENTA.abierta ? `${VENTA.precio}, pago único: el acceso se activa en tu cuenta al pagar.` : 'Todavía no está a la venta: apúntate a la lista de espera y te avisaremos.'}</p>
           <Link href="/pack" className="boton-oro mt-4 inline-block">Ver el pack</Link>
         </section>
       )}

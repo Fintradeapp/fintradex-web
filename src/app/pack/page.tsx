@@ -1,9 +1,12 @@
 import { metaPagina } from '@/lib/seo';
 import Link from 'next/link';
 import { MATERIALES, MUESTRA, RECURSO_GRATIS } from '@/lib/materiales';
-import { ListaEspera, DescargaRecurso } from '@/components/Pack';
+import { ListaEspera, DescargaRecurso, BotonCompra } from '@/components/Pack';
+import { VENTA } from '@/lib/venta';
 
-export const metadata = metaPagina('/pack', 'Pack de materiales', 'Ebook, curso de Claude, biblioteca de prompts y casos prácticos de FintradeX. Todavía no está a la venta: apúntate a la lista de espera.');
+export const metadata = metaPagina('/pack', 'Pack de materiales', VENTA.abierta
+  ? `Ebook, curso de Claude, biblioteca de prompts y casos prácticos de FintradeX. ${VENTA.precio}, pago único.`
+  : 'Ebook, curso de Claude, biblioteca de prompts y casos prácticos de FintradeX. Todavía no está a la venta: apúntate a la lista de espera.');
 
 // Páginas de cada PDF, comprobadas en los archivos generados.
 const PAGINAS_PDF: Record<string, number> = { ebook: 91, 'curso-claude': 35, prompts: 53, casos: 15 };
@@ -16,7 +19,9 @@ export default function Pack() {
         <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-oro">Pack de materiales FintradeX</p>
         <h1 className="mt-2 text-3xl font-bold">Aprende el proceso antes de arriesgar dinero</h1>
         <p className="mt-3 max-w-2xl text-white/85">Cuatro materiales en español para estudiar los mercados con método y practicarlo después en el simulador con dinero virtual: un ebook, un curso para usar Claude como apoyo de estudio, una biblioteca de prompts y un libro de casos resueltos.</p>
-        <p className="mt-5 inline-block rounded-lg border border-oro px-3 py-1.5 text-sm font-semibold text-oro" data-testid="pack-no-venta">Todavía no está a la venta. El precio se anunciará al abrir la venta.</p>
+        {VENTA.abierta
+          ? <BotonCompra />
+          : <p className="mt-5 inline-block rounded-lg border border-oro px-3 py-1.5 text-sm font-semibold text-oro" data-testid="pack-no-venta">Todavía no está a la venta. El precio se anunciará al abrir la venta.</p>}
       </header>
 
       <section aria-labelledby="incluye" className="space-y-3">
@@ -53,7 +58,7 @@ export default function Pack() {
 
       <section aria-labelledby="lista" className="tarjeta space-y-3">
         <h2 id="lista" className="subtitulo">Lista de espera</h2>
-        <p className="text-sm">Apúntate y te avisaremos por correo cuando abra la venta. Solo usaremos tu correo para eso; no lo cedemos a nadie.</p>
+        <p className="text-sm">{VENTA.abierta ? 'La venta ya está abierta. Si te apuntaste, puedes darte de baja aquí.' : 'Apúntate y te avisaremos por correo cuando abra la venta. Solo usaremos tu correo para eso; no lo cedemos a nadie.'}</p>
         <ListaEspera />
       </section>
 

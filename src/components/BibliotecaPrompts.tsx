@@ -2,6 +2,7 @@
 // Biblioteca de prompts de FintradeX: buscar, filtrar, leer la ficha completa y copiar el prompt.
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import { ESTADO_PACK } from '@/lib/venta';
 import type { Categoria, CategoriaResumen, Prompt, PromptResumen } from '@/lib/materiales';
 
 const NIVELES = ['Principiante', 'Intermedio', 'Avanzado'] as const;
@@ -26,7 +27,7 @@ function Ficha({ p }: { p: Prompt | PromptResumen }) {
       </summary>
       {!completo(p) ? (
         <div className="border-t border-linea p-4 text-sm">
-          El prompt completo, con cuándo usarlo, los datos que necesitas, un ejemplo, sus limitaciones y advertencias, forma parte del pack de materiales, que todavía no está a la venta. Mientras tanto, prueba el <Link href="/simulador" className="enlace font-semibold">simulador gratis</Link>.
+          El prompt completo, con cuándo usarlo, los datos que necesitas, un ejemplo, sus limitaciones y advertencias, forma parte del <Link href="/pack" className="enlace">pack de materiales</Link>, {ESTADO_PACK}. Mientras tanto, prueba el <Link href="/simulador" className="enlace font-semibold">simulador gratis</Link>.
         </div>
       ) : <div className="space-y-4 border-t border-linea p-4">
         <p className="text-sm"><strong className="text-marino">Cuándo usarlo.</strong> {p.cuando}</p>

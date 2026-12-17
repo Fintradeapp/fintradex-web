@@ -1,4 +1,5 @@
 import { metaPagina } from '@/lib/seo';
+import { ESTADO_PACK } from '@/lib/venta';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { MATERIAL } from '@/lib/materiales';
@@ -32,7 +33,7 @@ export default async function Portada({ params }: { params: Promise<{ libro: str
         </div>
       </header>
       <section className="tarjeta"><h2 className="subtitulo mb-3">Índice</h2><IndiceLibro libro={libro} indice={ind} /></section>
-      <p className="text-xs text-texto-2">El índice es público. Las secciones marcadas como «Muestra» se leen con una cuenta gratuita; el resto y el PDF forman parte del pack de materiales, que todavía no está a la venta. Material educativo de FintradeX. No es asesoramiento financiero. Los ejemplos con datos simulados o ficticios lo indican expresamente.</p>
+      <p className="text-xs text-texto-2">El índice es público. Las secciones marcadas como «Muestra» se leen con una cuenta gratuita; el resto y el PDF forman parte del pack de materiales, que {ESTADO_PACK}. Material educativo de FintradeX. No es asesoramiento financiero. Los ejemplos con datos simulados o ficticios lo indican expresamente.</p>
     </div>
   );
 }

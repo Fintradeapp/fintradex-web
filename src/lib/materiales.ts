@@ -1,6 +1,8 @@
 // Catálogo de los materiales formativos de FintradeX que se leen dentro de la app.
 // El contenido completo está en la base de datos (scripts/importar-materiales.mjs y subir-materiales.mjs);
 // pdf es el nombre con que se descarga el archivo desde /api/descargas/<id>.
+import { VENTA } from './venta';
+
 export type IdLibro = 'ebook' | 'curso-claude' | 'casos';
 export interface Libro { id: IdLibro | 'prompts'; titulo: string; tipo: string; descripcion: string; detalle: string; pdf: string; paginas: string }
 /** Entrada del índice de un libro (pública: solo título y estructura). */
@@ -30,8 +32,10 @@ export const MATERIAL = Object.fromEntries(MATERIALES.map((m) => [m.id, m])) as 
 /** Secciones de muestra: las lee cualquier usuario registrado. El resto, solo quien tiene acceso de compra. */
 export const MUESTRA: Record<IdLibro, readonly string[]> = { ebook: ['pri', 'uso', 'c01'], 'curso-claude': ['pri', 'uso', 'c01'], casos: ['metodo', 'caso1'] };
 export const esMuestra = (libro: IdLibro, seccion: string) => MUESTRA[libro].includes(seccion);
-/** Texto que se muestra a los usuarios registrados sin acceso de compra. Sin enlace de compra: aún no hay venta. */
-export const TEXTO_SIN_ACCESO = 'El texto completo y los PDF forman parte del pack de materiales de FintradeX, que todavía no está a la venta. Mientras tanto puedes leer las secciones de muestra y usar el simulador gratis.';
+/** Texto que se muestra a los usuarios registrados sin acceso de compra. */
+export const TEXTO_SIN_ACCESO = VENTA.abierta
+  ? `El texto completo y los PDF forman parte del pack de materiales de FintradeX (${VENTA.precio}, pago único). Cómpralo con el correo de tu cuenta y el acceso se activa solo. Mientras tanto puedes leer las secciones de muestra y usar el simulador gratis.`
+  : 'El texto completo y los PDF forman parte del pack de materiales de FintradeX, que todavía no está a la venta. Mientras tanto puedes leer las secciones de muestra y usar el simulador gratis.';
 
 /** Lista de espera del pack: versión del texto de consentimiento (cámbiala si cambia el texto). */
 export const VERSION_LISTA = '2026-12-09';

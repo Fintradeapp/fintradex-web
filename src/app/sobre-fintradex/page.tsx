@@ -1,5 +1,6 @@
 import { metaPagina } from '@/lib/seo';
 import Link from 'next/link';
+import { ESTADO_PACK } from '@/lib/venta';
 import { Titular } from '@/components/Legal';
 export const metadata = metaPagina('/sobre-fintradex', 'Sobre FintradeX', 'Qué es FintradeX, qué es gratis, qué es de pago, de dónde salen los datos y qué no hacemos.');
 export default function Sobre() {
@@ -15,7 +16,7 @@ export default function Sobre() {
         <li>Las secciones de muestra de los materiales y el PDF «Antes de abrir una operación», con una cuenta gratuita.</li>
       </ul>
       <h2>Qué es de pago</h2>
-      <p>Solo el <Link className="enlace" href="/pack">pack de materiales</Link> (ebook, curso de Claude, biblioteca de prompts y casos prácticos), que todavía no está a la venta. Su precio se mostrará en la página del pack antes de cualquier compra. No hay suscripciones ni cobros dentro del simulador.</p>
+      <p>Solo el <Link className="enlace" href="/pack">pack de materiales</Link> (ebook, curso de Claude, biblioteca de prompts y casos prácticos), que {ESTADO_PACK}. Su precio se mostrará en la página del pack antes de cualquier compra. No hay suscripciones ni cobros dentro del simulador.</p>
       <h2>De dónde salen los datos</h2>
       <p>Los precios del simulador son <strong>simulados</strong> y las empresas e índices son ficticios, salvo los marcados como «Real»: los cambios de divisas de referencia del Banco Central Europeo (cierre diario). Los paneles de TradingView de «Mercado real» muestran datos de TradingView y solo se cargan si los activas.</p>
       <h2>Qué no hacemos</h2>

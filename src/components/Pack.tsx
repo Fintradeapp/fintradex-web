@@ -6,6 +6,7 @@ import { useSesion } from './Sesion';
 import { api, ErrorApi } from '@/lib/cliente/api';
 import { supabase } from '@/lib/cliente/supabase';
 import { RECURSO_GRATIS, TEXTO_CONSENTIMIENTO_LISTA } from '@/lib/materiales';
+import { VENTA, urlCompra } from '@/lib/venta';
 
 function Registrate({ que }: { que: string }) {
   return (
@@ -86,5 +87,24 @@ export function DescargaRecurso() {
       <button type="button" className="boton-oro" onClick={bajar} disabled={estado === 'bajando'} data-testid="recurso-pdf">{estado === 'bajando' ? 'Preparando PDF…' : 'Descargar el PDF gratis'}</button>
       {estado === 'error' && <span className="mt-1 text-xs text-baja" role="alert">No se ha podido descargar. Reinténtalo.</span>}
     </span>
+  );
+}
+
+/** Botón de compra del pack (solo con la venta abierta). Lleva el correo de la cuenta a la página de pago de Stripe. */
+export function BotonCompra() {
+  const { sesion } = useSesion();
+  if (!VENTA.abierta) return null;
+  const email = sesion?.user?.email ?? null;
+  return (
+    <div className="mt-5 space-y-2" data-testid="pack-compra">
+      <p className="text-2xl font-bold text-oro">{VENTA.precio} <span className="text-sm font-normal text-white/80">pago único · IVA incluido</span></p>
+      <a href={urlCompra(email)} className="boton-oro inline-block" rel="noopener">Comprar el pack</a>
+      <p className="max-w-xl text-xs text-white/80">
+        {email
+          ? <>Paga con el correo de tu cuenta (<strong>{email}</strong>) y el acceso se activa solo en unos segundos.</>
+          : <>Usa el mismo correo con el que tienes o crearás tu cuenta de FintradeX: el acceso a la lectura completa y a los PDF se activa para ese correo.</>}
+        {' '}Pago seguro con Stripe (vendido a través de Link).
+      </p>
+    </div>
   );
 }

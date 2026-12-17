@@ -1,4 +1,5 @@
 import { metaPagina } from '@/lib/seo';
+import { VENTA } from '@/lib/venta';
 import Link from 'next/link';
 import { PaginaLegal, Titular } from '@/components/Legal';
 import { TITULAR } from '@/lib/legal';
@@ -6,7 +7,7 @@ export const metadata = metaPagina('/legal/venta', 'Condiciones de venta y devol
 export default function Venta() {
   return (
     <PaginaLegal titulo="Condiciones de venta y devoluciones">
-      <p className="rounded-lg border border-linea bg-niebla p-3 text-xs"><strong>Estado:</strong> el pack de materiales todavía no está a la venta. Estas condiciones se aplicarán cuando se abra la venta y pueden cambiar antes de esa fecha.</p>
+      {!VENTA.abierta && <p className="rounded-lg border border-linea bg-niebla p-3 text-xs"><strong>Estado:</strong> el pack de materiales todavía no está a la venta. Estas condiciones se aplicarán cuando se abra la venta y pueden cambiar antes de esa fecha.</p>}
       <h2>1. Quién vende</h2>
       <p><Titular />. Los pagos se gestionan con Stripe Managed Payments: Stripe, a través de su servicio Link, actúa como vendedor registrado (comerciante registrado) de la transacción. Cobra el IVA o el impuesto indirecto que corresponde a tu país, lo declara, te envía el recibo y la factura y atiende las incidencias del pago. En el extracto de tu tarjeta la compra aparece como «LINK.COM*». En la página de pago se aplican también las condiciones de pago de Stripe y Link.</p>
       <h2>2. Qué compras</h2>
