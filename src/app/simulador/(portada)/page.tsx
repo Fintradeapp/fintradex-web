@@ -11,6 +11,7 @@ import PanelOrden from '@/components/PanelOrden';
 import { TablaPosiciones, TablaPendientes } from '@/components/Cartera';
 import TablaMercado, { type FilaInstrumento } from '@/components/TablaMercado';
 import Tutorial from '@/components/Tutorial';
+import BannerMateriales from '@/components/BannerMateriales';
 import BotonSeguir from '@/components/BotonSeguir';
 import { usarDatos } from '@/lib/cliente/usarDatos';
 import { num, pct, signo } from '@/lib/cliente/formato';
@@ -42,6 +43,7 @@ function Panel() {
 
   return (
     <div className="space-y-4">
+      <BannerMateriales compacta />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="titulo">{yo.principal ? 'Mi Cartera' : `Cartera del reto «${yo.reto?.nombre ?? ''}»`}</h1>
         <div className="flex flex-wrap gap-2 text-sm">

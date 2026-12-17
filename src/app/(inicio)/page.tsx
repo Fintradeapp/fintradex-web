@@ -1,10 +1,11 @@
 'use client';
 // Página de inicio: igual para usuarios con y sin sesión (solo cambian los botones).
-// Muestra lo que se consigue gratis con una cuenta; lo de pago solo aparece con la sesión iniciada.
+// Muestra lo que se consigue gratis con una cuenta y, tras la cabecera, las portadas de los materiales (sin precios).
 import { VENTA } from '@/lib/venta';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useSesion } from '@/components/Sesion';
+import BannerMateriales from '@/components/BannerMateriales';
 import { IlusInicio, IlusSimulador, IlusFormacion, IlusRetos, IlusRadar, IlusIA, IlusComunidad, IlusMercadoReal } from '@/components/Ilustraciones';
 
 type Bloque = { id: string; eti: string; titulo: string; texto: string; puntos: string[]; ilus: ReactNode; enlace: string; accion: string };
@@ -51,6 +52,8 @@ export default function Inicio() {
         </div>
         <IlusInicio />
       </section>
+
+      <BannerMateriales />
 
       <nav aria-label="Lo que incluye tu cuenta" className="flex flex-wrap justify-center gap-2">
         {BLOQUES.map((b) => <a key={b.id} href={`#${b.id}`} className="rounded-full border border-linea bg-white px-4 py-1.5 text-sm font-semibold text-marino hover:border-oro">{b.eti}</a>)}
