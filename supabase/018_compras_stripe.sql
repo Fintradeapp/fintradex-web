@@ -32,12 +32,16 @@ alter function public.fx_registrar_compra(text, text, text, text, bigint, text, 
 revoke all on function public.fx_registrar_compra(text, text, text, text, bigint, text, boolean, text) from public, anon, authenticated;
 grant execute on function public.fx_registrar_compra(text, text, text, text, bigint, text, boolean, text) to service_role;
 
--- Reembolso total: la compra deja de dar acceso. Devuelve cuántas compras ha cambiado.
-create or replace function public.fx_reembolsar_compra(p_pago text) returns integer language sql as $$
-  with c as (update fx.compras set estado = 'reembolsada', actualizado = now()
-             where pago = p_pago and estado = 'pagada' returning 1)
-  select count(*)::integer from c
-$$;
+-- Reembolso total: la compra deja de dar acceso. Devuelve cuántas compras tiene ese pago (ya reembolsadas
+-- incluidas) o -1 si aún no está registrado: el webhook responde con error para que Stripe lo reintente
+-- cuando llegue el aviso de la compra (los avisos pueden llegar desordenados).
+create or replace function public.fx_reembolsar_compra(p_pago text) returns integer language plpgsql as $$
+declare n integer;
+begin
+  update fx.compras set estado = 'reembolsada', actualizado = now() where pago = p_pago and estado = 'pagada';
+  select count(*) into n from fx.compras where pago = p_pago;
+  return case when n = 0 then -1 else n end;
+end $$;
 alter function public.fx_reembolsar_compra(text) set search_path = public, pg_temp;
 revoke all on function public.fx_reembolsar_compra(text) from public, anon, authenticated;
 grant execute on function public.fx_reembolsar_compra(text) to service_role;

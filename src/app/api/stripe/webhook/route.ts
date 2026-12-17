@@ -41,7 +41,9 @@ export async function POST(req: Request) {
       // Solo el reembolso total retira el acceso; uno parcial no.
       if (!c.refunded || !c.payment_intent) return r(200, { ok: true, ignorado: 'reembolso parcial' });
       const n = await rpc<number>('fx_reembolsar_compra', { p_pago: c.payment_intent });
-      return r(200, { ok: true, reembolsadas: n });
+      // Reembolso de una compra aún no registrada (avisos desordenados): error para que Stripe reintente.
+      if (n < 0) return r(409, { error: 'Compra aún no registrada. Stripe reintentará.' });
+      return r(200, { ok: true, compras: n });
     }
     return r(200, { ok: true, ignorado: ev.type ?? 'sin tipo' });
   } catch (e) {
