@@ -1,6 +1,6 @@
 # Lanzamiento del pack de materiales
 
-Estado a 9 de diciembre de 2026 (plataforma: Payhip; Gumroad descartada): **el pack no está a la venta**. Está preparado lo que se puede hacer sin cuentas ni datos personales del titular. La cuota de autónomos queda fuera de este plan.
+Estado a 17 de diciembre de 2026 (plataforma: Stripe Managed Payments; antes Payhip, cambiada el 17-12-2026): **el pack no está a la venta**. Está preparado lo que se puede hacer sin cuentas ni datos personales del titular. La cuota de autónomos queda fuera de este plan.
 
 ## Ya hecho en la web
 
@@ -21,12 +21,13 @@ El PDF del recurso gratuito está en el repositorio, que es público: cualquiera
 2. **Revisión legal** de `/legal/venta`, `/legal/riesgos`, `/legal/privacidad` y `/legal/condiciones` por un profesional. Decide si mantienes la garantía voluntaria de 14 días (apartado 8 de las condiciones de venta).
 3. **Alta en Hacienda** (modelo 036/037) con un asesor.
 4. **Plan de Vercel**: el plan Hobby es solo para uso no comercial. Antes de vender, pasa a Pro (20 $/mes) o confirma con Vercel que tu uso está permitido.
-5. **Cuenta de Payhip** (payhip.com, plan gratuito Free Forever): créala tú, con tus datos y tu cuenta bancaria. Nunca compartas la contraseña ni las claves con nadie.
-6. **Productos en Payhip**: antes de nada, lee sus condiciones y confirma que admiten material educativo sobre trading. Conecta Stripe (y PayPal si quieres) desde el panel. Crea los dos productos con la ficha de abajo, sube los 4 PDF y activa el IVA de la UE en los ajustes de impuestos, con precios «IVA incluido». Sigue su guía «EU Right Of Withdrawal» para recoger el consentimiento a la entrega inmediata; si no ofrece una casilla, añade el texto del apartado 7 de `/legal/venta` en la descripción.
-7. **Compra de prueba** con tu propia tarjeta y reembolso desde el panel de Payhip. Comprueba que llega el correo con los PDF.
-8. **Avisar a la lista de espera** (ver abajo) y cambiar en la web el texto «todavía no está a la venta» por el enlace de compra (lo puedo hacer yo cuando me pases la URL pública del producto).
+5. **Cuenta de Stripe** (stripe.com, sin cuota): créala tú, con tus datos y tu cuenta bancaria. Nunca compartas la contraseña ni las claves secretas con nadie, tampoco en el chat.
+6. **Activar Managed Payments** en el panel de Stripe (Settings → Managed Payments). Stripe revisa si tu negocio cumple los requisitos; si tienes dudas sobre el material educativo de trading, pregúntales antes de vender. Comisión: 1,5 % + 0,25 € (tarjeta estándar del EEE) + 3,5 % de Managed Payments por venta (página de precios de Stripe, 17-12-2026).
+7. **Productos**: crea cada producto con la ficha de abajo, con el código fiscal `txcd_10302000` (Digital Books - downloaded - non subscription - with permanent rights), que está en la lista de códigos admitidos por Managed Payments. Los PDF no se suben a Stripe: se descargan desde la web. Crea un **Payment Link** por producto, con precio «impuestos incluidos», y en los ajustes de Checkout añade la URL de `/legal/venta` como condiciones y activa que el cliente tenga que aceptarlas. Comprueba que la casilla recoge el consentimiento a la entrega inmediata del apartado 7; si no lo hace, consúltalo con el profesional.
+8. **Compra de prueba** con tu propia tarjeta y reembolso desde el panel de Stripe. Comprueba que llegan el recibo y la factura de Link y que, tras dar el acceso (abajo), se descargan los PDF desde la web.
+9. **Avisar a la lista de espera** (ver abajo) y cambiar en la web el texto «todavía no está a la venta» por el enlace de compra (lo puedo hacer yo cuando me pases la URL pública del producto).
 
-## Ficha de Payhip
+## Ficha de producto (Stripe)
 
 **Producto 1 · Pack de materiales FintradeX** · precio previsto 29 € (24 € los primeros 7 días)
 
@@ -47,11 +48,11 @@ El PDF del recurso gratuito está en el repositorio, que es público: cualquiera
 
 ## Dar acceso en la web a quien compra
 
-Hasta que haya una integración automática (con el aviso automático de compras de Payhip; se hará y se probará después con tu compra de prueba), el acceso se da a mano en Supabase → SQL Editor, con el correo de la compra:
+Hasta que haya una integración automática (con el webhook `checkout.session.completed` de Stripe; se hará y se probará después en modo de prueba de Stripe), el acceso se da a mano en Supabase → SQL Editor, con el correo de la compra:
 
 ```sql
 insert into fx.acceso_materiales (uid, origen)
-select id, 'payhip' from auth.users where email = 'CORREO_DEL_COMPRADOR'
+select id, 'stripe' from auth.users where email = 'CORREO_DEL_COMPRADOR'
 on conflict (uid) do nothing;
 ```
 
@@ -84,13 +85,19 @@ No sustituye la revisión de un profesional. Añadido tras comparar los textos c
 - Aviso legal: derechos de autor de los materiales, datos registrales si el titular es una sociedad y ley aplicable.
 - Condiciones de uso: los materiales completos son de pago y remiten a las condiciones de venta.
 
-Preguntas para el profesional: ¿cómo recoge Payhip el consentimiento del art. 103.m y basta? ¿Qué exige el botón de desistimiento de la Directiva (UE) 2023/2673 desde el 19 de junio de 2026 cuando el comprador ya ha renunciado al desistimiento? ¿Cómo se factura cuando Payhip actúa como revendedor y qué impuestos aplican a las ventas fuera de la UE? ¿Mantener la garantía voluntaria de 14 días? ¿Edad mínima para comprar? ¿Hace falta un aviso específico por la guía de la CNMV sobre finfluencers en las redes sociales?
+Preguntas para el profesional: ¿cómo recoge el Checkout de Stripe el consentimiento del art. 103.m y basta? ¿Qué exige el botón de desistimiento de la Directiva (UE) 2023/2673 desde el 19 de junio de 2026 cuando el comprador ya ha renunciado al desistimiento? ¿Cómo se registran las ventas cuando Stripe (Link) es el comerciante registrado y qué impuestos aplican en los países donde Managed Payments no gestiona el impuesto indirecto? ¿Mantener la garantía voluntaria de 14 días? ¿Edad mínima para comprar? ¿Hace falta un aviso específico por la guía de la CNMV sobre finfluencers en las redes sociales?
 
-## Por qué Payhip
+## Por qué Stripe Managed Payments (17-12-2026)
+
+Stripe, a través de Link, es el comerciante registrado: calcula, cobra, declara e ingresa el IVA o el impuesto indirecto en más de 80 países, envía recibos y facturas al comprador y gestiona disputas y soporte del pago (documentación oficial de Stripe). Admite vendedores de España y libros digitales. Lemon Squeezy queda descartada: según varias fuentes, cerró los registros nuevos el 16-11-2026 y deja de cobrar el 31-03-2027. Las ventas fuera de esos países y el impuesto sobre la renta siguen siendo cosa del titular.
+
+Neto estimado de un pack de 29 € con IVA incluido, comprador en España: 22,26 € (29 − 5,03 de IVA − 0,69 de tarjeta − 1,02 de Managed Payments). Cálculo propio con las tarifas publicadas; compruébalo con tu primera venta.
+
+## Comparativa anterior (Payhip)
 
 Comparativa del 9-12-2026 (comisiones de las páginas oficiales y notas de Trustpilot, vistas a través del buscador; ábrelas para confirmar):
 
-- Payhip (elegida): 5 % + Stripe (1,5 % + 0,25 € con tarjeta estándar del EEE). Sin cuota. Revende y declara el IVA de las ventas a la UE y el Reino Unido. Trustpilot 4,5/5, unas 400 reseñas.
+- Payhip (elegida entonces): 5 % + Stripe (1,5 % + 0,25 € con tarjeta estándar del EEE). Sin cuota. Revende y declara el IVA de las ventas a la UE y el Reino Unido. Trustpilot 4,5/5, unas 400 reseñas.
 - Systeme.io: 0 % de comisión propia, el IVA lo gestionas tú. Trustpilot 4,8/5, unas 8.000.
 - Gumroad: 10 % + 0,50 $ + procesamiento. Trustpilot 1,5/5, unas 400, con quejas por pagos retenidos.
 - Paddle y Polar: descartadas porque sus normas prohíben vender estrategias de trading o asesoramiento de inversión.

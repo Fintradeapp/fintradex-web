@@ -8,7 +8,7 @@ export default function Venta() {
     <PaginaLegal titulo="Condiciones de venta y devoluciones">
       <p className="rounded-lg border border-linea bg-niebla p-3 text-xs"><strong>Estado:</strong> el pack de materiales todavía no está a la venta. Estas condiciones se aplicarán cuando se abra la venta y pueden cambiar antes de esa fecha.</p>
       <h2>1. Quién vende</h2>
-      <p><Titular />. Los pagos se gestionan con Payhip (Payhip Ltd., Reino Unido), y el cobro con tarjeta lo procesa Stripe o PayPal. En las compras desde la Unión Europea y el Reino Unido, Payhip actúa como revendedor del contenido digital: cobra el IVA que corresponde a tu país y lo declara. En ese caso se aplican también las condiciones de Payhip, que puedes consultar en la página de pago.</p>
+      <p><Titular />. Los pagos se gestionan con Stripe Managed Payments: Stripe, a través de su servicio Link, actúa como vendedor registrado (comerciante registrado) de la transacción. Cobra el IVA o el impuesto indirecto que corresponde a tu país, lo declara, te envía el recibo y la factura y atiende las incidencias del pago. En el extracto de tu tarjeta la compra aparece como «LINK.COM*». En la página de pago se aplican también las condiciones de pago de Stripe y Link.</p>
       <h2>2. Qué compras</h2>
       <p>Contenido digital educativo en español, sin soporte material: los PDF del pack de materiales (ebook «Trading desde cero», curso «Claude para trading», biblioteca de prompts y casos prácticos) y el acceso a su lectura completa en la web de FintradeX con la cuenta asociada al correo de la compra. La descripción y el número de páginas de cada material están en la <Link className="enlace" href="/pack">página del pack</Link>. No incluye asesoramiento financiero, señales de trading ni conexión con brókeres.</p>
       <h2>3. Formato y requisitos técnicos</h2>
@@ -16,15 +16,15 @@ export default function Venta() {
       <h2>4. Quién puede comprar y cómo se contrata</h2>
       <ul>
         <li>Para comprar tienes que ser mayor de edad o contar con el permiso de tus padres o tutores.</li>
-        <li>Pasos: eliges el producto en la página del pack, pasas a la página de pago de Payhip, revisas el resumen del pedido (producto, precio con impuestos y correo de entrega), aceptas estas condiciones y la entrega inmediata, y pagas. Antes de pagar puedes corregir cualquier dato o volver atrás.</li>
-        <li>El contrato se celebra en español. Tras el pago recibes en tu correo la confirmación de la compra con el recibo, que te sirve de copia del contrato. Conservamos el registro de la compra para gestionar el acceso, las devoluciones y las obligaciones fiscales.</li>
+        <li>Pasos: eliges el producto en la página del pack, pasas a la página de pago de Stripe, revisas el resumen del pedido (producto, precio con impuestos y correo de entrega), aceptas estas condiciones y la entrega inmediata, y pagas. Antes de pagar puedes corregir cualquier dato o volver atrás.</li>
+        <li>El contrato se celebra en español. Tras el pago recibes en tu correo, enviado por Link (Stripe), el recibo y la factura en PDF, que te sirven de copia del contrato. Conservamos el registro de la compra para gestionar el acceso, las devoluciones y las obligaciones fiscales.</li>
       </ul>
       <h2>5. Precio y pago</h2>
       <p>El precio es el que aparece en la página de compra en el momento de pagar, con los impuestos incluidos. Es un pago único, sin suscripción ni renovaciones.</p>
       <h2>6. Entrega</h2>
-      <p>Tras el pago recibes por correo el enlace de descarga. El acceso a la lectura completa en la web se activa para la cuenta de FintradeX con el mismo correo; si usas otro, escríbenos a {TITULAR.email}.</p>
+      <p>Tras el pago se activa el acceso para la cuenta de FintradeX con el mismo correo que usaste al pagar: desde la web descargas los PDF y lees los materiales completos. Si aún no tienes cuenta, créala gratis con ese correo. Si pagaste con otro correo, escríbenos a {TITULAR.email}.</p>
       <h2>7. Derecho de desistimiento</h2>
-      <p>Al tratarse de contenido digital sin soporte material, antes de pagar te pediremos que aceptes expresamente que la entrega empiece de inmediato y que reconozcas que, por ello, pierdes el derecho de desistimiento de 14 días (art. 103.m del texto refundido de la Ley General para la Defensa de los Consumidores y Usuarios). La confirmación de la compra que recibes por correo recoge ese consentimiento. Si no lo das, no se puede completar la compra.</p>
+      <p>Al tratarse de contenido digital sin soporte material, antes de pagar te pediremos que aceptes expresamente que la entrega empiece de inmediato y que reconozcas que, por ello, pierdes el derecho de desistimiento de 14 días (art. 103.m del texto refundido de la Ley General para la Defensa de los Consumidores y Usuarios). Si no lo das, no se puede completar la compra.</p>
       <h2>8. Garantía voluntaria de devolución</h2>
       <p>Aun así, si el pack no te resulta útil, puedes pedir la devolución del importe en los 14 días naturales siguientes a la compra escribiendo a {TITULAR.email} con el correo usado en la compra. No hace falta que des un motivo. Devolveremos el importe por el mismo medio de pago y retiraremos el acceso a la lectura completa. Esta garantía es voluntaria y no limita tus derechos legales.</p>
       <h2>9. Garantía legal de conformidad</h2>
