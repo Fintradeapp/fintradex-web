@@ -94,6 +94,12 @@ Pack con los cuatro materiales: **49,99 €**. Cada material suelto: **19,99 €
 
 Sandbox (17-12-2026): pack `plink_1UnlssPFlaicdyNFNHcDhGF9` (49,99 €); ebook `plink_1UnlsvPFlaicdyNF5icXUDCB`, curso `plink_1UnlsxPFlaicdyNFBFQIAbFu`, prompts `plink_1Unlt0PFlaicdyNFsqsdLpEg`, casos `plink_1Unlt2PFlaicdyNF2yinVJRu` (19,99 € cada uno). El enlace antiguo de 29 € está desactivado. Migración `019_compras_por_material`: la tabla `fx.compras` guarda `producto` (`pack` o el material).
 
+### Modo real (17-12-2026)
+
+Cuenta `acct_1UndOHANjSMKoPWy` verificada (cobros y pagos activos). Creados en modo real: productos y precios del pack (`price_1Unm3AANjSMKoPWylxFVlHEr`, 49,99 €), ebook (`price_1Unm3CANjSMKoPWylrrA7OPX`), curso (`price_1Unm3EANjSMKoPWyKvdM9KCV`), prompts (`price_1Unm3GANjSMKoPWy6TToiPgq`) y casos (`price_1Unm3IANjSMKoPWySDctKmpD`), a 19,99 € cada uno; y el webhook `we_1Unm3XANjSMKoPWyriWWifD1` hacia /api/stripe/webhook.
+
+Pendiente: los Payment Links. Stripe exige antes la URL de condiciones en Ajustes → Datos de la empresa → Datos públicos (Condiciones del servicio: https://www.fintradexapp.com/legal/venta; Privacidad: https://www.fintradexapp.com/legal/privacidad). Y el secreto del webhook real en `STRIPE_WEBHOOK_SECRET` de Vercel (se copia del panel: Desarrolladores → Webhooks → el endpoint → Secreto de firma → Mostrar).
+
 ## Exportar la lista de espera
 
 En Supabase → SQL Editor:
