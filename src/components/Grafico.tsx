@@ -47,7 +47,7 @@ export default function Grafico({ simbolo, decimales, marcas = [], lineas = [], 
     const intradia = ['1D', '3D', '1S', '1M', '3M'].includes(rango);
     const chart = createChart(caja.current, {
       autoSize: true,
-      layout: { background: { color: '#ffffff' }, textColor: C.navy, fontFamily: 'Inter, system-ui, sans-serif', panes: { separatorColor: '#D5DCE6' } },
+      layout: { background: { color: '#ffffff' }, textColor: C.navy, fontFamily: '"Montserrat Variable", Montserrat, system-ui, sans-serif', panes: { separatorColor: '#D5DCE6' } },
       grid: { vertLines: { color: '#EEF1F6' }, horzLines: { color: '#EEF1F6' } },
       timeScale: { timeVisible: intradia, secondsVisible: false, borderColor: '#D5DCE6' },
       rightPriceScale: { borderColor: '#D5DCE6' },

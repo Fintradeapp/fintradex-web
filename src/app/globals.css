@@ -12,13 +12,16 @@
   --color-texto-2: #4A5A72;
   --color-sube: #1E8E5A;
   --color-baja: #C0392B;
-  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-titulos: "Playfair Display Variable", "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Montserrat Variable", "Montserrat", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 html { color-scheme: light; }
 body { background: var(--color-niebla); color: var(--color-marino); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 :focus-visible { outline: 3px solid var(--color-oro); outline-offset: 2px; }
 .num { font-variant-numeric: tabular-nums; }
+/* Títulos con Playfair Display (serifa) y texto con Montserrat. Fuentes OFL alojadas en la propia web (sin llamadas a Google Fonts). */
+h1, h2, .titulo, .subtitulo, .font-titulos { font-family: var(--font-titulos); letter-spacing: -0.005em; }
 
 @layer components {
   .tarjeta { @apply rounded-xl border border-linea bg-white p-4 shadow-sm; }

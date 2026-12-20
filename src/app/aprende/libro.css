@@ -7,7 +7,7 @@
 .libro {
   --navy: #0B1F3A; --navy-deep: #071529; --steel: #1C3A63; --paper: #F4F6FA; --ink: #1E2633; --muted: #5F6A7D;
   --gold: #C9A227; --gold-light: #E2C76B; --gold-dark: #8A6D12; --up: #1F8A5B; --down: #C0392B; --rule: #D9DEE6;
-  --serif: "Literata", Georgia, serif; --sans: var(--font-sans, "Inter", system-ui, sans-serif); --mono: ui-monospace, "JetBrains Mono", Menlo, monospace;
+  --serif: "Literata", Georgia, serif; --sans: var(--font-sans, "Montserrat Variable", system-ui, sans-serif); --mono: ui-monospace, "JetBrains Mono", Menlo, monospace;
   font-family: var(--serif); color: var(--ink); font-size: 1.05rem; line-height: 1.7; overflow-wrap: break-word;
 }
 .libro section + section { margin-top: 2rem; }
