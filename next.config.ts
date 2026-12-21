@@ -8,8 +8,11 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // La dirección antigua de Vercel redirige al dominio propio para que Google no vea dos webs iguales.
   // Las rutas /api/ se dejan como están para no romper integraciones que aún usen la dirección antigua.
+  // REDIRIGIR_A_DOMINIO=0 en Vercel la desactiva (p. ej. si el dominio propio deja de funcionar). Es temporal (307)
+  // para que los navegadores no la guarden para siempre.
   async redirects() {
-    return [{ source: '/:ruta((?!api/).*)', has: [{ type: 'host', value: 'fintradex-web.vercel.app' }], destination: 'https://www.fintradexapp.com/:ruta', permanent: true }];
+    if (process.env.REDIRIGIR_A_DOMINIO === '0') return [];
+    return [{ source: '/:ruta((?!api/).*)', has: [{ type: 'host', value: 'fintradex-web.vercel.app' }], destination: 'https://www.fintradexapp.com/:ruta', permanent: false }];
   },
   turbopack: {
     rules: {
