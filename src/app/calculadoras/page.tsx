@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import CineSeccion from '@/components/CineSeccion';
 import { metaPagina } from '@/lib/seo';
 import { CalculadoraInteres, CalculadoraDividendos } from '@/components/Calculadoras';
 
@@ -7,6 +8,8 @@ export const metadata = metaPagina('/calculadoras', 'Calculadoras de interés co
 
 export default function Calculadoras() {
   return (
+    <>
+    <CineSeccion ruta="/calculadoras" />
     <div className="space-y-8">
       <header className="rounded-md bg-marino px-5 py-8 text-white sm:px-8">
         <p className="text-xs font-bold uppercase tracking-widest text-oro">Herramientas gratis</p>
@@ -41,5 +44,6 @@ export default function Calculadoras() {
         <Link href="/simulador" className="boton-primario">Ir al simulador</Link>
       </aside>
     </div>
+    </>
   );
 }

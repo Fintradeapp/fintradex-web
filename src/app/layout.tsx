@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Suspense } from 'react';
 import '@fontsource-variable/montserrat';
-import '@fontsource/great-vibes/latin-400.css';
-import '@fontsource/great-vibes/latin-ext-400.css';
+import '@fontsource/italiana/latin-400.css';
 import './globals.css';
 import ProveedorSesion from '@/components/Sesion';
 import Cabecera from '@/components/Cabecera';
