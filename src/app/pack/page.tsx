@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { MATERIALES, MUESTRA, RECURSO_GRATIS } from '@/lib/materiales';
 import { ListaEspera, DescargaRecurso, BotonCompra, BotonCompraLibro } from '@/components/Pack';
 import { VENTA } from '@/lib/venta';
+import HeroScroll from '@/components/HeroScroll';
+import { Fase } from '@/components/FaseCine';
 
 export const metadata = metaPagina('/pack', 'Pack de materiales', VENTA.abierta
   ? `Ebook, curso de Claude, biblioteca de prompts y casos prácticos de FintradeX. Pack completo por ${VENTA.precio}${VENTA.precioLibro ? ` o cada material por ${VENTA.precioLibro}` : ''}, pago único.`
@@ -14,17 +16,26 @@ const muestra = (id: string) => (id === 'prompts' ? '/aprende/prompts' : `/apren
 
 export default function Pack() {
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <header className="rounded-2xl bg-marino px-6 py-10 text-white sm:px-10">
-        <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-oro">Pack de materiales FintradeX</p>
-        <h1 className="mt-2 text-3xl font-bold">Aprende el proceso antes de arriesgar dinero</h1>
-        <p className="mt-3 max-w-2xl text-white/85">Cuatro materiales en español para estudiar los mercados con método y practicarlo después en el simulador con dinero virtual: un ebook, un curso para usar Claude como apoyo de estudio, una biblioteca de prompts y un libro de casos resueltos.</p>
-        {VENTA.abierta
-          ? <BotonCompra />
-          : <p className="mt-5 inline-block rounded-lg border border-oro px-3 py-1.5 text-sm font-semibold text-oro" data-testid="pack-no-venta">Todavía no está a la venta. El precio se anunciará al abrir la venta.</p>}
-      </header>
+    <>
+      <HeroScroll carpeta="/cine/pack" fotogramas={240} testid="pack-hero" etiqueta="Pack de materiales FintradeX" aviso="Animación ilustrativa" fases={[
+        <>
+          <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-oro">Pack de materiales FintradeX</p>
+          <h1 className="mt-3 text-4xl font-extrabold leading-tight sm:text-5xl">Aprende el proceso <span className="text-oro">antes de arriesgar dinero</span></h1>
+          <p className="mt-4 max-w-lg text-lg text-white/85">Cuatro materiales en español para estudiar los mercados con método y practicarlo después en el simulador con dinero virtual.</p>
+          {VENTA.abierta
+            ? <BotonCompra />
+            : <p className="mt-5 inline-block rounded-lg border border-oro px-3 py-1.5 text-sm font-semibold text-oro" data-testid="pack-no-venta">Todavía no está a la venta. El precio se anunciará al abrir la venta.</p>}
+        </>,
+        <Fase key="ebook" eti="Ebook · 28 capítulos y 6 anexos" titulo="Trading desde cero" texto="Mercados, órdenes, análisis técnico y fundamental, gestión del riesgo y del capital, psicología, TradingView, Pine Script y backtesting." />,
+        <Fase key="claude" eti="Curso de Claude · Biblioteca de prompts" titulo="Claude como apoyo de estudio" texto="20 lecciones para usar Claude al estudiar los mercados y 40 prompts listos para copiar, en 6 categorías." />,
+        <Fase key="casos" eti="Libro de casos · 9 casos resueltos" titulo="Un método, aplicado paso a paso" texto="Nueve situaciones con datos simulados, incluidos los casos en que el análisis falla. Después, practícalo gratis en el simulador.">
+          <a href="#que-incluye" className="boton-oro text-base">Ver qué incluye</a>
+          <Link href="/simulador" className="rounded-lg border border-white/40 px-4 py-2 font-semibold hover:border-oro hover:text-oro">Ir al simulador</Link>
+        </Fase>,
+      ]} />
+    <div className="mx-auto max-w-4xl space-y-6 pt-10">
 
-      <section aria-labelledby="incluye" className="space-y-3">
+      <section aria-labelledby="incluye" id="que-incluye" className="scroll-mt-24 space-y-3">
         <h2 id="incluye" className="subtitulo">Qué incluye</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {MATERIALES.map((m) => (
@@ -69,5 +80,6 @@ export default function Pack() {
         Antes de comprar, lee las <Link className="enlace" href="/legal/venta">condiciones de venta y devoluciones</Link> y el <Link className="enlace" href="/legal/riesgos">aviso de riesgos</Link>. Operar en los mercados, y en especial con productos apalancados como los CFD, puede suponer la pérdida de todo el capital invertido.
       </p>
     </div>
+    </>
   );
 }

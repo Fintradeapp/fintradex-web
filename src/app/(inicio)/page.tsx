@@ -6,7 +6,8 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useSesion } from '@/components/Sesion';
 import BannerMateriales from '@/components/BannerMateriales';
-import HeroCine from '@/components/HeroCine';
+import HeroScroll from '@/components/HeroScroll';
+import { Fase } from '@/components/FaseCine';
 import { IlusSimulador, IlusFormacion, IlusRetos, IlusRadar, IlusIA, IlusComunidad, IlusMercadoReal } from '@/components/Ilustraciones';
 
 type Bloque = { id: string; eti: string; titulo: string; texto: string; puntos: string[]; ilus: ReactNode; enlace: string; accion: string };
@@ -35,11 +36,27 @@ const BLOQUES: Bloque[] = [
     puntos: ['Foro de cada valor del simulador', 'Sigue a otros inversores', 'Normas claras y moderación'] },
 ];
 
+const FOTOGRAMAS = 240;
+
 export default function Inicio() {
   const { sesion } = useSesion();
+  const botones = sesion
+    ? <><Link href="/simulador" className="boton-oro text-base">Ir al simulador</Link><Link href="/aprende" className="rounded-lg border border-white/40 px-4 py-2 font-semibold hover:border-oro hover:text-oro">Seguir aprendiendo</Link></>
+    : <><Link href="/registro" className="boton-oro text-base">Crear cuenta gratis</Link><Link href="/entrar" className="rounded-lg border border-white/40 px-4 py-2 font-semibold hover:border-oro hover:text-oro">Ya tengo cuenta</Link></>;
   return (
     <div className="space-y-16 pb-4 sm:space-y-24">
-      <HeroCine sesion={!!sesion} />
+      <HeroScroll carpeta="/cine/inicio" fotogramas={FOTOGRAMAS} testid="inicio-hero" etiqueta="Presentación de FintradeX" fases={[
+        <>
+          <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-oro">Simulador de bolsa educativo</p>
+          <h1 className="mt-3 text-4xl font-extrabold leading-tight sm:text-6xl">Aprende a invertir <span className="text-oro">sin arriesgar tu dinero</span></h1>
+          <p className="mt-4 max-w-md text-lg text-white/85">Simulador, formación, retos y noticias en una sola cuenta gratuita.</p>
+          <div className="mt-7 flex flex-wrap gap-3">{botones}</div>
+          <p className="mt-4 text-xs text-white/65">Dinero virtual · Precios simulados salvo los marcados como «Real» · No es asesoramiento financiero</p>
+        </>,
+        <Fase key="sim" eti="Simulador" titulo="Practica con dinero virtual" texto="Elige tu capital de práctica, de 500 a 100.000 € o $, y opera como en una plataforma real. Si te equivocas, solo pierdes dinero de mentira." />,
+        <Fase key="met" eti="Aprende con método" titulo="Cada operación, una lección" texto="Formación paso a paso, retos con tus amigos y FindiX AI, que revisa tus operaciones virtuales y te explica qué mejorar." />,
+        <Fase key="fin" eti="FintradeX" titulo="Tu primera operación empieza aquí" texto="Crea tu cuenta gratis en un minuto. Sin tarjeta y sin datos bancarios.">{botones}</Fase>,
+      ]} />
 
       <BannerMateriales />
 
