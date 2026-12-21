@@ -39,7 +39,7 @@ export function EtiquetaTV() {
 export function PermisoTV({ compacto = false }: { compacto?: boolean }) {
   const { aceptar } = useConsentimientoTV();
   return (
-    <div className="rounded-xl border-2 border-dashed border-oro bg-white p-4 text-sm" data-testid="permiso-tv">
+    <div className="rounded-sm border-2 border-dashed border-oro bg-white p-4 text-sm" data-testid="permiso-tv">
       <p className="font-bold text-marino">Ver cotizaciones reales de TradingView</p>
       {!compacto && (
         <p className="mt-1 text-texto-2">

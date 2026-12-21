@@ -78,7 +78,7 @@ export default function Registro() {
 
   return (
     <div className="mx-auto mt-6 grid max-w-4xl gap-6 md:grid-cols-2">
-      <section className="rounded-xl bg-marino p-6 text-white">
+      <section className="rounded-sm bg-marino p-6 text-white">
         <h1 className="text-2xl font-bold">Regístrate y aprende a invertir en bolsa gratis</h1>
         <ul className="mt-4 space-y-2 text-sm text-white/90">
           <li>✔ Tú eliges tu capital: <strong className="text-oro">de 500 a 100.000 € o $ virtuales</strong></li>

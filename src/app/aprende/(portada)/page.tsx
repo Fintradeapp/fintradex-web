@@ -56,7 +56,7 @@ export default function Aprende() {
         <h2 id="materiales" className="subtitulo">Materiales de formación</h2>
         <div className="grid gap-3 sm:grid-cols-2" data-testid="materiales">
           {MATERIALES.map((m) => (
-            <article key={m.id} className="flex flex-col rounded-xl border border-linea bg-white p-5 transition hover:border-oro hover:shadow-sm">
+            <article key={m.id} className="flex flex-col rounded-sm border border-linea bg-white p-5 transition hover:border-oro hover:shadow-none">
               <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-oro-oscuro">{m.tipo}</p>
               <h3 className="mt-1 text-lg font-bold text-marino">{m.titulo}</h3>
               <p className="mt-2 flex-1 text-sm">{m.descripcion}</p>

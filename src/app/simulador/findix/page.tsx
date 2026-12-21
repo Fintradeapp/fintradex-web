@@ -27,9 +27,9 @@ function Findix() {
   };
   return (
     <div className="mx-auto max-w-4xl space-y-4">
-      <div className="flex items-center gap-4 rounded-2xl bg-marino p-5 text-white">
+      <div className="flex items-center gap-4 rounded-md bg-marino p-5 text-white">
         <Mascota tam={96} animo={r.cargando ? 'pensando' : inf ? 'feliz' : 'normal'} />
-        <div className="rounded-2xl bg-white p-4 text-marino"><h1 className="text-xl font-bold">{NOMBRE_IA}</h1><p className="text-sm">{inf ? 'Aquí tienes mi análisis. Se trata de mejorar tu proceso, no de adivinar el mercado.' : '¡Hola! Elige qué quieres que revise. Analizo tu forma de operar; no te diré qué comprar o vender.'}</p></div>
+        <div className="rounded-md bg-white p-4 text-marino"><h1 className="text-xl font-bold">{NOMBRE_IA}</h1><p className="text-sm">{inf ? 'Aquí tienes mi análisis. Se trata de mejorar tu proceso, no de adivinar el mercado.' : '¡Hola! Elige qué quieres que revise. Analizo tu forma de operar; no te diré qué comprar o vender.'}</p></div>
       </div>
       <Aviso>{AVISO}</Aviso>
       <div className="flex flex-wrap gap-2">{FUNCIONES.map(([k, n, f]) => <button key={k} className="boton" onClick={() => ejecutar(k, f)} data-testid={`ia-${k}`}>{n}</button>)}</div>

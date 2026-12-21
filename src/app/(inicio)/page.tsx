@@ -80,7 +80,7 @@ export default function Inicio() {
       ))}
 
       {sesion && (
-        <section className="mx-auto max-w-5xl rounded-2xl border border-oro bg-white p-6 sm:p-8" data-testid="inicio-pack">
+        <section className="mx-auto max-w-5xl rounded-md border border-oro bg-white p-6 sm:p-8" data-testid="inicio-pack">
           <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-oro-oscuro">Para tu cuenta · {VENTA.abierta ? 'Ya disponible' : 'Próximamente'}</p>
           <h2 className="mt-2 text-2xl font-bold text-marino">Pack de materiales completo</h2>
           <p className="mt-2 text-sm text-texto-2">Los ebooks, el curso de Claude, la biblioteca de prompts y los casos prácticos completos, en PDF. {VENTA.abierta ? `${VENTA.precio}, pago único: el acceso se activa en tu cuenta al pagar.` : 'Todavía no está a la venta: apúntate a la lista de espera y te avisaremos.'}</p>
@@ -89,7 +89,7 @@ export default function Inicio() {
       )}
 
       {!sesion && (
-        <section className="mx-auto max-w-3xl rounded-3xl bg-marino px-6 py-12 text-center text-white" data-testid="inicio-cta">
+        <section className="mx-auto max-w-3xl rounded-md bg-marino px-6 py-12 text-center text-white" data-testid="inicio-cta">
           <h2 className="text-3xl font-bold">Todo esto, gratis con tu cuenta</h2>
           <p className="mt-3 text-white/80">Solo necesitas un correo. Sin tarjeta y sin datos bancarios.</p>
           <Link href="/registro" className="boton-oro mt-6 inline-block text-base">Crear cuenta gratis</Link>

@@ -31,7 +31,7 @@ export default function MercadoReal() {
   return (
     <div className="space-y-4">
       <Titulo sub="Cotizaciones de mercados reales para observar y aprender. Esta página es solo de consulta: no se puede operar desde aquí.">Mercado real</Titulo>
-      <div className="rounded-xl bg-marino p-4 text-sm text-white" data-testid="aviso-mercado-real">
+      <div className="rounded-sm bg-marino p-4 text-sm text-white" data-testid="aviso-mercado-real">
         <p className="flex flex-wrap items-center gap-2"><EtiquetaTV /> <strong className="text-oro">Separado del simulador.</strong></p>
         <p className="mt-2">Estos datos son <strong>reales</strong> y normalmente llegan <strong>con retraso</strong> (a menudo de 15 minutos o más en índices y acciones). Los sirve TradingView y <strong>no se usan</strong> para calcular los precios ni las órdenes del simulador. Las horas que ves en cada panel las indica TradingView.</p>
         <p className="mt-1 text-white/80">Para practicar con dinero virtual, ve al <Link className="underline hover:text-oro" href="/simulador">simulador</Link>; allí cada precio indica si es simulado o real. Nada de esta página es una recomendación de inversión.</p>

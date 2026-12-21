@@ -14,7 +14,7 @@ import { BotonCompraLibro } from './Pack';
 /** Invitación a registrarse para leer una sección de muestra. */
 export function SoloRegistrados({ que = 'Esta sección de muestra' }: { que?: string }) {
   return (
-    <div className="rounded-xl border border-oro bg-white p-6 text-center sm:p-10" data-testid="solo-registrados">
+    <div className="rounded-sm border border-oro bg-white p-6 text-center sm:p-10" data-testid="solo-registrados">
       <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-oro-oscuro">Muestra gratuita para usuarios registrados</p>
       <p className="mx-auto mt-3 max-w-md text-marino">{que} se puede leer con una cuenta gratuita de FintradeX, que te da también el simulador con dinero virtual.</p>
       <div className="mt-5 flex flex-wrap justify-center gap-2">
@@ -29,7 +29,7 @@ export function SoloRegistrados({ que = 'Esta sección de muestra' }: { que?: st
 export function SoloCompradores({ material }: { material: Libro['id'] }) {
   const libro: IdLibro = material === 'prompts' ? 'ebook' : material;
   return (
-    <div className="rounded-xl border border-oro bg-white p-6 text-center sm:p-10" data-testid="solo-compradores">
+    <div className="rounded-sm border border-oro bg-white p-6 text-center sm:p-10" data-testid="solo-compradores">
       <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-oro-oscuro">Incluido en el pack de materiales</p>
       <p className="mx-auto mt-3 max-w-md text-marino">{textoSinAcceso(material)}</p>
       <div className="mt-5 flex flex-wrap justify-center gap-2">
@@ -43,11 +43,11 @@ export function SoloCompradores({ material }: { material: Libro['id'] }) {
 }
 
 function Esqueleto() {
-  return <div className="space-y-3 rounded-xl border border-linea bg-white px-4 py-6 sm:px-10 sm:py-10" aria-busy="true" aria-label="Cargando"><div className="h-6 w-2/3 animate-pulse rounded bg-niebla" />{[0, 1, 2, 3, 4].map((i) => <div key={i} className="h-3 animate-pulse rounded bg-niebla" />)}</div>;
+  return <div className="space-y-3 rounded-sm border border-linea bg-white px-4 py-6 sm:px-10 sm:py-10" aria-busy="true" aria-label="Cargando"><div className="h-6 w-2/3 animate-pulse rounded bg-niebla" />{[0, 1, 2, 3, 4].map((i) => <div key={i} className="h-3 animate-pulse rounded bg-niebla" />)}</div>;
 }
 
 function Fallo({ texto, reintentar }: { texto: string; reintentar: () => void }) {
-  return <div className="rounded-xl border border-linea bg-white p-6 text-center"><p className="text-sm">{texto}</p><button type="button" className="boton mt-3" onClick={reintentar}>Reintentar</button></div>;
+  return <div className="rounded-sm border border-linea bg-white p-6 text-center"><p className="text-sm">{texto}</p><button type="button" className="boton mt-3" onClick={reintentar}>Reintentar</button></div>;
 }
 
 type Estado<T> = { tipo: 'cargando' } | { tipo: 'sin_acceso' } | { tipo: 'sin_compra' } | { tipo: 'error'; texto: string } | { tipo: 'ok'; datos: T };
@@ -81,7 +81,7 @@ export function TextoSeccion({ libro, seccion }: { libro: IdLibro; seccion: stri
   if (e.tipo === 'sin_acceso') return esMuestra(libro, seccion) ? <SoloRegistrados /> : <SoloCompradores material={libro} />;
   if (e.tipo === 'sin_compra') return <SoloCompradores material={libro} />;
   if (e.tipo === 'error') return <Fallo texto={e.texto} reintentar={reintentar} />;
-  return <article className={`libro libro-${libro} rounded-xl border border-linea bg-white px-4 py-6 sm:px-10 sm:py-10`} data-testid="lectura" dangerouslySetInnerHTML={{ __html: e.datos.html }} />;
+  return <article className={`libro libro-${libro} rounded-sm border border-linea bg-white px-4 py-6 sm:px-10 sm:py-10`} data-testid="lectura" dangerouslySetInnerHTML={{ __html: e.datos.html }} />;
 }
 
 export function PromptsCompletos({ resumen }: { resumen: CategoriaResumen[] }) {

@@ -8,13 +8,13 @@ export const metadata = metaPagina('/calculadoras', 'Calculadoras de interés co
 export default function Calculadoras() {
   return (
     <div className="space-y-8">
-      <header className="rounded-2xl bg-marino px-5 py-8 text-white sm:px-8">
+      <header className="rounded-md bg-marino px-5 py-8 text-white sm:px-8">
         <p className="text-xs font-bold uppercase tracking-widest text-oro">Herramientas gratis</p>
         <h1 className="mt-2 text-3xl font-extrabold leading-tight sm:text-4xl">Calculadoras para <span className="text-oro">entender tu dinero</span></h1>
         <p className="mt-3 max-w-2xl text-white/85">Cambia las cifras y mira el resultado al instante. Son simulaciones educativas con supuestos sencillos: sirven para entender cómo funcionan las cosas, no para predecir lo que va a pasar.</p>
         <nav className="mt-5 flex flex-wrap gap-2" aria-label="Calculadoras">
           <a href="#interes" className="boton-oro">Interés compuesto</a>
-          <a href="#dividendos" className="rounded-lg border border-white/30 px-4 py-2 text-sm font-semibold hover:border-oro hover:text-oro">Dividendos</a>
+          <a href="#dividendos" className="rounded-sm border border-white/30 px-4 py-2 text-sm font-semibold hover:border-oro hover:text-oro">Dividendos</a>
         </nav>
       </header>
 

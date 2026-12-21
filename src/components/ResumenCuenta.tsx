@@ -16,7 +16,7 @@ export default function ResumenCuenta({ yo }: { yo: Yo }) {
     ['Comisiones pagadas', din(e.comisiones), 'Es el total de comisiones pagadas hasta la fecha.'],
   ];
   return (
-    <section className="grid grid-cols-2 gap-2 rounded-xl bg-marino p-3 text-white sm:grid-cols-4 lg:grid-cols-8" data-tour="cuenta" aria-label={yo.principal ? 'Resumen de tu cuenta' : 'Resumen de tu cartera del reto'}>
+    <section className="grid grid-cols-2 gap-2 rounded-sm bg-marino p-3 text-white sm:grid-cols-4 lg:grid-cols-8" data-tour="cuenta" aria-label={yo.principal ? 'Resumen de tu cuenta' : 'Resumen de tu cartera del reto'}>
       {datos.map(([t, v, ayuda, s]) => (
         <div key={t} title={ayuda}>
           <p className="text-[10px] font-semibold uppercase tracking-wide text-white/70">{t}</p>

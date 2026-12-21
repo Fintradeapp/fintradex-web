@@ -8,7 +8,7 @@ const ALT = 'Portadas de los cuatro materiales de FintradeX: Casos prácticos de
 export default function BannerMateriales({ compacta = false }: { compacta?: boolean }) {
   if (compacta) {
     return (
-      <Link href="/pack" className="group flex items-center gap-4 overflow-hidden rounded-xl bg-marino pr-4 text-white" data-testid="banner-materiales">
+      <Link href="/pack" className="group flex items-center gap-4 overflow-hidden rounded-sm bg-marino pr-4 text-white" data-testid="banner-materiales">
         <Image src={portadas} alt={ALT} className="h-16 w-auto flex-none sm:h-20" sizes="140px" />
         <span className="min-w-0 flex-1 py-2 text-sm">
           <span className="block text-[10px] font-bold uppercase tracking-[0.25em] text-oro">Materiales FintradeX</span>
@@ -19,7 +19,7 @@ export default function BannerMateriales({ compacta = false }: { compacta?: bool
     );
   }
   return (
-    <section className="grid items-center gap-6 overflow-hidden rounded-3xl bg-marino px-6 py-8 text-white sm:px-12 md:grid-cols-[1fr_1.2fr]" aria-labelledby="banner-materiales" data-testid="banner-materiales">
+    <section className="grid items-center gap-6 overflow-hidden rounded-md bg-marino px-6 py-8 text-white sm:px-12 md:grid-cols-[1fr_1.2fr]" aria-labelledby="banner-materiales" data-testid="banner-materiales">
       <div>
         <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-oro">Materiales FintradeX</p>
         <h2 id="banner-materiales" className="mt-2 text-2xl font-bold sm:text-3xl">Estudia el método y practícalo en el simulador</h2>

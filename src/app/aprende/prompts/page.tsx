@@ -11,7 +11,7 @@ export default function Prompts() {
   return (
     <div className="mx-auto max-w-4xl space-y-5">
       <p className="text-sm"><Link className="enlace" href="/aprende">Aprende</Link> › {m.tipo}</p>
-      <header className="rounded-xl bg-marino p-6 text-white sm:p-8">
+      <header className="rounded-sm bg-marino p-6 text-white sm:p-8">
         <p className="text-xs font-semibold uppercase tracking-[0.3em] text-oro-claro">Biblioteca · FintradeX</p>
         <h1 className="mt-2 text-3xl font-bold sm:text-4xl">{m.titulo}</h1>
         <div className="mt-3 h-1 w-12 bg-oro" />

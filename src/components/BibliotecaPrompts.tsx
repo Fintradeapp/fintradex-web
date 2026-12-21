@@ -18,7 +18,7 @@ function Ficha({ p }: { p: Prompt | PromptResumen }) {
   const [copiado, setCopiado] = useState<'' | 'ok' | 'error'>('');
   const copiar = () => completo(p) && navigator.clipboard.writeText(p.prompt).then(() => { setCopiado('ok'); setTimeout(() => setCopiado(''), 2000); }, () => setCopiado('error'));
   return (
-    <details className="group rounded-xl border border-linea bg-white open:border-oro" id={p.id} data-testid="prompt">
+    <details className="group rounded-sm border border-linea bg-white open:border-oro" id={p.id} data-testid="prompt">
       <summary className="flex cursor-pointer list-none items-start gap-3 p-4 [&::-webkit-details-marker]:hidden">
         <span className="mt-0.5 shrink-0 rounded bg-marino px-2 py-0.5 font-mono text-xs font-bold text-oro">{p.id}</span>
         <span className="min-w-0 flex-1"><span className="block font-semibold text-marino">{p.nombre}</span><span className="block text-sm text-texto-2">{p.objetivo}</span></span>

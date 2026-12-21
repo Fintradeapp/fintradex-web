@@ -26,7 +26,7 @@ export default async function Lectura({ params }: { params: Promise<{ libro: str
   return (
     <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
       <aside className="hidden lg:block">
-        <div className="sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto rounded-xl border border-linea bg-white p-3">
+        <div className="sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto rounded-sm border border-linea bg-white p-3">
           <Link href={`/aprende/${libro}`} className="mb-3 block border-b border-linea px-2 pb-3 font-bold text-marino">{m.titulo}</Link>
           <IndiceLibro libro={libro} indice={ind} actual={s.id} />
         </div>
@@ -36,7 +36,7 @@ export default async function Lectura({ params }: { params: Promise<{ libro: str
           <p><Link className="enlace" href="/aprende">Aprende</Link> › <Link className="enlace" href={`/aprende/${libro}`}>{m.titulo}</Link></p>
           <BotonPdf material={m} className="enlace" />
         </div>
-        <details className="rounded-xl border border-linea bg-white p-3 lg:hidden">
+        <details className="rounded-sm border border-linea bg-white p-3 lg:hidden">
           <summary className="cursor-pointer font-semibold text-marino">Índice · {m.titulo}</summary>
           <div className="mt-3"><IndiceLibro libro={libro} indice={ind} actual={s.id} /></div>
         </details>

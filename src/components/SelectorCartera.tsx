@@ -13,7 +13,7 @@ export default function SelectorCartera() {
   if (!yo || (!yo.carteras?.length && yo.principal)) return null;
   const elegir = async (v: string) => { setCambiando(true); await cambiarCuenta(v === 'principal' ? null : v); setCambiando(false); };
   return (
-    <div className={`flex flex-wrap items-center gap-2 rounded-xl border-2 p-3 text-sm ${yo.principal ? 'border-linea bg-white' : 'border-oro bg-oro-claro'}`} data-testid="selector-cartera">
+    <div className={`flex flex-wrap items-center gap-2 rounded-sm border-2 p-3 text-sm ${yo.principal ? 'border-linea bg-white' : 'border-oro bg-oro-claro'}`} data-testid="selector-cartera">
       <label className="flex items-center gap-2 font-semibold">
         Cartera:
         <select className="campo w-auto" value={yo.principal ? 'principal' : yo.cuenta_activa} onChange={(e) => elegir(e.target.value)} disabled={cambiando} data-testid="elegir-cartera">

@@ -20,7 +20,7 @@ const MARCAS = [500, 1_000, 5_000, 10_000, 50_000, 100_000];
 export default function BarraCapital({ capital, moneda, cambiar, id = 'capital' }: { capital: number; moneda: Moneda; cambiar: (capital: number, moneda: Moneda) => void; id?: string }) {
   const paso = aPaso(capital);
   return (
-    <div className="space-y-2 rounded-xl border border-linea bg-niebla/60 p-3" data-testid="barra-capital">
+    <div className="space-y-2 rounded-sm border border-linea bg-niebla/60 p-3" data-testid="barra-capital">
       <div className="flex items-center justify-between gap-2">
         <label className="etiqueta !mb-0" htmlFor={id}>Capital virtual inicial</label>
         <div className="flex rounded-lg border border-linea bg-white p-0.5 text-xs font-semibold" role="radiogroup" aria-label="Moneda de la cuenta">

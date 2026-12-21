@@ -10,7 +10,7 @@ const PASOS: [string, string][] = [
 export default function Empieza() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <section className="rounded-2xl bg-marino px-6 py-10 text-white sm:px-10">
+      <section className="rounded-md bg-marino px-6 py-10 text-white sm:px-10">
         <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-oro">Simulador educativo gratuito</p>
         <h1 className="mt-2 text-3xl font-bold">Aprende cómo funciona la bolsa sin arriesgar tu dinero</h1>
         <p className="mt-3 max-w-2xl text-white/85">FintradeX es un simulador de bolsa en español con dinero virtual. Practicas comprar y vender, gestionar el riesgo y analizar tus resultados, y compites en retos con amigos. Todo gratis.</p>
@@ -39,7 +39,7 @@ export default function Empieza() {
           <li>Leer las secciones de muestra de los materiales y la guía rápida del simulador.</li>
         </ul>
       </section>
-      <section className="rounded-xl border border-oro bg-white p-6">
+      <section className="rounded-sm border border-oro bg-white p-6">
         <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-oro-oscuro">Gratis con tu cuenta · {RECURSO_GRATIS.paginas}</p>
         <h2 className="mt-1 text-xl font-bold text-marino">{RECURSO_GRATIS.titulo}</h2>
         <p className="mt-2 text-sm">{RECURSO_GRATIS.descripcion}</p>

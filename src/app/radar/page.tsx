@@ -140,7 +140,7 @@ function Tarjeta({ n, ahora, nueva, destacada = false, traduccionActiva }: { n: 
   const reciente = ahora - Date.parse(n.fecha) <= MIN_NUEVA * 60_000;
   return (
     <article data-testid="noticia"
-      className={`group flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-linea/70 transition-shadow duration-300 hover:shadow-[0_8px_30px_rgba(11,31,58,0.08)] ${nueva ? 'motion-safe:animate-[aparece_0.6s_ease-out] ring-oro/70' : ''} ${destacada ? 'sm:col-span-full' : ''}`}>
+      className={`group flex flex-col overflow-hidden rounded-md bg-white ring-1 ring-linea/70 transition-shadow duration-300 hover:shadow-[0_8px_30px_rgba(11,31,58,0.08)] ${nueva ? 'motion-safe:animate-[aparece_0.6s_ease-out] ring-oro/70' : ''} ${destacada ? 'sm:col-span-full' : ''}`}>
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold uppercase tracking-[0.12em]">
           <span className="text-oro-oscuro">{NOMBRE_SECCION[n.seccion]}</span>
@@ -199,7 +199,7 @@ function Noticias({ r, ahora }: { r: ReturnType<typeof useRadar>; ahora: number 
         </div>
       </nav>
       {horasSinNuevas > 6 && masReciente && (
-        <p className="mb-6 rounded-xl bg-white px-4 py-3 text-sm text-texto-2 ring-1 ring-linea/70" role="status">
+        <p className="mb-6 rounded-sm bg-white px-4 py-3 text-sm text-texto-2 ring-1 ring-linea/70" role="status">
           No hay noticias nuevas desde el {fechaCorta(masReciente.fecha)} (hora de Madrid). Se muestran las últimas disponibles con su fecha real.
         </p>
       )}
@@ -368,7 +368,7 @@ function RealTV() {
   const { aceptado } = useConsentimientoTV();
   return (
     <div className="space-y-4" data-testid="radar-real">
-      <div className="rounded-xl border border-linea bg-white p-4 text-sm">
+      <div className="rounded-sm border border-linea bg-white p-4 text-sm">
         <p className="flex flex-wrap items-center gap-2"><EtiquetaTV /> <strong>Separado del simulador y de las fuentes oficiales del radar.</strong></p>
         <p className="mt-2 text-texto-2">Cotizaciones y calendario económico de TradingView, un servicio externo. Son datos reales, normalmente con retraso, y no se usan en el simulador. El calendario de TradingView incluye previsiones y resultados de muchos países; para los datos oficiales, consulta también la pestaña «Calendario económico». Más paneles en <a className="enlace" href="/mercado-real">Mercado real</a>.</p>
       </div>

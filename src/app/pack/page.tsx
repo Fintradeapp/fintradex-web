@@ -39,7 +39,7 @@ export default function Pack() {
         <h2 id="incluye" className="subtitulo">Qué incluye</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {MATERIALES.map((m) => (
-            <article key={m.id} className="flex flex-col rounded-xl border border-linea bg-white p-5">
+            <article key={m.id} className="flex flex-col rounded-sm border border-linea bg-white p-5">
               <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-oro-oscuro">{m.tipo}</p>
               <h3 className="mt-1 text-lg font-bold text-marino">{m.titulo}</h3>
               <p className="mt-2 flex-1 text-sm">{m.descripcion}</p>
@@ -63,7 +63,7 @@ export default function Pack() {
         </ul>
       </section>
 
-      <section aria-labelledby="gratis" className="rounded-xl border border-oro bg-white p-6">
+      <section aria-labelledby="gratis" className="rounded-sm border border-oro bg-white p-6">
         <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-oro-oscuro">Recurso gratuito · {RECURSO_GRATIS.paginas}</p>
         <h2 id="gratis" className="mt-1 text-xl font-bold text-marino">{RECURSO_GRATIS.titulo}</h2>
         <p className="mb-4 mt-2 text-sm">{RECURSO_GRATIS.descripcion}</p>

@@ -46,9 +46,9 @@ export default function Tutorial({ cerrar }: { cerrar: () => void }) {
   const m = 6, pos = posicion(rect);
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="tut-titulo" data-testid="tutorial">
-      {rect ? <div className="pointer-events-none fixed rounded-xl ring-4 ring-oro" style={{ top: rect.top - m, left: rect.left - m, width: rect.width + 2 * m, height: rect.height + 2 * m, boxShadow: '0 0 0 9999px rgba(11,31,58,.6)' }} />
+      {rect ? <div className="pointer-events-none fixed rounded-sm ring-4 ring-oro" style={{ top: rect.top - m, left: rect.left - m, width: rect.width + 2 * m, height: rect.height + 2 * m, boxShadow: '0 0 0 9999px rgba(11,31,58,.6)' }} />
         : <div className="fixed inset-0 bg-marino/60" />}
-      <div className={`fixed rounded-2xl border-t-4 border-oro bg-white p-4 shadow-2xl ${pos ? '' : 'left-1/2 top-1/2 w-[min(400px,92vw)] -translate-x-1/2 -translate-y-1/2'}`} style={pos ?? undefined}>
+      <div className={`fixed rounded-md border-t-4 border-oro bg-white p-4 shadow-2xl ${pos ? '' : 'left-1/2 top-1/2 w-[min(400px,92vw)] -translate-x-1/2 -translate-y-1/2'}`} style={pos ?? undefined}>
         <div className="flex items-center gap-3"><Mascota tam={56} animo={paso.animo ?? 'normal'} /><div><p className="text-xs font-bold text-oro">{NOMBRE_IA}</p><h3 id="tut-titulo" className="font-bold">{paso.titulo}</h3></div></div>
         <p className="mt-2 text-sm">{paso.texto}</p>
         <div className="mt-3 flex items-center gap-2">

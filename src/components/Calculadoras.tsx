@@ -23,7 +23,7 @@ function Campo({ id, etiqueta, valor, cambiar, unidad, ayuda, max }: { id: strin
 
 function Cifra({ titulo, valor, nota, destacada, testid }: { titulo: string; valor: string; nota?: string; destacada?: boolean; testid?: string }) {
   return (
-    <div className={`rounded-xl border p-3 ${destacada ? 'border-marino bg-marino text-white' : 'border-linea bg-white'}`}>
+    <div className={`rounded-sm border p-3 ${destacada ? 'border-marino bg-marino text-white' : 'border-linea bg-white'}`}>
       <p className={`text-xs font-semibold ${destacada ? 'text-oro' : 'text-texto-2'}`}>{titulo}</p>
       <p className="num mt-1 text-xl font-extrabold" data-testid={testid}>{valor}</p>
       {nota && <p className={`mt-1 text-xs ${destacada ? 'text-white/75' : 'text-texto-2'}`}>{nota}</p>}
@@ -110,7 +110,7 @@ export function CalculadoraInteres() {
         </div>
         <div className="tarjeta">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-titulos text-lg font-bold">Invertido frente a guardado en el banco</h3>
+            <h3 className="text-base font-semibold">Invertido frente a guardado en el banco</h3>
             <Leyenda items={[['#1E8E5A', 'Invertido'], ['#C0392B', 'En el banco'], ['#9AA7BA', 'Lo que aportas', true]]} />
           </div>
           <GraficoLineas filas={r.anios} />
@@ -145,7 +145,7 @@ export function CalculadoraDividendos() {
             ))}
           </div>
         </fieldset>
-        <div className="rounded-xl border border-linea bg-white p-3">
+        <div className="rounded-sm border border-linea bg-white p-3">
           <p className="text-sm font-bold">¿Y si sigues aportando y reinviertes?</p>
           <div className="mt-2 space-y-3">
             <Campo id="cd-mensual" etiqueta="Aportación cada mes" valor={aporte} cambiar={setAporte} unidad="€" ayuda="Puede ser cero." />
@@ -170,7 +170,7 @@ export function CalculadoraDividendos() {
         </div>
         {r.anios.length > 0 && (
           <div className="tarjeta">
-            <h3 className="mb-2 font-titulos text-lg font-bold">Dividendos año por año</h3>
+            <h3 className="mb-2 text-base font-semibold">Dividendos año por año</h3>
             <GraficoBarras filas={r.anios} />
           </div>
         )}
