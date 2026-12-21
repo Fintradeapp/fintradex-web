@@ -189,7 +189,17 @@ export async function noticiasRadar(): Promise<RespuestaNoticias> {
 }
 
 /** Traduce al español las noticias en inglés todavía sin traducir (como mucho 20 por ronda). */
+let traduccionPausadaHasta = 0;
 async function traducirPendientes() {
+  if (Date.now() < traduccionPausadaHasta) return;
+  try { await traducirRonda(); } catch (e) {
+    // Sin permiso o sin saldo (401, 402, 403): no se reintenta en cada visita, solo cada 30 minutos.
+    const st = (e as { status?: number }).status;
+    if (st === 401 || st === 402 || st === 403) traduccionPausadaHasta = Date.now() + 30 * 60_000;
+    throw e;
+  }
+}
+async function traducirRonda() {
   const pendientes = await rpc<{ id: string; titular: string; resumen: string }[]>('fx_radar_pendientes', { p_limite: 20, p_fuentes: [...TRADUCIBLES] });
   if (!pendientes.length) return;
   const hechas = await traducirNoticias(pendientes);
