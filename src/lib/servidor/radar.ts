@@ -5,7 +5,7 @@ import { after } from 'next/server';
 import { FUENTES_NOTICIAS, FUENTES_CALENDARIO, TRADUCIBLES, type FuenteNoticias } from '@/lib/radar/fuentes';
 import { seccionDe, agrupar } from '@/lib/radar/secciones';
 import { rpc } from './db';
-import { iaDisponible, traducirNoticias } from './ia';
+import { traduccionDisponible, traducirNoticias } from './ia';
 import { leerFeedConFechas } from '@/lib/radar/xml';
 import { clasificar } from '@/lib/radar/clasificar';
 import { leerCalendarioBCE, leerCalendarioFOMC, leerCalendarioBEA, leerICS } from '@/lib/radar/calendario';
@@ -178,8 +178,8 @@ export async function noticiasRadar(): Promise<RespuestaNoticias> {
       rpc<Noticia[]>('fx_radar_leer', { p_desde: new Date(ahora - DIAS_OFICIALES * 86_400_000).toISOString(), p_limite: 800 }),
       rpc<EstadoFuente[]>('fx_radar_estados'),
     ]);
-    if (iaDisponible()) after(() => traducirPendientes().catch((e) => console.error('[radar] traducción', e)));
-    return { generado: new Date(ahora).toISOString(), actualizado: ultimaActualizacion(estados), cadaSegundos: CADA_SEGUNDOS, noticias: prepararLista(lista, ahora), fuentes: ordenFuentes(estados), traduccion: iaDisponible() };
+    if (traduccionDisponible()) after(() => traducirPendientes().catch((e) => console.error('[radar] traducción', e)));
+    return { generado: new Date(ahora).toISOString(), actualizado: ultimaActualizacion(estados), cadaSegundos: CADA_SEGUNDOS, noticias: prepararLista(lista, ahora), fuentes: ordenFuentes(estados), traduccion: traduccionDisponible() };
   } catch (e) {
     // Sin base de datos: se consultan las fuentes directamente (sin hora de recepción guardada).
     console.error('[radar] base de datos no disponible; consulta directa', e);

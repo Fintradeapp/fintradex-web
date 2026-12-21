@@ -72,17 +72,43 @@ const ESQUEMA_TRADUCCION = {
   additionalProperties: false,
 };
 
+/**
+ * Cliente para traducir. Con ANTHROPIC_API_KEY se usa la API de Anthropic directamente. Sin ella, en Vercel se usa
+ * el AI Gateway de Vercel autenticado con el token OIDC del propio proyecto (no hay ninguna clave guardada).
+ * El token se pide en cada uso porque caduca. Fuera de Vercel y sin clave, no hay traducción.
+ */
+const MODELO_GATEWAY = process.env.MODELO_TRADUCCION || 'anthropic/claude-sonnet-5';
+export const traduccionDisponible = () => iaDisponible() || Boolean(process.env.VERCEL);
+
+async function clienteTraduccion(): Promise<{ c: Anthropic; gateway: boolean } | null> {
+  if (iaDisponible()) return { c: (cliente ??= new Anthropic()), gateway: false };
+  if (!process.env.VERCEL) return null;
+  const { getVercelOidcToken } = await import('@vercel/oidc');
+  const token = await getVercelOidcToken().catch(() => '');
+  if (!token) return null;
+  return { c: new Anthropic({ apiKey: token, baseURL: 'https://ai-gateway.vercel.sh' }), gateway: true };
+}
+
 /** Traduce noticias reales al español. Devuelve solo las traducciones de los ids recibidos. */
 export async function traducirNoticias(items: { id: string; titular: string; resumen: string }[]) {
-  if (!iaDisponible() || !items.length) return [];
-  const r = await (cliente ??= new Anthropic()).beta.messages.create({
-    model: MODELO, max_tokens: 16000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default', output_config: { effort: 'low', format: { type: 'json_schema', schema: ESQUEMA_TRADUCCION } },
-    system: SISTEMA_TRADUCCION, messages: [{ role: 'user', content: `Traduce estas noticias:\n${JSON.stringify(items.map(({ id, titular, resumen }) => ({ id, titular, resumen })))}` }],
-  } as any);
+  if (!items.length) return [];
+  const cl = await clienteTraduccion(); if (!cl) return [];
+  const contenido = `Traduce estas noticias:\n${JSON.stringify(items.map(({ id, titular, resumen }) => ({ id, titular, resumen })))}`;
+  const r = cl.gateway
+    // A través del gateway: petición estándar de la API de mensajes, con el formato JSON pedido en el propio texto.
+    ? await cl.c.messages.create({
+      model: MODELO_GATEWAY, max_tokens: 16000,
+      system: `${SISTEMA_TRADUCCION}\nFormato exacto: {"traducciones":[{"id":"...","titular":"...","resumen":"..."}]}. Sin texto antes ni después y sin bloques de código.`,
+      messages: [{ role: 'user', content: contenido }],
+    })
+    : await cl.c.beta.messages.create({
+      model: MODELO, max_tokens: 16000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default', output_config: { effort: 'low', format: { type: 'json_schema', schema: ESQUEMA_TRADUCCION } },
+      system: SISTEMA_TRADUCCION, messages: [{ role: 'user', content: contenido }],
+    } as any);
   if ((r as any).stop_reason !== 'end_turn') return [];
   const texto = (r as any).content.filter((b: any) => b.type === 'text').map((b: any) => b.text).join('');
   let datos: { traducciones?: { id: string; titular: string; resumen: string }[] };
-  try { datos = JSON.parse(texto); } catch { return []; }
+  try { datos = JSON.parse(texto.trim().replace(/^```(?:json)?\s*|\s*```$/g, '')); } catch { console.error('[radar] traducción: respuesta no es JSON'); return []; }
   const validos = new Map(items.map((i) => [i.id, i]));
   // Comprobación básica de fidelidad: las cifras del original deben aparecer en la traducción.
   const cifras = (t: string) => (t.match(/\d+(?:[.,]\d+)*/g) ?? []).map((x) => x.replace(/[.,]/g, ''));
