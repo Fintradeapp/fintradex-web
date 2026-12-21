@@ -6,7 +6,8 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useSesion } from '@/components/Sesion';
 import BannerMateriales from '@/components/BannerMateriales';
-import { IlusInicio, IlusSimulador, IlusFormacion, IlusRetos, IlusRadar, IlusIA, IlusComunidad, IlusMercadoReal } from '@/components/Ilustraciones';
+import HeroCine from '@/components/HeroCine';
+import { IlusSimulador, IlusFormacion, IlusRetos, IlusRadar, IlusIA, IlusComunidad, IlusMercadoReal } from '@/components/Ilustraciones';
 
 type Bloque = { id: string; eti: string; titulo: string; texto: string; puntos: string[]; ilus: ReactNode; enlace: string; accion: string };
 
@@ -38,20 +39,7 @@ export default function Inicio() {
   const { sesion } = useSesion();
   return (
     <div className="space-y-16 pb-4 sm:space-y-24">
-      <section className="grid items-center gap-8 overflow-hidden rounded-3xl bg-marino px-6 py-10 text-white sm:px-12 md:grid-cols-2 md:py-14" data-testid="inicio-hero">
-        <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-oro">Simulador de bolsa educativo</p>
-          <h1 className="mt-3 text-4xl font-extrabold leading-tight sm:text-5xl">Aprende a invertir <span className="text-oro">sin arriesgar tu dinero</span></h1>
-          <p className="mt-4 max-w-md text-lg text-white/80">Simulador, formación, retos y noticias en una sola cuenta gratuita.</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            {sesion
-              ? <><Link href="/simulador" className="boton-oro text-base">Ir al simulador</Link><Link href="/aprende" className="rounded-lg border border-white/40 px-4 py-2 font-semibold hover:border-oro hover:text-oro">Seguir aprendiendo</Link></>
-              : <><Link href="/registro" className="boton-oro text-base">Crear cuenta gratis</Link><Link href="/entrar" className="rounded-lg border border-white/40 px-4 py-2 font-semibold hover:border-oro hover:text-oro">Ya tengo cuenta</Link></>}
-          </div>
-          <p className="mt-4 text-xs text-white/60">Dinero virtual · Precios simulados salvo los marcados como «Real» · No es asesoramiento financiero</p>
-        </div>
-        <IlusInicio />
-      </section>
+      <HeroCine sesion={!!sesion} />
 
       <BannerMateriales />
 
