@@ -35,16 +35,21 @@ export default function HeroScroll({ carpeta, fotogramas: N, fases, etiqueta, te
     const vertical = window.matchMedia('(orientation: portrait)');
     let imgs: (HTMLImageElement | null)[] = [], listos: boolean[] = [];
     let dir: 'h' | 'v' = vertical.matches ? 'v' : 'h';
+    // En móviles y tabletas la memoria es limitada (Safari cierra la página si se pasa): se cargan como mucho
+    // 40 fotogramas, repartidos por toda la animación, y el lienzo se pinta a menor resolución.
+    const tactil = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 900;
+    const salto = tactil ? Math.max(1, Math.ceil((N - 1) / 39)) : 1;
+    const usados = Array.from({ length: N }, (_, i) => i).filter((i) => i % salto === 0 || i === N - 1);
     let actual = -1, objetivo = 0, antes = 0, raf = 0, vivo = true, pintado = '';
 
     const cercano = (i: number) => { for (let d = 0; d < N; d++) { if (listos[i - d]) return i - d; if (listos[i + d]) return i + d; } return -1; };
     const pintar = (f: number) => {
       const c = lienzo.current; if (!c) return;
-      const i0 = Math.floor(f), i1 = Math.min(N - 1, i0 + 1), a = f - i0;
+      const i0 = Math.min(N - 1, Math.floor(f / salto) * salto), i1 = Math.min(N - 1, i0 + salto), a = i1 > i0 ? Math.min(1, (f - i0) / (i1 - i0)) : 0;
       const k0 = listos[i0] ? i0 : cercano(i0); if (k0 < 0) return;
       const k1 = listos[i1] ? i1 : k0;
       const clave = `${k0}|${k1}|${a.toFixed(2)}|${c.clientWidth}x${c.clientHeight}`; if (clave === pintado) return; pintado = clave;
-      const dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr);
+      const dpr = Math.min(tactil ? 1.5 : 2, window.devicePixelRatio || 1), w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr);
       if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
       const g = c.getContext('2d'); if (!g) return;
       const dibuja = (img: HTMLImageElement) => {
@@ -84,9 +89,9 @@ export default function HeroScroll({ carpeta, fotogramas: N, fases, etiqueta, te
       imgs = new Array(N).fill(null); listos = new Array(N).fill(false); pintado = '';
       if (reducir.matches) { cargar([N - 1]); return; }
       // Primero el fotograma inicial y uno de cada 8 (para poder saltar), luego el resto.
-      const primero = [0, ...Array.from({ length: N }, (_, i) => i).filter((i) => i && i % 8 === 0), N - 1];
+      const primero = usados.filter((i, k) => k % 6 === 0 || i === N - 1);
       cargar(primero);
-      const resto = Array.from({ length: N }, (_, i) => i).filter((i) => !primero.includes(i));
+      const resto = usados.filter((i) => !primero.includes(i));
       setTimeout(() => vivo && cargar(resto), 400);
     };
 
