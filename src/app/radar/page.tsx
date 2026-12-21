@@ -4,6 +4,7 @@ import { Aviso, Cargando } from '@/components/ui';
 import { EtiquetaTV, PermisoTV, RetirarTV, WidgetTV, useConsentimientoTV } from '@/components/TradingView';
 import { usarDatos } from '@/lib/cliente/usarDatos';
 import { api } from '@/lib/cliente/api';
+import ImagenNoticia from '@/components/ImagenNoticia';
 import { ALTERNATIVAS, FUENTES_CALENDARIO, FUENTES_NOTICIAS, TRADUCIBLES } from '@/lib/radar/fuentes';
 import {
   NOMBRE_SECCION,
@@ -141,6 +142,7 @@ function Tarjeta({ n, ahora, nueva, destacada = false, traduccionActiva }: { n: 
   return (
     <article data-testid="noticia"
       className={`group flex flex-col overflow-hidden rounded-md bg-white ring-1 ring-linea/70 transition-shadow duration-300 hover:shadow-[0_8px_30px_rgba(11,31,58,0.08)] ${nueva ? 'motion-safe:animate-[aparece_0.6s_ease-out] ring-oro/70' : ''} ${destacada ? 'sm:col-span-full' : ''}`}>
+      <ImagenNoticia id={n.id} seccion={n.seccion} organismo={n.fuente.nombre.split(' · ')[0]} destacada={destacada} />
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold uppercase tracking-[0.12em]">
           <span className="text-oro-oscuro">{NOMBRE_SECCION[n.seccion]}</span>
@@ -154,7 +156,7 @@ function Tarjeta({ n, ahora, nueva, destacada = false, traduccionActiva }: { n: 
         {resumen && <p className={`mt-3 text-texto-2 ${destacada ? 'text-base line-clamp-4' : 'text-sm line-clamp-3'}`}>{resumen}</p>}
         {n.traduccion && (
           <p className="mt-2 text-[11px] text-texto-2">
-            {traducida ? 'Traducción automática del inglés.' : 'Texto original en inglés.'}{' '}
+            {traducida ? 'Traducción automática no oficial del inglés.' : 'Texto original en inglés.'}{' '}
             <button className="underline underline-offset-2 hover:text-marino" onClick={() => setOriginal(!original)} data-testid="ver-original">{traducida ? 'Ver original' : 'Ver traducción'}</button>
           </p>
         )}
@@ -215,7 +217,7 @@ function Noticias({ r, ahora }: { r: ReturnType<typeof useRadar>; ahora: number 
       )}
       {lista.length > max && <div className="mt-10 text-center"><button className="rounded-full px-5 py-2.5 text-sm font-semibold text-marino ring-1 ring-linea transition hover:ring-marino" onClick={() => setMax(max + 24)}>Ver más noticias</button></div>}
       <p className="mx-auto mt-14 max-w-3xl text-center text-xs leading-relaxed text-texto-2" data-testid="radar-nota">
-        Radar muestra las notas que publican bancos centrales, supervisores y organismos oficiales: el titular, un resumen breve tal como lo publican y el enlace al original. Nunca crea noticias. La categoría la asigna un sistema automático de palabras clave{datos.traduccion ? '; las notas de la Reserva Federal, la SEC y la BEA (de dominio público) las traduce al español una IA a partir del texto original, que siempre puedes consultar; las demás se muestran en su idioma original' : ''}.
+        Radar muestra las notas que publican bancos centrales, supervisores y organismos oficiales: el titular, un resumen breve tal como lo publican y el enlace al original. Nunca crea noticias. La categoría la asigna un sistema automático de palabras clave{datos.traduccion ? '; las notas en inglés las traduce al español una IA a partir del texto original (traducción no oficial), que siempre puedes consultar con «Ver original»' : ''}. Las imágenes son ilustraciones de FintradeX, no fotos de la noticia.
         La hora de publicación es la de la fuente; la de recepción, la primera vez que Radar la leyó. No es asesoramiento financiero.
       </p>
     </div>

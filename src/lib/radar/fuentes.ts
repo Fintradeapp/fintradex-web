@@ -43,11 +43,11 @@ const ft = (canal: string, nombre: string, seccion: Seccion) => medio({ id: `ft_
  * (Reuters Connect, AP Media API). Por eso no están en la lista; ver ALTERNATIVAS.
  */
 /**
- * Fuentes cuyas notas se pueden traducir: obras del gobierno de EE. UU., de dominio público (17 U.S.C. § 105).
- * El resto (BCE, Banco de Inglaterra, Banco de España, ESMA, CNMV) permiten reproducir sus notas citándolas,
- * pero «fielmente, sin manipular ni alterar» su contenido: se muestran siempre en su idioma original.
+ * Fuentes oficiales en inglés que Radar muestra traducidas al español (traducción automática, marcada como no oficial,
+ * con el original siempre a un clic y el enlace a la fuente). Fed, SEC y BEA son de dominio público (17 U.S.C. § 105);
+ * BCE, Banco de Inglaterra y ESMA permiten reutilizar sus notas citando la fuente.
  */
-export const TRADUCIBLES = new Set(['fed', 'sec', 'bea']);
+export const TRADUCIBLES = new Set(['fed', 'sec', 'bea', 'bce', 'boe', 'esma']);
 
 /** Fuentes que Radar consulta y muestra: solo organismos oficiales, que publican sus notas para su difusión. */
 export const FUENTES_NOTICIAS: FuenteNoticias[] = [

@@ -107,11 +107,12 @@ describe('medios: solo titular, fuente, hora y enlace', () => {
   });
 });
 
-describe('traducción solo de fuentes de dominio público', () => {
-  test('quita la traducción de fuentes oficiales que exigen reproducción fiel', async () => {
+describe('traducción solo de fuentes oficiales', () => {
+  test('conserva la traducción de las oficiales en inglés y la quita a los medios', async () => {
     const { soloLoPermitido } = await import('@/lib/servidor/radar');
     const base = { id: 'x', titular: 'T', enlace: 'https://x', fecha: '2026-12-07T10:00:00Z', resumen: 'r', traduccion: { titular: 't', resumen: 'r' } };
-    expect(soloLoPermitido({ ...base, fuente: { id: 'bce', nombre: 'BCE', oficial: true } } as never).traduccion).toBeNull();
+    expect(soloLoPermitido({ ...base, fuente: { id: 'bce', nombre: 'BCE', oficial: true } } as never).traduccion).toEqual({ titular: 't', resumen: 'r' });
+    expect(soloLoPermitido({ ...base, fuente: { id: 'cnbc_top', nombre: 'CNBC', oficial: false } } as never).traduccion).toBeNull();
     expect(soloLoPermitido({ ...base, fuente: { id: 'fed', nombre: 'Fed', oficial: true } } as never).traduccion).toEqual({ titular: 't', resumen: 'r' });
   });
 });
