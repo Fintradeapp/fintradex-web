@@ -12,7 +12,8 @@ const nextConfig: NextConfig = {
   // para que los navegadores no la guarden para siempre.
   async redirects() {
     if (process.env.REDIRIGIR_A_DOMINIO === '0') return [];
-    return [{ source: '/:ruta((?!api/).*)', has: [{ type: 'host', value: 'fintradex-web.vercel.app' }], destination: 'https://www.fintradexapp.com/:ruta', permanent: false }];
+    return ['fintradex-web.vercel.app', 'fintradexapp.vercel.app'].map((host) => (
+      { source: '/:ruta((?!api/).*)', has: [{ type: 'host', value: host }], destination: 'https://www.fintradexapp.com/:ruta', permanent: false }));
   },
   turbopack: {
     rules: {
