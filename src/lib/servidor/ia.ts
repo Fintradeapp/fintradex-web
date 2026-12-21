@@ -78,11 +78,13 @@ const ESQUEMA_TRADUCCION = {
  * El token se pide en cada uso porque caduca. Fuera de Vercel y sin clave, no hay traducción.
  */
 const MODELO_GATEWAY = process.env.MODELO_TRADUCCION || 'anthropic/claude-sonnet-5';
-export const traduccionDisponible = () => iaDisponible() || Boolean(process.env.VERCEL);
+// El gateway solo se usa si se activa a propósito (TRADUCCION_GATEWAY=1 en Vercel): exige tarjeta en la cuenta de Vercel.
+const gatewayActivo = () => Boolean(process.env.VERCEL) && process.env.TRADUCCION_GATEWAY === '1';
+export const traduccionDisponible = () => iaDisponible() || gatewayActivo();
 
 async function clienteTraduccion(): Promise<{ c: Anthropic; gateway: boolean } | null> {
   if (iaDisponible()) return { c: (cliente ??= new Anthropic()), gateway: false };
-  if (!process.env.VERCEL) return null;
+  if (!gatewayActivo()) return null;
   const { getVercelOidcToken } = await import('@vercel/oidc');
   const token = await getVercelOidcToken().catch(() => '');
   if (!token) return null;
